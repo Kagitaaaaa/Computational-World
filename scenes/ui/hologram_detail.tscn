@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://7x8vfayab4rc"]
+
+[ext_resource type="Texture2D" uid="uid://cx4dipr1p2u4d" path="res://assets/ui_ux/panel/Hologram Detail.png" id="1_w82xh"]
+[ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="2_1mege"]
+
+[node name="hologram_detail" type="CanvasLayer" unique_id=970039436]
+layer = 10
+
+[node name="Overlay" type="ColorRect" parent="." unique_id=512101444]
+offset_right = 1172.0
+offset_bottom = 646.0
+color = Color(0.12215405, 0.12215405, 0.12215405, 0.57254905)
+
+[node name="Panel_BG" type="TextureRect" parent="." unique_id=1364788695]
+offset_left = 16.0
+offset_top = 3.0
+offset_right = 1982.6666
+offset_bottom = 1027.0
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("1_w82xh")
+
+[node name="Label_Judul" type="Label" parent="." unique_id=1292383993]
+offset_left = 260.0
+offset_top = 82.0
+offset_right = 910.0
+offset_bottom = 147.0
+theme_override_fonts/font = ExtResource("2_1mege")
+theme_override_font_sizes/font_size = 56
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label_Deret" type="Label" parent="." unique_id=2115676479]
+offset_left = 140.0
+offset_top = 195.0
+offset_right = 1030.0
+offset_bottom = 450.0
+theme_override_fonts/font = ExtResource("2_1mege")
+theme_override_font_sizes/font_size = 56
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Label_Petunjuk" type="Label" parent="." unique_id=2115676480]
+offset_left = 200.0
+offset_top = 500.0
+offset_right = 970.0
+offset_bottom = 555.0
+theme_override_fonts/font = ExtResource("2_1mege")
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,0 +1,80 @@
+{
+	"easy": [
+		{
+			"id": "easy_1",
+			"judul": "Lengkapi Deret Angka (Mudah)",
+			"deret": "4,  8,  12,  16,  20,  ?",
+			"jawaban": "24",
+			"pilihan": ["22", "24", "26", "28"],
+			"hint": "Perhatikan selisih antar angka: setiap langkah selalu ditambah 4."
+		},
+		{
+			"id": "easy_2",
+			"judul": "Lengkapi Deret Angka (Mudah)",
+			"deret": "30,  27,  24,  21,  18,  ?",
+			"jawaban": "15",
+			"pilihan": ["12", "14", "15", "16"],
+			"hint": "Angka semakin mengecil secara teratur: setiap langkah dikurangi 3."
+		},
+		{
+			"id": "easy_3",
+			"judul": "Lengkapi Deret Angka (Mudah)",
+			"deret": "5,  10,  15,  20,  25,  ?",
+			"jawaban": "30",
+			"pilihan": ["28", "30", "35", "40"],
+			"hint": "Kelipatan 5: setiap angka berikutnya ditambah 5."
+		}
+	],
+	"medium": [
+		{
+			"id": "medium_1",
+			"judul": "Lengkapi Deret Angka (Sedang)",
+			"deret": "3,  6,  12,  24,  48,  ?",
+			"jawaban": "96",
+			"pilihan": ["72", "84", "92", "96", "102", "108"],
+			"hint": "Ini adalah deret geometri: setiap angka dikalikan 2 untuk mendapat angka berikutnya."
+		},
+		{
+			"id": "medium_2",
+			"judul": "Lengkapi Deret Angka (Sedang)",
+			"deret": "2,  4,  8,  14,  22,  ?",
+			"jawaban": "32",
+			"pilihan": ["28", "30", "32", "34", "36", "40"],
+			"hint": "Cek selisih antar angka: +2, +4, +6, +8. Maka selisih berikutnya adalah +10."
+		},
+		{
+			"id": "medium_3",
+			"judul": "Lengkapi Deret Angka (Sedang)",
+			"deret": "2,  3,  5,  8,  13,  21,  ?",
+			"jawaban": "34",
+			"pilihan": ["29", "31", "32", "34", "35", "38"],
+			"hint": "Pola Fibonacci: jumlahkan dua angka sebelumnya (13 + 21)."
+		}
+	],
+	"hard": [
+		{
+			"id": "hard_1",
+			"judul": "Lengkapi Deret Angka (Sulit)",
+			"deret": "1,  4,  9,  16,  25,  36,  ?",
+			"jawaban": "49",
+			"pilihan": ["42", "45", "48", "49", "52", "56", "60", "64"],
+			"hint": "Pola bilangan kuadrat: 1², 2², 3², 4², 5², 6², maka selanjutnya adalah 7²."
+		},
+		{
+			"id": "hard_2",
+			"judul": "Lengkapi Deret Angka (Sulit)",
+			"deret": "2,  5,  11,  23,  47,  ?",
+			"jawaban": "95",
+			"pilihan": ["89", "91", "93", "94", "95", "96", "97", "99"],
+			"hint": "Kalikan angka sebelumnya dengan 2, lalu tambahkan 1 (47 x 2 + 1)."
+		},
+		{
+			"id": "hard_3",
+			"judul": "Lengkapi Deret Angka (Sulit)",
+			"deret": "10,  2,  20,  4,  30,  8,  40,  ?",
+			"jawaban": "16",
+			"pilihan": ["10", "12", "14", "16", "20", "32", "48", "50"],
+			"hint": "Ada 2 pola berselang-seling: posisi ganjil bertambah 10 (10, 20, 30, 40), posisi genap dikali 2 (2, 4, 8, ?)."
+		}
+	]
+}

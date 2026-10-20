@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://d3liftrm2pola"]
+
+[ext_resource type="Script" uid="uid://bxr1ahuhjwj0g" path="res://scripts/Pintu_Manager.gd" id="1_pmgr"]
+[ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="2_plyr"]
+
+[node name="Lantai2Lift" type="Node2D" unique_id=991122334]
+script = ExtResource("1_pmgr")
+
+[node name="Player" parent="." unique_id=991122335 instance=ExtResource("2_plyr")]
+z_index = 1
+position = Vector2(576, 324)
+scale = Vector2(0.5, 0.5)
+
+[node name="Spawn_Masuk" type="Marker2D" parent="." unique_id=991122336]
+position = Vector2(576, 324)

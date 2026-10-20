@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.7")
 
 DialogueManager="*uid://c3rodes2l3gxb"
 Global="*uid://cvcska6lvlrmv"
+ScoreManager="*uid://bo2b5dhjab6jt"
 
 [editor_plugins]
 

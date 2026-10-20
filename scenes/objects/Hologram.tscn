@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://2enh82h4xf6l"]
+
+[ext_resource type="Texture2D" uid="uid://c8ygtthrrh5qx" path="res://assets/characters/side_characters_npc/Cyber Glitch Mage Sprite Sheet.png" id="1_6pfgw"]
+[ext_resource type="PackedScene" uid="uid://7x8vfayab4rc" path="res://scenes/ui/hologram_detail.tscn" id="2_dmuou"]
+[ext_resource type="Script" path="res://scripts/Hologram.gd" id="3_holo"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6pfgw"]
+size = Vector2(174, 138)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nhmys"]
+atlas = ExtResource("1_6pfgw")
+region = Rect2(36, 22, 294, 501)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icmhv"]
+atlas = ExtResource("1_6pfgw")
+region = Rect2(330, 22, 294, 501)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hb5cy"]
+atlas = ExtResource("1_6pfgw")
+region = Rect2(624, 22, 294, 501)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4ss0b"]
+atlas = ExtResource("1_6pfgw")
+region = Rect2(918, 22, 294, 501)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i1idq"]
+atlas = ExtResource("1_6pfgw")
+region = Rect2(1212, 22, 294, 501)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_htemk"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nhmys")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_icmhv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hb5cy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4ss0b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i1idq")
+}],
+"loop": 1,
+"name": &"idle_animation",
+"speed": 5.0
+}]
+
+[node name="Hologram" type="Area2D" unique_id=536054455]
+scale = Vector2(0.3, 0.3)
+script = ExtResource("3_holo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2010368379]
+position = Vector2(13, 5)
+shape = SubResource("RectangleShape2D_6pfgw")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1312216144]
+position = Vector2(3, -77)
+sprite_frames = SubResource("SpriteFrames_htemk")
+animation = &"idle_animation"
+
+[node name="hologram_detail" parent="." unique_id=970039436 instance=ExtResource("2_dmuou")]
+visible = false
