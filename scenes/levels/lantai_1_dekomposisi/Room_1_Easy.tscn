@@ -1,0 +1,89 @@
+[gd_scene format=3 uid="uid://gjvy7k4ymx55"]
+
+[ext_resource type="Texture2D" uid="uid://ddrq1mybre6g3" path="res://assets/tileset/Map_Room_1_Lantai 1.png" id="1_bwxri"]
+[ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="2_tnn8t"]
+[ext_resource type="Script" uid="uid://b52g6ogn58w5f" path="res://scripts/Pintu.gd" id="3_tnn8t"]
+[ext_resource type="Script" uid="uid://bxr1ahuhjwj0g" path="res://scripts/Pintu_Manager.gd" id="4_pmgr"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bwxri"]
+size = Vector2(527, 138.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tnn8t"]
+size = Vector2(216.25, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o7b4n"]
+size = Vector2(235.25, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qtnt2"]
+size = Vector2(36.5, 563)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vfg2m"]
+size = Vector2(37, 544)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xu1pv"]
+size = Vector2(146, 5.25)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pcdwn"]
+size = Vector2(114, 45)
+
+[node name="Room1" type="Node2D" unique_id=901771616]
+script = ExtResource("4_pmgr")
+
+[node name="TextureRect" type="Sprite2D" parent="." unique_id=1546214361]
+position = Vector2(533.75, 294.62503)
+scale = Vector2(0.5939582, 0.78695405)
+texture = ExtResource("1_bwxri")
+metadata/_edit_lock_ = true
+
+[node name="Player" parent="." unique_id=235770644 instance=ExtResource("2_tnn8t")]
+position = Vector2(529, 571.035)
+scale = Vector2(0.5, 0.5)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1705453266]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1422489348]
+position = Vector2(514, 141.75)
+shape = SubResource("RectangleShape2D_bwxri")
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=748484145]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2" unique_id=1713864949]
+position = Vector2(690, 621)
+shape = SubResource("RectangleShape2D_tnn8t")
+
+[node name="StaticBody2D3" type="StaticBody2D" parent="." unique_id=2004430380]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D3" unique_id=365482488]
+position = Vector2(355, 624)
+shape = SubResource("RectangleShape2D_o7b4n")
+
+[node name="StaticBody2D4" type="StaticBody2D" parent="." unique_id=1696131774]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D4" unique_id=2083103878]
+position = Vector2(787, 353.5)
+shape = SubResource("RectangleShape2D_qtnt2")
+
+[node name="StaticBody2D5" type="StaticBody2D" parent="." unique_id=728234661]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D5" unique_id=45071260]
+position = Vector2(255.5, 358)
+shape = SubResource("RectangleShape2D_vfg2m")
+
+[node name="StaticBody2D6" type="StaticBody2D" parent="." unique_id=1655570277]
+position = Vector2(531, 650)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D6" unique_id=27163622]
+position = Vector2(2, -8.625)
+shape = SubResource("RectangleShape2D_xu1pv")
+
+[node name="Pintu_1" type="Area2D" parent="." unique_id=1362844579]
+script = ExtResource("3_tnn8t")
+target_scene = "res://scenes/levels/lantai_1_dekomposisi/main_room_easy.tscn"
+target_door_name = "Spawn_Pintu_1"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_1" unique_id=1793389069]
+position = Vector2(531, 650)
+shape = SubResource("RectangleShape2D_pcdwn")
+
+[node name="Spawn_Pintu_1" type="Marker2D" parent="." unique_id=1362844580]
+position = Vector2(529, 571)

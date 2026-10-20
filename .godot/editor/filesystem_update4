@@ -1,0 +1,4 @@
+res://scripts/Global.gd
+res://scripts/Pintu.gd
+res://scripts/Pintu_Manager.gd
+res://scenes/levels/lantai_1_dekomposisi/main_room_easy.tscn

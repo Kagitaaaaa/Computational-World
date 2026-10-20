@@ -1,0 +1,14 @@
+Sprite2D
+TextureRect
+CollisionShape2D
+Area2D
+StaticBody2D
+CharacterBody2D
+Camera2D
+AnimatedSprite2D
+TileMap
+Control
+LinkButton
+Label
+HBoxContainer
+Button

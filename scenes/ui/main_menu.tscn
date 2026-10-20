@@ -1,3 +1,73 @@
-[gd_scene format=2]
+[gd_scene format=3 uid="uid://chvapyx5thfr6"]
 
-[node name="MainMenu" type="Control"]
+[ext_resource type="Script" uid="uid://cft4lcuiav3kh" path="res://scripts/main_menu.gd" id="1_btxxm"]
+[ext_resource type="Texture2D" uid="uid://cbqkr4ix37k2" path="res://assets/background/bg_awal/BG Menu.png" id="2_wb0q5"]
+[ext_resource type="Texture2D" uid="uid://csrv2537ggfji" path="res://assets/ui_ux/tombol/Leave.png" id="3_q85j6"]
+[ext_resource type="Texture2D" uid="uid://chit3ii6ps806" path="res://assets/ui_ux/tombol/Setting.png" id="4_8g5eo"]
+[ext_resource type="Texture2D" uid="uid://37q38xvtygsr" path="res://assets/ui_ux/tombol/About.png" id="5_7suek"]
+[ext_resource type="Texture2D" uid="uid://41yp8hub7w8k" path="res://assets/ui_ux/tittle/TITLE.png" id="6_otr3d"]
+[ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="7_8ekit"]
+
+[node name="Main_Menu" type="Control" unique_id=1277742784]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_btxxm")
+
+[node name="BgMenu" type="TextureRect" parent="." unique_id=459557246]
+layout_mode = 0
+offset_right = 2880.0
+offset_bottom = 1652.0
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("2_wb0q5")
+
+[node name="TombolMenu" type="MarginContainer" parent="." unique_id=1147864728]
+layout_mode = 0
+offset_left = 10.0
+offset_top = -8.0
+offset_right = 953.0
+offset_bottom = 294.0
+scale = Vector2(0.25, 0.25)
+pivot_offset = Vector2(36, 52)
+
+[node name="HBoxContainer" type="HBoxContainer" parent="TombolMenu" unique_id=1128201815]
+layout_mode = 2
+
+[node name="BtnExit" type="Button" parent="TombolMenu/HBoxContainer" unique_id=529549590]
+layout_mode = 2
+icon = ExtResource("3_q85j6")
+flat = true
+
+[node name="BtnSetting" type="Button" parent="TombolMenu/HBoxContainer" unique_id=729067482]
+layout_mode = 2
+icon = ExtResource("4_8g5eo")
+flat = true
+
+[node name="BtnAbout" type="Button" parent="TombolMenu/HBoxContainer" unique_id=1194363765]
+layout_mode = 2
+icon = ExtResource("5_7suek")
+flat = true
+
+[node name="Tittle" type="TextureRect" parent="." unique_id=333427777]
+layout_mode = 0
+offset_left = 596.0
+offset_top = 14.0
+offset_right = 1694.0
+offset_bottom = 306.0
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("6_otr3d")
+
+[node name="Start" type="LinkButton" parent="." unique_id=799992680]
+layout_mode = 0
+offset_left = 422.00003
+offset_top = 585.0
+offset_right = 538.0
+offset_bottom = 608.0
+scale = Vector2(3, 3)
+theme_override_fonts/font = ExtResource("7_8ekit")
+text = " - TEKAN UNTUK MASUK -  "
+underline = 2
+
+[connection signal="pressed" from="TombolMenu/HBoxContainer/BtnExit" to="." method="_on_btn_exit_pressed"]
+[connection signal="pressed" from="TombolMenu/HBoxContainer/BtnSetting" to="." method="_on_btn_setting_pressed"]
+[connection signal="pressed" from="TombolMenu/HBoxContainer/BtnAbout" to="." method="_on_btn_about_pressed"]
+[connection signal="pressed" from="Start" to="." method="_on_start_pressed"]
