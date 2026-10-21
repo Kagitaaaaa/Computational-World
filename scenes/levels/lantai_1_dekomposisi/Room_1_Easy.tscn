@@ -4,27 +4,31 @@
 [ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="2_tnn8t"]
 [ext_resource type="Script" uid="uid://b52g6ogn58w5f" path="res://scripts/Pintu.gd" id="3_tnn8t"]
 [ext_resource type="Script" uid="uid://bxr1ahuhjwj0g" path="res://scripts/Pintu_Manager.gd" id="4_pmgr"]
+[ext_resource type="Script" path="res://scripts/DarkOverlay.gd" id="99_dark"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bwxri"]
-size = Vector2(527, 138.5)
+size = Vector2(627, 138.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tnn8t"]
-size = Vector2(216.25, 20)
+size = Vector2(254.1, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o7b4n"]
-size = Vector2(235.25, 20)
+size = Vector2(263.6, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qtnt2"]
-size = Vector2(36.5, 563)
+size = Vector2(30, 628)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vfg2m"]
-size = Vector2(37, 544)
+size = Vector2(30, 628)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xu1pv"]
 size = Vector2(146, 5.25)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pcdwn"]
 size = Vector2(114, 45)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lorong"]
+size = Vector2(15.6, 91)
 
 [node name="Room1" type="Node2D" unique_id=901771616]
 script = ExtResource("4_pmgr")
@@ -42,31 +46,31 @@ scale = Vector2(0.5, 0.5)
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1705453266]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1422489348]
-position = Vector2(514, 141.75)
+position = Vector2(522.5, 141.75)
 shape = SubResource("RectangleShape2D_bwxri")
 
 [node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=748484145]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2" unique_id=1713864949]
-position = Vector2(690, 621)
+position = Vector2(708.95, 672)
 shape = SubResource("RectangleShape2D_tnn8t")
 
 [node name="StaticBody2D3" type="StaticBody2D" parent="." unique_id=2004430380]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D3" unique_id=365482488]
-position = Vector2(355, 624)
+position = Vector2(340.8, 672)
 shape = SubResource("RectangleShape2D_o7b4n")
 
 [node name="StaticBody2D4" type="StaticBody2D" parent="." unique_id=1696131774]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D4" unique_id=2083103878]
-position = Vector2(787, 353.5)
+position = Vector2(814, 386)
 shape = SubResource("RectangleShape2D_qtnt2")
 
 [node name="StaticBody2D5" type="StaticBody2D" parent="." unique_id=728234661]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D5" unique_id=45071260]
-position = Vector2(255.5, 358)
+position = Vector2(233, 386)
 shape = SubResource("RectangleShape2D_vfg2m")
 
 [node name="StaticBody2D6" type="StaticBody2D" parent="." unique_id=1655570277]
@@ -87,3 +91,20 @@ shape = SubResource("RectangleShape2D_pcdwn")
 
 [node name="Spawn_Pintu_1" type="Marker2D" parent="." unique_id=1362844580]
 position = Vector2(529, 571)
+
+[node name="Dinding_Lorong_Kiri" type="StaticBody2D" parent="." unique_id=1188221001]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dinding_Lorong_Kiri" unique_id=1188221002]
+position = Vector2(464.8, 656.5)
+shape = SubResource("RectangleShape2D_lorong")
+
+[node name="Dinding_Lorong_Kanan" type="StaticBody2D" parent="." unique_id=1188221003]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dinding_Lorong_Kanan" unique_id=1188221004]
+position = Vector2(589.7, 656.5)
+shape = SubResource("RectangleShape2D_lorong")
+
+[node name="DarkOverlay" type="Sprite2D" parent="TextureRect" unique_id=185927450]
+script = ExtResource("99_dark")
+radius_deteksi_luar = 18.0
+radius_fade = 45.0

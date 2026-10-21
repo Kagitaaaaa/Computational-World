@@ -5,7 +5,10 @@
 [ext_resource type="Script" path="res://scripts/Hologram.gd" id="3_holo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6pfgw"]
-size = Vector2(174, 138)
+size = Vector2(320, 240)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
+size = Vector2(180, 65)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_nhmys"]
 atlas = ExtResource("1_6pfgw")
@@ -55,13 +58,19 @@ scale = Vector2(0.3, 0.3)
 script = ExtResource("3_holo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2010368379]
-position = Vector2(13, 5)
+position = Vector2(3, 115)
 shape = SubResource("RectangleShape2D_6pfgw")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1312216144]
 position = Vector2(3, -77)
 sprite_frames = SubResource("SpriteFrames_htemk")
 animation = &"idle_animation"
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1312216199]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1312216200]
+position = Vector2(3, 135)
+shape = SubResource("RectangleShape2D_solid")
 
 [node name="hologram_detail" parent="." unique_id=970039436 instance=ExtResource("2_dmuou")]
 visible = false

@@ -6,6 +6,7 @@ extends Area2D
 @onready var label_deret: Label = $hologram_detail/Label_Deret
 @onready var label_petunjuk: Label = get_node_or_null("hologram_detail/Label_Petunjuk")
 
+var player_node: CharacterBody2D = null
 var player_di_dekat: CharacterBody2D = null
 var sedang_dibuka: bool = false
 var teks_judul: String = ""
@@ -19,6 +20,9 @@ func _ready() -> void:
 	
 	if detail_ui:
 		detail_ui.visible = false
+	
+	if get_parent():
+		player_node = get_parent().get_node_or_null("Player") as CharacterBody2D
 	
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
@@ -49,6 +53,7 @@ func _perbarui_tampilan_label() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is CharacterBody2D and body.name == "Player":
+		player_node = body
 		player_di_dekat = body
 		print("[HOLOGRAM] Di dekat Hologram. Tekan [F] untuk melihat deret pola.")
 
@@ -59,7 +64,17 @@ func _on_body_exited(body: Node2D) -> void:
 		player_di_dekat = null
 		print("[HOLOGRAM] Menjauh dari Hologram.")
 
+func _perbarui_urutan_layer() -> void:
+	if player_node == null and get_parent():
+		player_node = get_parent().get_node_or_null("Player") as CharacterBody2D
+	if player_node:
+		var y_kaki_player = player_node.global_position.y + (105.0 * player_node.scale.y)
+		var y_alas_hologram = global_position.y + (135.0 * scale.y)
+		z_index = 2 if y_kaki_player < y_alas_hologram else 0
+
 func _process(_delta: float) -> void:
+	_perbarui_urutan_layer()
+	
 	if player_di_dekat == null:
 		return
 	

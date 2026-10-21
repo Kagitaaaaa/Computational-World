@@ -7,21 +7,22 @@
 [ext_resource type="Texture2D" uid="uid://baoe36qn8y18e" path="res://assets/tileset/Tile Set Hiasan.png" id="5_cgb8r"]
 [ext_resource type="Script" path="res://scripts/Lantai2_Manager.gd" id="6_l2mgr"]
 [ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="7_font"]
+[ext_resource type="Script" path="res://scripts/DarkOverlay.gd" id="99_dark"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qym8n"]
-size = Vector2(1883.5, 188)
+size = Vector2(2025, 188)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_il47h"]
-size = Vector2(864.125, 20)
+size = Vector2(919, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cgb8r"]
-size = Vector2(835.625, 20)
+size = Vector2(905, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6ah32"]
-size = Vector2(39.25, 769.5)
+size = Vector2(30, 848.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mabeh"]
-size = Vector2(48, 738)
+size = Vector2(30, 810)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ua4se"]
 size = Vector2(173, 5.25)
@@ -63,35 +64,35 @@ metadata/_edit_lock_ = true
 position = Vector2(-155, -46)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1953903306]
-position = Vector2(1192.25, 117)
+position = Vector2(1194.5, 117)
 shape = SubResource("RectangleShape2D_qym8n")
 
 [node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=933126870]
 position = Vector2(-159, 15)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2" unique_id=806024482]
-position = Vector2(1724.9375, 667)
+position = Vector2(1751.5, 726)
 shape = SubResource("RectangleShape2D_il47h")
 
 [node name="StaticBody2D3" type="StaticBody2D" parent="." unique_id=1830052608]
 position = Vector2(-159, 15)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D3" unique_id=378004372]
-position = Vector2(671.1875, 665)
+position = Vector2(638.5, 726)
 shape = SubResource("RectangleShape2D_cgb8r")
 
 [node name="StaticBody2D4" type="StaticBody2D" parent="." unique_id=345513278]
 position = Vector2(-159, 15)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D4" unique_id=570196141]
-position = Vector2(2146.375, 292.25)
+position = Vector2(2188, 331.75)
 shape = SubResource("RectangleShape2D_6ah32")
 
 [node name="StaticBody2D5" type="StaticBody2D" parent="." unique_id=2087610759]
 position = Vector2(-159, 15)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D5" unique_id=1899425237]
-position = Vector2(250, 315)
+position = Vector2(212, 351)
 shape = SubResource("RectangleShape2D_mabeh")
 
 [node name="StaticBody2D6" type="StaticBody2D" parent="." unique_id=1006367249]
@@ -282,3 +283,8 @@ vertical_alignment = 1
 
 [node name="Spawn_Masuk" type="Marker2D" parent="." unique_id=1748280799]
 position = Vector2(1031, 689)
+
+[node name="DarkOverlay" type="Sprite2D" parent="Sprite2D" unique_id=894269773]
+script = ExtResource("99_dark")
+radius_deteksi_luar = 8.5
+radius_fade = 14.0
