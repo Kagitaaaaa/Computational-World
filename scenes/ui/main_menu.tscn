@@ -7,6 +7,152 @@
 [ext_resource type="Texture2D" uid="uid://37q38xvtygsr" path="res://assets/ui_ux/tombol/About.png" id="5_7suek"]
 [ext_resource type="Texture2D" uid="uid://41yp8hub7w8k" path="res://assets/ui_ux/tittle/TITLE.png" id="6_otr3d"]
 [ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="7_8ekit"]
+[ext_resource type="Script" path="res://scripts/ui/AnimatedButton.gd" id="8_anbtn"]
+[ext_resource type="Script" path="res://scripts/ui/VolumeSlider.gd" id="9_volsl"]
+
+[sub_resource type="StyleBoxFlat" id="sb_panel"]
+content_margin_left = 36.0
+content_margin_top = 28.0
+content_margin_right = 36.0
+content_margin_bottom = 28.0
+bg_color = Color(0.96, 0.937, 0.776, 1)
+border_width_left = 10
+border_width_top = 10
+border_width_right = 10
+border_width_bottom = 10
+border_color = Color(0.957, 0.737, 0.11, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.29, 0.2, 0.04, 1)
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="sb_hijau"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.31, 0.6, 0.29, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.6, 0.85, 0.55, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="sb_hijau_hover"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.38, 0.7, 0.35, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.75, 0.95, 0.7, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="sb_hijau_tekan"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.22, 0.45, 0.2, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.7, 0.4, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="sb_merah"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.72, 0.26, 0.24, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.93, 0.55, 0.52, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="sb_merah_hover"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.82, 0.32, 0.29, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.7, 0.67, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="sb_merah_tekan"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(0.55, 0.18, 0.16, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.8, 0.42, 0.4, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxEmpty" id="sb_kosong"]
+
+[sub_resource type="StyleBoxFlat" id="sb_slider_track"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.36, 0.33, 0.27, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.23, 0.2, 0.15, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="sb_slider_isi"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.31, 0.66, 0.29, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.23, 0.2, 0.15, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="Main_Menu" type="Control" unique_id=1277742784]
 layout_mode = 3
@@ -34,18 +180,24 @@ layout_mode = 2
 
 [node name="BtnExit" type="Button" parent="TombolMenu/HBoxContainer" unique_id=529549590]
 layout_mode = 2
+focus_mode = 0
 icon = ExtResource("3_q85j6")
 flat = true
+script = ExtResource("8_anbtn")
 
 [node name="BtnSetting" type="Button" parent="TombolMenu/HBoxContainer" unique_id=729067482]
 layout_mode = 2
+focus_mode = 0
 icon = ExtResource("4_8g5eo")
 flat = true
+script = ExtResource("8_anbtn")
 
 [node name="BtnAbout" type="Button" parent="TombolMenu/HBoxContainer" unique_id=1194363765]
 layout_mode = 2
+focus_mode = 0
 icon = ExtResource("5_7suek")
 flat = true
+script = ExtResource("8_anbtn")
 
 [node name="Tittle" type="TextureRect" parent="." unique_id=333427777]
 layout_mode = 0
@@ -67,7 +219,303 @@ theme_override_fonts/font = ExtResource("7_8ekit")
 text = " - TEKAN UNTUK MASUK -  "
 underline = 2
 
+[node name="Popups" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="PopupKeluar" type="Control" parent="Popups"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BgGelap" type="ColorRect" parent="Popups/PopupKeluar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Center" type="CenterContainer" parent="Popups/PopupKeluar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Popups/PopupKeluar/Center"]
+custom_minimum_size = Vector2(600, 360)
+layout_mode = 2
+theme_override_styles/panel = SubResource("sb_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Popups/PopupKeluar/Center/Panel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 70
+
+[node name="Judul" type="Label" parent="Popups/PopupKeluar/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 56
+text = "YAKIN MAU KELUAR?"
+horizontal_alignment = 1
+
+[node name="HBox" type="HBoxContainer" parent="Popups/PopupKeluar/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="BtnKembali" type="Button" parent="Popups/PopupKeluar/Center/Panel/VBox/HBox"]
+custom_minimum_size = Vector2(200, 60)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("sb_hijau")
+theme_override_styles/hover = SubResource("sb_hijau_hover")
+theme_override_styles/pressed = SubResource("sb_hijau_tekan")
+theme_override_styles/focus = SubResource("sb_kosong")
+text = "KEMBALI"
+script = ExtResource("8_anbtn")
+
+[node name="BtnKeluar" type="Button" parent="Popups/PopupKeluar/Center/Panel/VBox/HBox"]
+custom_minimum_size = Vector2(200, 60)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("sb_merah")
+theme_override_styles/hover = SubResource("sb_merah_hover")
+theme_override_styles/pressed = SubResource("sb_merah_tekan")
+theme_override_styles/focus = SubResource("sb_kosong")
+text = "KELUAR"
+script = ExtResource("8_anbtn")
+
+[node name="PopupPengaturan" type="Control" parent="Popups"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BgGelap" type="ColorRect" parent="Popups/PopupPengaturan"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Center" type="CenterContainer" parent="Popups/PopupPengaturan"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Popups/PopupPengaturan/Center"]
+custom_minimum_size = Vector2(640, 380)
+layout_mode = 2
+theme_override_styles/panel = SubResource("sb_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Popups/PopupPengaturan/Center/Panel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 34
+
+[node name="Judul" type="Label" parent="Popups/PopupPengaturan/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 56
+text = "PENGATURAN"
+horizontal_alignment = 1
+
+[node name="BarisMusik" type="HBoxContainer" parent="Popups/PopupPengaturan/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Label" type="Label" parent="Popups/PopupPengaturan/Center/Panel/VBox/BarisMusik"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 44
+text = "MUSIK"
+
+[node name="Slider" type="HSlider" parent="Popups/PopupPengaturan/Center/Panel/VBox/BarisMusik" node_paths=PackedStringArray("label_persen")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/slider = SubResource("sb_slider_track")
+theme_override_styles/grabber_area = SubResource("sb_slider_isi")
+theme_override_styles/grabber_area_highlight = SubResource("sb_slider_isi")
+theme_override_styles/focus = SubResource("sb_kosong")
+value = 80.0
+script = ExtResource("9_volsl")
+bus_name = "BGM"
+label_persen = NodePath("../Persen")
+
+[node name="Persen" type="Label" parent="Popups/PopupPengaturan/Center/Panel/VBox/BarisMusik"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 44
+text = "80%"
+horizontal_alignment = 2
+
+[node name="BarisSfx" type="HBoxContainer" parent="Popups/PopupPengaturan/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Label" type="Label" parent="Popups/PopupPengaturan/Center/Panel/VBox/BarisSfx"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 44
+text = "EFEK SUARA"
+
+[node name="Slider" type="HSlider" parent="Popups/PopupPengaturan/Center/Panel/VBox/BarisSfx" node_paths=PackedStringArray("label_persen")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_styles/slider = SubResource("sb_slider_track")
+theme_override_styles/grabber_area = SubResource("sb_slider_isi")
+theme_override_styles/grabber_area_highlight = SubResource("sb_slider_isi")
+theme_override_styles/focus = SubResource("sb_kosong")
+value = 80.0
+script = ExtResource("9_volsl")
+bus_name = "SFX"
+label_persen = NodePath("../Persen")
+
+[node name="Persen" type="Label" parent="Popups/PopupPengaturan/Center/Panel/VBox/BarisSfx"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 44
+text = "80%"
+horizontal_alignment = 2
+
+[node name="BtnTutup" type="Button" parent="Popups/PopupPengaturan/Center/Panel/VBox"]
+custom_minimum_size = Vector2(200, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("sb_merah")
+theme_override_styles/hover = SubResource("sb_merah_hover")
+theme_override_styles/pressed = SubResource("sb_merah_tekan")
+theme_override_styles/focus = SubResource("sb_kosong")
+text = "TUTUP"
+script = ExtResource("8_anbtn")
+
+[node name="PopupTentang" type="Control" parent="Popups"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BgGelap" type="ColorRect" parent="Popups/PopupTentang"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Center" type="CenterContainer" parent="Popups/PopupTentang"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Popups/PopupTentang/Center"]
+custom_minimum_size = Vector2(940, 420)
+layout_mode = 2
+theme_override_styles/panel = SubResource("sb_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Popups/PopupTentang/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Judul" type="Label" parent="Popups/PopupTentang/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 48
+text = "TENTANG GAME INI"
+horizontal_alignment = 1
+
+[node name="Isi" type="Label" parent="Popups/PopupTentang/Center/Panel/VBox"]
+custom_minimum_size = Vector2(860, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.13, 0.12, 0.1, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 3
+autowrap_mode = 3
+
+[node name="BtnTutup" type="Button" parent="Popups/PopupTentang/Center/Panel/VBox"]
+custom_minimum_size = Vector2(200, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("sb_merah")
+theme_override_styles/hover = SubResource("sb_merah_hover")
+theme_override_styles/pressed = SubResource("sb_merah_tekan")
+theme_override_styles/focus = SubResource("sb_kosong")
+text = "TUTUP"
+script = ExtResource("8_anbtn")
+
 [connection signal="pressed" from="TombolMenu/HBoxContainer/BtnExit" to="." method="_on_btn_exit_pressed"]
 [connection signal="pressed" from="TombolMenu/HBoxContainer/BtnSetting" to="." method="_on_btn_setting_pressed"]
 [connection signal="pressed" from="TombolMenu/HBoxContainer/BtnAbout" to="." method="_on_btn_about_pressed"]
 [connection signal="pressed" from="Start" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="Popups/PopupKeluar/Center/Panel/VBox/HBox/BtnKembali" to="." method="_on_btn_kembali_pressed"]
+[connection signal="pressed" from="Popups/PopupKeluar/Center/Panel/VBox/HBox/BtnKeluar" to="." method="_on_btn_keluar_pressed"]
+[connection signal="pressed" from="Popups/PopupPengaturan/Center/Panel/VBox/BtnTutup" to="." method="_on_btn_kembali_pressed"]
+[connection signal="pressed" from="Popups/PopupTentang/Center/Panel/VBox/BtnTutup" to="." method="_on_btn_kembali_pressed"]

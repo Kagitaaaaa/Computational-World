@@ -25,7 +25,51 @@ var _tween_banner: Tween = null
 var _last_scene_id: int = 0
 var _sedang_transisi_manual: bool = false
 
+# Pengaturan audio (persen 0-100), disimpan di user://pengaturan.cfg
+const PATH_PENGATURAN := "user://pengaturan.cfg"
+const BUS_BGM := "BGM"
+const BUS_SFX := "SFX"
+var _volume: Dictionary = {BUS_BGM: 80.0, BUS_SFX: 80.0}
+
+func _siapkan_audio_bus() -> void:
+	# Cadangan jika default_bus_layout.tres tidak termuat.
+	for nama in [BUS_BGM, BUS_SFX]:
+		if AudioServer.get_bus_index(nama) == -1:
+			AudioServer.add_bus()
+			var idx := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(idx, nama)
+			AudioServer.set_bus_send(idx, &"Master")
+
+func ambil_volume(bus_name: String) -> float:
+	return _volume.get(bus_name, 80.0)
+
+func atur_volume(bus_name: String, persen: float) -> void:
+	persen = clampf(persen, 0.0, 100.0)
+	_volume[bus_name] = persen
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx == -1:
+		return
+	AudioServer.set_bus_mute(idx, persen <= 0.0)
+	if persen > 0.0:
+		AudioServer.set_bus_volume_db(idx, linear_to_db(persen / 100.0))
+
+func simpan_pengaturan() -> void:
+	var cfg := ConfigFile.new()
+	for nama in _volume:
+		cfg.set_value("audio", nama, _volume[nama])
+	cfg.save(PATH_PENGATURAN)
+
+func _muat_pengaturan() -> void:
+	var cfg := ConfigFile.new()
+	var ok := cfg.load(PATH_PENGATURAN) == OK
+	for nama in _volume.keys():
+		var nilai: float = cfg.get_value("audio", nama, _volume[nama]) if ok else _volume[nama]
+		atur_volume(nama, nilai)
+
+
 func _ready() -> void:
+	_siapkan_audio_bus()
+	_muat_pengaturan()
 	_bangun_transition_ui()
 
 func _process(_delta: float) -> void:
