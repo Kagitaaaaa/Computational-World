@@ -15,6 +15,10 @@ var _tween_popup: Tween
 func _ready():
 	for p in [popup_keluar, popup_pengaturan, popup_tentang]:
 		p.visible = false
+	popup_keluar.get_node("Center/Susun/Tombol/BtnKembali").pressed.connect(_on_btn_kembali_pressed)
+	popup_keluar.get_node("Center/Susun/Tombol/BtnKeluar").pressed.connect(_on_btn_keluar_pressed)
+	popup_pengaturan.get_node("Center/Susun/BtnTutup").pressed.connect(_on_btn_kembali_pressed)
+	popup_tentang.get_node("Center/Susun/BtnTutup").pressed.connect(_on_btn_kembali_pressed)
 
 func _input(event: InputEvent) -> void:
 	# ESC menutup popup yang sedang terbuka.
