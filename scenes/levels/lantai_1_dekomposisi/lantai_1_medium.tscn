@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c1mainroomhard"]
+[gd_scene format=3 uid="uid://c1lantai1med"]
 
 [ext_resource type="Texture2D" uid="uid://c6fcnun6ph6h8" path="res://assets/tileset/Map_Lantai 1.png" id="1_ovuoe"]
 [ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="2_6j7wv"]
@@ -40,10 +40,10 @@ size = Vector2(30, 629)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pp1to"]
 size = Vector2(114, 48)
 
-[node name="Lantai_1_Hard" type="Node2D" unique_id=276345618]
+[node name="Lantai_1_Medium" type="Node2D" unique_id=276345618]
 script = ExtResource("5_emgr")
-tingkat_kesulitan = "hard"
-scene_berikutnya = "res://scenes/levels/lantai_2_pola/lantai_2_easy.tscn"
+tingkat_kesulitan = "medium"
+scene_berikutnya = "res://scenes/levels/lantai_1_dekomposisi/lantai_1_hard.tscn"
 target_door_berikutnya = "Spawn_Masuk"
 
 [node name="BackgroundHitam" type="ColorRect" parent="." unique_id=1877019400]
@@ -79,7 +79,7 @@ scale = Vector2(1.3, 1.3)
 
 [node name="Pintu_1" type="Area2D" parent="." unique_id=1981740139]
 script = ExtResource("3_lb04t")
-target_scene = "res://scenes/levels/lantai_1_dekomposisi/Room_1_Hard.tscn"
+target_scene = "res://scenes/levels/lantai_1_dekomposisi/Room_1_Medium.tscn"
 target_door_name = "Spawn_Pintu_1"
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_1" unique_id=994537391]
@@ -98,7 +98,7 @@ position = Vector2(392, 332)
 
 [node name="Pintu_2" type="Area2D" parent="." unique_id=1981740239]
 script = ExtResource("3_lb04t")
-target_scene = "res://scenes/levels/lantai_1_dekomposisi/Room_2_Hard.tscn"
+target_scene = "res://scenes/levels/lantai_1_dekomposisi/Room_2_Medium.tscn"
 target_door_name = "Spawn_Pintu_1"
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_2" unique_id=994537491]
@@ -117,7 +117,7 @@ position = Vector2(767, 332)
 
 [node name="Pintu_3" type="Area2D" parent="." unique_id=1981740339]
 script = ExtResource("3_lb04t")
-target_scene = "res://scenes/levels/lantai_1_dekomposisi/Room_3_Hard.tscn"
+target_scene = "res://scenes/levels/lantai_1_dekomposisi/Room_3_Medium.tscn"
 target_door_name = "Spawn_Pintu_1"
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_3" unique_id=994537591]

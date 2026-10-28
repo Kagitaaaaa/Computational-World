@@ -27,9 +27,9 @@ func _on_start_pressed():
 	if Global.has_method("reset_lantai_1"):
 		Global.reset_lantai_1()
 	if Global.has_method("transisi_ke_scene"):
-		Global.transisi_ke_scene("res://scenes/levels/lantai_1_dekomposisi/main_room_easy.tscn", "", 0.4)
+		Global.transisi_ke_scene("res://scenes/levels/lantai_1_dekomposisi/lantai_1_easy.tscn", "", 0.4)
 	else:
-		get_tree().change_scene_to_file("res://scenes/levels/lantai_1_dekomposisi/main_room_easy.tscn")
+		get_tree().change_scene_to_file("res://scenes/levels/lantai_1_dekomposisi/lantai_1_easy.tscn")
 
 func _on_btn_exit_pressed():
 	_buka_popup(popup_keluar)

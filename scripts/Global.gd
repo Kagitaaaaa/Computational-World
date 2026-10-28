@@ -288,11 +288,11 @@ func _dapatkan_info_judul_scene(scene_path: String) -> Dictionary:
 	var fname := scene_path.get_file().to_lower()
 	
 	# Lantai 1 Koridor Utama
-	if fname == "main_room_easy.tscn":
+	if fname == "lantai_1_easy.tscn":
 		return {"title": "Lantai 1 Dekomposisi Easy", "subtitle": "Koridor Utama Lift"}
-	elif fname == "main_room_medium.tscn":
+	elif fname == "lantai_1_medium.tscn":
 		return {"title": "Lantai 1 Dekomposisi Medium", "subtitle": "Koridor Utama Lift"}
-	elif fname == "main_room_hard.tscn":
+	elif fname == "lantai_1_hard.tscn":
 		return {"title": "Lantai 1 Dekomposisi Hard", "subtitle": "Koridor Utama Lift"}
 	
 	# Lantai 1 Ruangan (Room 1, 2, 3)

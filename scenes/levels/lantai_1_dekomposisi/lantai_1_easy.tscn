@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://likpvuaga71g"]
+[gd_scene format=3 uid="uid://c1lantai1easy"]
 
 [ext_resource type="Texture2D" uid="uid://c6fcnun6ph6h8" path="res://assets/tileset/Map_Lantai 1.png" id="1_ovuoe"]
 [ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="2_6j7wv"]
@@ -43,7 +43,7 @@ size = Vector2(114, 48)
 [node name="Lantai_1_Easy" type="Node2D" unique_id=276345618]
 script = ExtResource("5_emgr")
 tingkat_kesulitan = "easy"
-scene_berikutnya = "res://scenes/levels/lantai_1_dekomposisi/main_room_medium.tscn"
+scene_berikutnya = "res://scenes/levels/lantai_1_dekomposisi/lantai_1_medium.tscn"
 target_door_berikutnya = "Spawn_Masuk"
 
 [node name="BackgroundHitam" type="ColorRect" parent="." unique_id=1877019400]

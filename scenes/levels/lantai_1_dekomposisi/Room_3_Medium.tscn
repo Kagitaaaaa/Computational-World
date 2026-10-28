@@ -157,7 +157,7 @@ shape = SubResource("RectangleShape2D_xu1pv")
 
 [node name="Pintu_1" type="Area2D" parent="." unique_id=1362844579]
 script = ExtResource("3_tnn8t")
-target_scene = "res://scenes/levels/lantai_1_dekomposisi/main_room_medium.tscn"
+target_scene = "res://scenes/levels/lantai_1_dekomposisi/lantai_1_medium.tscn"
 target_door_name = "Spawn_Pintu_3"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_1" unique_id=1793389069]
