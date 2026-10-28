@@ -23,8 +23,6 @@ func _ready() -> void:
 	_sb_isi = get_theme_stylebox("grabber_area").duplicate()
 	add_theme_stylebox_override("grabber_area", _sb_isi)
 	add_theme_stylebox_override("grabber_area_highlight", _sb_isi)
-	add_theme_icon_override("grabber", _buat_grabber(Color("ffdc53")))
-	add_theme_icon_override("grabber_highlight", _buat_grabber(Color("fef6ad")))
 
 	set_value_no_signal(Global.ambil_volume(bus_name))
 	_sb_isi.bg_color = warna_untuk(value)
@@ -69,12 +67,3 @@ func _perbarui_label(animasi: bool) -> void:
 	label_persen.scale = Vector2(1.2, 1.2)
 	_tween_label = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween_label.tween_property(label_persen, "scale", Vector2.ONE, 0.2)
-
-
-func _buat_grabber(isi: Color) -> ImageTexture:
-	# Grabber kotak bergaya pixel: isi terang dengan tepi gelap.
-	var ukuran := 22
-	var img := Image.create(ukuran, ukuran, false, Image.FORMAT_RGBA8)
-	img.fill(Color("502c02"))
-	img.fill_rect(Rect2i(3, 3, ukuran - 6, ukuran - 6), isi)
-	return ImageTexture.create_from_image(img)

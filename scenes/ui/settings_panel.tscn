@@ -1,9 +1,58 @@
 [gd_scene format=3 uid="uid://c8settingspanel"]
 
 [ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="1_font"]
-[ext_resource type="Script" path="res://scripts/ui/RetroPanel.gd" id="2_rpanel"]
-[ext_resource type="Script" path="res://scripts/ui/RetroButton.gd" id="3_rbtn"]
-[ext_resource type="Script" path="res://scripts/ui/VolumeSlider.gd" id="4_volsl"]
+[ext_resource type="Script" path="res://scripts/ui/AnimatedButton.gd" id="2_anbtn"]
+[ext_resource type="Script" path="res://scripts/ui/VolumeSlider.gd" id="3_volsl"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/panel/Panel_Popup.png" id="4_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Normal.png" id="5_mn"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Hover.png" id="6_mh"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Pressed.png" id="7_mp"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Slider_Grabber.png" id="8_grab"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Slider_Grabber_Highlight.png" id="9_grabh"]
+
+[sub_resource type="StyleBoxTexture" id="sb_panel"]
+content_margin_left = 51.0
+content_margin_top = 43.0
+content_margin_right = 51.0
+content_margin_bottom = 71.0
+texture = ExtResource("4_panel")
+texture_margin_left = 27.0
+texture_margin_top = 27.0
+texture_margin_right = 27.0
+texture_margin_bottom = 27.0
+
+[sub_resource type="StyleBoxTexture" id="sb_merah_normal"]
+content_margin_left = 24.0
+content_margin_top = 3.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_mn")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_merah_hover"]
+content_margin_left = 24.0
+content_margin_top = 3.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+texture = ExtResource("6_mh")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_merah_pressed"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+texture = ExtResource("7_mp")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
 
 [sub_resource type="StyleBoxEmpty" id="sb_kosong"]
 
@@ -61,7 +110,7 @@ theme_override_constants/separation = -43
 [node name="Panel" type="PanelContainer" parent="Center/Susun"]
 custom_minimum_size = Vector2(660, 340)
 layout_mode = 2
-script = ExtResource("2_rpanel")
+theme_override_styles/panel = SubResource("sb_panel")
 
 [node name="VBox" type="VBoxContainer" parent="Center/Susun/Panel"]
 layout_mode = 2
@@ -93,12 +142,14 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
+theme_override_icons/grabber = ExtResource("8_grab")
+theme_override_icons/grabber_highlight = ExtResource("9_grabh")
 theme_override_styles/slider = SubResource("sb_slider_track")
 theme_override_styles/grabber_area = SubResource("sb_slider_isi")
 theme_override_styles/grabber_area_highlight = SubResource("sb_slider_isi")
 theme_override_styles/focus = SubResource("sb_kosong")
 value = 80.0
-script = ExtResource("4_volsl")
+script = ExtResource("3_volsl")
 bus_name = "BGM"
 label_persen = NodePath("../Persen")
 
@@ -128,12 +179,14 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
+theme_override_icons/grabber = ExtResource("8_grab")
+theme_override_icons/grabber_highlight = ExtResource("9_grabh")
 theme_override_styles/slider = SubResource("sb_slider_track")
 theme_override_styles/grabber_area = SubResource("sb_slider_isi")
 theme_override_styles/grabber_area_highlight = SubResource("sb_slider_isi")
 theme_override_styles/focus = SubResource("sb_kosong")
 value = 80.0
-script = ExtResource("4_volsl")
+script = ExtResource("3_volsl")
 bus_name = "SFX"
 label_persen = NodePath("../Persen")
 
@@ -161,6 +214,10 @@ theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 3
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 46
+theme_override_styles/normal = SubResource("sb_merah_normal")
+theme_override_styles/hover = SubResource("sb_merah_hover")
+theme_override_styles/pressed = SubResource("sb_merah_pressed")
+theme_override_styles/hover_pressed = SubResource("sb_merah_pressed")
+theme_override_styles/focus = SubResource("sb_kosong")
 text = "TUTUP"
-script = ExtResource("3_rbtn")
-warna = "merah"
+script = ExtResource("2_anbtn")

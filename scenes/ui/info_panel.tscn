@@ -1,8 +1,57 @@
 [gd_scene format=3 uid="uid://c8infopanel"]
 
 [ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="1_font"]
-[ext_resource type="Script" path="res://scripts/ui/RetroPanel.gd" id="2_rpanel"]
-[ext_resource type="Script" path="res://scripts/ui/RetroButton.gd" id="3_rbtn"]
+[ext_resource type="Script" path="res://scripts/ui/AnimatedButton.gd" id="2_anbtn"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/panel/Panel_Popup.png" id="3_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Normal.png" id="4_mn"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Hover.png" id="5_mh"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Pressed.png" id="6_mp"]
+
+[sub_resource type="StyleBoxTexture" id="sb_panel"]
+content_margin_left = 51.0
+content_margin_top = 43.0
+content_margin_right = 51.0
+content_margin_bottom = 71.0
+texture = ExtResource("3_panel")
+texture_margin_left = 27.0
+texture_margin_top = 27.0
+texture_margin_right = 27.0
+texture_margin_bottom = 27.0
+
+[sub_resource type="StyleBoxTexture" id="sb_merah_normal"]
+content_margin_left = 24.0
+content_margin_top = 3.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+texture = ExtResource("4_mn")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_merah_hover"]
+content_margin_left = 24.0
+content_margin_top = 3.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_mh")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_merah_pressed"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+texture = ExtResource("6_mp")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxEmpty" id="sb_kosong"]
 
 [node name="PopupTentang" type="Control"]
 layout_mode = 3
@@ -38,7 +87,7 @@ theme_override_constants/separation = -43
 [node name="Panel" type="PanelContainer" parent="Center/Susun"]
 custom_minimum_size = Vector2(940, 420)
 layout_mode = 2
-script = ExtResource("2_rpanel")
+theme_override_styles/panel = SubResource("sb_panel")
 
 [node name="VBox" type="VBoxContainer" parent="Center/Susun/Panel"]
 layout_mode = 2
@@ -77,6 +126,10 @@ theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 3
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 46
+theme_override_styles/normal = SubResource("sb_merah_normal")
+theme_override_styles/hover = SubResource("sb_merah_hover")
+theme_override_styles/pressed = SubResource("sb_merah_pressed")
+theme_override_styles/hover_pressed = SubResource("sb_merah_pressed")
+theme_override_styles/focus = SubResource("sb_kosong")
 text = "TUTUP"
-script = ExtResource("3_rbtn")
-warna = "merah"
+script = ExtResource("2_anbtn")
