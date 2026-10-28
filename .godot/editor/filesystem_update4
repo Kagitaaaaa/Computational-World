@@ -1,0 +1,4 @@
+res://scripts/Global.gd
+res://scripts/main_menu.gd
+res://scripts/ui/VolumeSlider.gd
+res://scripts/ElevatorManager.gd
