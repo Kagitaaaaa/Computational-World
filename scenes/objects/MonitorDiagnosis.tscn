@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://c1mondiagobj"]
+
+[ext_resource type="Script" path="res://scripts/MonitorDiagnosis.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/world/monitor_kiosk.png" id="2_kiosk"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/world/mon_box_red.png" id="3_box_r"]
+[ext_resource type="PackedScene" uid="uid://c7decomptree1" path="res://scenes/ui/decomposition_tree_ui.tscn" id="4_ui"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
+size = Vector2(84, 80)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
+size = Vector2(36, 20)
+
+[node name="MonitorDiagnosis" type="Area2D"]
+script = ExtResource("1_script")
+prompt_text = "[Tekan F]"
+prompt_offset = Vector2(0, -46)
+y_sort_baseline_offset = 28.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_kiosk")
+
+[node name="MiniBox1" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(-10, -13)
+texture = ExtResource("3_box_r")
+
+[node name="MiniBox2" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -13)
+texture = ExtResource("3_box_r")
+
+[node name="MiniBox3" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(10, -13)
+texture = ExtResource("3_box_r")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 26)
+shape = SubResource("RectangleShape2D_interact")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+position = Vector2(0, 22)
+shape = SubResource("RectangleShape2D_solid")
+
+[node name="DecompositionTreeUI" parent="." instance=ExtResource("4_ui")]
+visible = false

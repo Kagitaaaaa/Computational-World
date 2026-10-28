@@ -58,7 +58,7 @@ scale = Vector2(0.3, 0.3)
 script = ExtResource("3_holo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2010368379]
-position = Vector2(3, 115)
+position = Vector2(-12, 115)
 shape = SubResource("RectangleShape2D_6pfgw")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1312216144]
@@ -69,7 +69,7 @@ animation = &"idle_animation"
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1312216199]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1312216200]
-position = Vector2(3, 135)
+position = Vector2(-12, 135)
 shape = SubResource("RectangleShape2D_solid")
 
 [node name="hologram_detail" parent="." unique_id=970039436 instance=ExtResource("2_dmuou")]

@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-@export var speed: float = 200.0
+@export var speed: float = 300.0
 ## Pengali kecepatan jalan & animasi saat Shift (sprint) ditahan.
 @export var sprint_multiplier: float = 1.8
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D

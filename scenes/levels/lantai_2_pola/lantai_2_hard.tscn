@@ -31,7 +31,7 @@ size = Vector2(173, 5.25)
 size = Vector2(22, 100)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hfnwd"]
-size = Vector2(114, 45)
+size = Vector2(114, 48)
 
 [node name="Lantai2Hard" type="Node2D" unique_id=1877019453]
 script = ExtResource("6_l2mgr")
@@ -131,16 +131,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_1" unique_id=1096747880]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_hfnwd")
 
 [node name="Label" type="Label" parent="Pintu_1" unique_id=1575193246]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
@@ -158,16 +163,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_2" unique_id=2056736335]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_hfnwd")
 
 [node name="Label" type="Label" parent="Pintu_2" unique_id=1528040603]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
@@ -185,16 +195,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_3" unique_id=1533090454]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_hfnwd")
 
 [node name="Label" type="Label" parent="Pintu_3" unique_id=369984217]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
@@ -212,16 +227,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_4" unique_id=1048897398]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_hfnwd")
 
 [node name="Label" type="Label" parent="Pintu_4" unique_id=1122188549]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
@@ -239,16 +259,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_5" unique_id=2020722618]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_hfnwd")
 
 [node name="Label" type="Label" parent="Pintu_5" unique_id=263175707]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
@@ -266,16 +291,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_6" unique_id=481799313]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_hfnwd")
 
 [node name="Label" type="Label" parent="Pintu_6" unique_id=41095609]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
@@ -293,16 +323,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_7" unique_id=481799314]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_hfnwd")
 
 [node name="Label" type="Label" parent="Pintu_7" unique_id=41095610]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
@@ -320,16 +355,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_8" unique_id=481799315]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_hfnwd")
 
 [node name="Label" type="Label" parent="Pintu_8" unique_id=41095611]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1

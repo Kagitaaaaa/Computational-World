@@ -3,7 +3,9 @@
 [ext_resource type="Texture2D" uid="uid://ddrq1mybre6g3" path="res://assets/tileset/Map_Room_1_Lantai 1.png" id="1_bwxri"]
 [ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="2_tnn8t"]
 [ext_resource type="Script" uid="uid://b52g6ogn58w5f" path="res://scripts/Pintu.gd" id="3_tnn8t"]
-[ext_resource type="Script" uid="uid://bxr1ahuhjwj0g" path="res://scripts/Pintu_Manager.gd" id="4_pmgr"]
+[ext_resource type="Script" path="res://scripts/ElevatorManager.gd" id="4_pmgr"]
+[ext_resource type="PackedScene" uid="uid://c2panellistrik" path="res://scenes/objects/PanelListrik.tscn" id="5_action"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/decor/rak_listrik_silver.png" id="6_dec1"]
 [ext_resource type="Script" path="res://scripts/DarkOverlay.gd" id="99_dark"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bwxri"]
@@ -30,8 +32,22 @@ size = Vector2(114, 45)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lorong"]
 size = Vector2(15.6, 91)
 
-[node name="Room1" type="Node2D" unique_id=901771616]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_decor"]
+size = Vector2(110, 48)
+
+[node name="Room_1_Easy" type="Node2D" unique_id=901771616]
 script = ExtResource("4_pmgr")
+tingkat_kesulitan = "easy"
+
+[node name="BackgroundHitam" type="ColorRect" parent="." unique_id=1877019400]
+z_index = -5
+offset_left = -3000.0
+offset_top = -3000.0
+offset_right = 5000.0
+offset_bottom = 4000.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+metadata/_edit_lock_ = true
 
 [node name="TextureRect" type="Sprite2D" parent="." unique_id=1546214361]
 position = Vector2(533.75, 294.62503)
@@ -39,7 +55,41 @@ scale = Vector2(0.5939582, 0.78695405)
 texture = ExtResource("1_bwxri")
 metadata/_edit_lock_ = true
 
+[node name="DarkOverlay" type="Sprite2D" parent="TextureRect" unique_id=185927450]
+script = ExtResource("99_dark")
+radius_deteksi_luar = 18.0
+radius_fade = 45.0
+
+[node name="RakListrikKiri" type="Sprite2D" parent="." unique_id=1900310001]
+texture_filter = 1
+position = Vector2(348, 166)
+scale = Vector2(1.75, 1.75)
+texture = ExtResource("6_dec1")
+
+[node name="RakListrikKanan" type="Sprite2D" parent="." unique_id=1900310002]
+texture_filter = 1
+position = Vector2(702, 166)
+scale = Vector2(1.75, 1.75)
+texture = ExtResource("6_dec1")
+
+[node name="PanelListrik" parent="." unique_id=1900310010 instance=ExtResource("5_action")]
+position = Vector2(525, 166)
+scale = Vector2(1.75, 1.75)
+
+[node name="DecorColliderKiriAtas" type="StaticBody2D" parent="." unique_id=1900390001]
+position = Vector2(348, 215)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DecorColliderKiriAtas" unique_id=1900390002]
+shape = SubResource("RectangleShape2D_decor")
+
+[node name="DecorColliderKananAtas" type="StaticBody2D" parent="." unique_id=1900390003]
+position = Vector2(702, 215)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DecorColliderKananAtas" unique_id=1900390004]
+shape = SubResource("RectangleShape2D_decor")
+
 [node name="Player" parent="." unique_id=235770644 instance=ExtResource("2_tnn8t")]
+z_index = 1
 position = Vector2(529, 571.035)
 scale = Vector2(0.5, 0.5)
 
@@ -103,8 +153,3 @@ shape = SubResource("RectangleShape2D_lorong")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Dinding_Lorong_Kanan" unique_id=1188221004]
 position = Vector2(589.7, 656.5)
 shape = SubResource("RectangleShape2D_lorong")
-
-[node name="DarkOverlay" type="Sprite2D" parent="TextureRect" unique_id=185927450]
-script = ExtResource("99_dark")
-radius_deteksi_luar = 18.0
-radius_fade = 45.0

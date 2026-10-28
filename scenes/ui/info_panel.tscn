@@ -1,3 +1,69 @@
-[gd_scene format=2]
+[gd_scene format=3 uid="uid://c8infopanel"]
+
+[ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="1_font"]
 
 [node name="InfoPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BgGelap" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.03, 0.07, 0.78)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(540, 360)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Judul" type="Label" parent="CenterContainer/Panel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 44
+text = "== TENTANG GAME (ABOUT) =="
+horizontal_alignment = 1
+
+[node name="SubJudul" type="Label" parent="CenterContainer/Panel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+text = "[ Placeholder About - Ganti dengan Aset Nantinya ]"
+horizontal_alignment = 1
+
+[node name="Deskripsi" type="Label" parent="CenterContainer/Panel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 30
+text = "COMPUTATIONAL WORLD
+
+Game edukasi petualangan berbasis Computational Thinking:
+- Lantai 1 : Dekomposisi
+- Lantai 2 : Pengenalan Pola
+- Lantai 3 : Abstraksi
+- Lantai 4 : Algoritma"
+horizontal_alignment = 1
+
+[node name="BtnTutup" type="Button" parent="CenterContainer/Panel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "TUTUP"

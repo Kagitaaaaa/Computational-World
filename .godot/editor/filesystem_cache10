@@ -1,5 +1,5 @@
 074be9f7e871dfbc28f549d432fdadac
-::res://::1792562386
+::res://::1793162513
 README.md::TextFile::-1::1791893932::0::1::::<><><>0<>0<><>::
 ::res://addons/::1791893988
 ::res://addons/dialogue_manager/::1791893991
@@ -144,7 +144,79 @@ Cyber Glitch Mage Sprite Sheet.png::CompressedTexture2D::7139017515132211159::17
 ::res://assets/fonts/::1791897332
 Pixeltype.ttf::FontFile::7391887799993767914::1791897332::1791897332::1::::<><><>0<>0<>a48b111c13ca71125c69519682c476b5<>res://.godot/imported/Pixeltype.ttf-42b952add35d31e989260a7c9f7c2806.fontdata::
 ::res://assets/puzzle/::1791893929
-::res://assets/puzzle/puzzle_lantai_1/::1791893929
+::res://assets/puzzle/puzzle_lantai_1/::1793115512
+::res://assets/puzzle/puzzle_lantai_1/decor/::1793118308
+drum_oli.png::CompressedTexture2D::6730334037576276943::1793114572::1793115565::1::::<><><>0<>0<>bbcef9a779a79a76017921c9a1332177<>res://.godot/imported/drum_oli.png-f774e535d36cd4c91ee0dc15f00a8057.ctex::
+gulungan_kabel.png::CompressedTexture2D::330156867629205506::1793114572::1793115565::1::::<><><>0<>0<>9ff55cb3e97d5f2b68ee4a720c9ccb64<>res://.godot/imported/gulungan_kabel.png-eec004c119deb77e94c3e359f5e4ac23.ctex::
+lemari_arsip.png::CompressedTexture2D::4178980719668918615::1793114572::1793115565::1::::<><><>0<>0<>09e1e294b867de009cc677ac9466a41c<>res://.godot/imported/lemari_arsip.png-cbaecee4b02c433e41f2c7e0bc4cf0fe.ctex::
+lemari_buku_silver.png::CompressedTexture2D::5946517663242211220::1793117596::1793118308::1::::<><><>0<>0<>c9e4eac245e9b86a3c4e59e16fe02bca<>res://.godot/imported/lemari_buku_silver.png-e75c4fdae448efbfecb614c8e2d37920.ctex::
+meja_bengkel.png::CompressedTexture2D::4612805424455904371::1793114572::1793115565::1::::<><><>0<>0<>4c18cae8944a2a5cacfab9021b22db3e<>res://.godot/imported/meja_bengkel.png-1faa1f038141921bb4002db78b2141cd.ctex::
+rak_baterai.png::CompressedTexture2D::8081897786168907707::1793114572::1793115565::1::::<><><>0<>0<>960b17cde0eaaa435d1fa83688b7ef13<>res://.godot/imported/rak_baterai.png-6bebe431b9b35f5f64f4beccb1d6c972.ctex::
+rak_gear.png::CompressedTexture2D::3841667997435672846::1793117596::1793118308::1::::<><><>0<>0<>d98fff852e7d97cf0cb7151911fd924a<>res://.godot/imported/rak_gear.png-73de8744ab81bf8056e3e03f3e46af61.ctex::
+rak_listrik_silver.png::CompressedTexture2D::8136307691193666294::1793117596::1793118308::1::::<><><>0<>0<>5259cdb7a1d5b8564dd31c3c398ffbef<>res://.godot/imported/rak_listrik_silver.png-bc6467192e9d67360b82e90a77515923.ctex::
+rak_server.png::CompressedTexture2D::1227279008151230042::1793114572::1793115565::1::::<><><>0<>0<>d3eb828bb074e1720b5700ce4d764a5c<>res://.godot/imported/rak_server.png-5d658aaa538aab2aded4571934afe7ee.ctex::
+tanaman_sudut.png::CompressedTexture2D::1893793050989952684::1793117596::1793118308::1::::<><><>0<>0<>0970344df237a69725b090396f90bb60<>res://.godot/imported/tanaman_sudut.png-b5d31bf438b4251a2c438c49016b70cd.ctex::
+trafo_listrik.png::CompressedTexture2D::4514763109743033854::1793114572::1793115565::1::::<><><>0<>0<>01560808cb7b692c259227eeaeb5c620<>res://.godot/imported/trafo_listrik.png-d0367219fb88b7011250ee977d2cd433.ctex::
+::res://assets/puzzle/puzzle_lantai_1/diagnosis/::1793115565
+lamp_green.png::CompressedTexture2D::2178579283011784514::1793114572::1793115565::1::::<><><>0<>0<>c72413f2c12ed341ff0900f62e09e27c<>res://.godot/imported/lamp_green.png-e410d948d6bb669b12ebdec475334e7c.ctex::
+lamp_off.png::CompressedTexture2D::2144400884781386260::1793114572::1793115565::1::::<><><>0<>0<>5fac7eff725582205c855aa0c37d1002<>res://.godot/imported/lamp_off.png-9218ea0ca79554f55a9f93c0fafd6c9d.ctex::
+lamp_red.png::CompressedTexture2D::885649309431667819::1793114572::1793115565::1::::<><><>0<>0<>1a920505a2f26b118aa479bbebc2192f<>res://.godot/imported/lamp_red.png-a31f9a4d1c663f9a636d449b36645183.ctex::
+node_box_green.png::CompressedTexture2D::3046532099212111925::1793114572::1793115565::1::::<><><>0<>0<>252ddd01e4e7a17e1112581742b2d6d4<>res://.godot/imported/node_box_green.png-2b87e6fe0d412c7d763f15754daf7e6c.ctex::
+node_box_red.png::CompressedTexture2D::3441258721684104519::1793114572::1793115565::1::::<><><>0<>0<>9df03a515fe922e0b8943cf63cbba98c<>res://.godot/imported/node_box_red.png-f2c13b1d88a06802e334feb9bceaa05c.ctex::
+node_box_root_green.png::CompressedTexture2D::2209654038087743375::1793114572::1793115565::1::::<><><>0<>0<>b8d523b613255b288c8d54b151e6a371<>res://.godot/imported/node_box_root_green.png-6ac79ce6be9fce7473bb9849b4992a33.ctex::
+node_box_root_red.png::CompressedTexture2D::6597819608294691497::1793114572::1793115565::1::::<><><>0<>0<>8b3d4e8e743ef3c3b31435eec4d92238<>res://.godot/imported/node_box_root_red.png-52187cd3c8bf6ecf0e741e458ae22b7c.ctex::
+::res://assets/puzzle/puzzle_lantai_1/fusebox/::1793115565
+breaker_off.png::CompressedTexture2D::5461262670453155202::1793114572::1793115565::1::::<><><>0<>0<>bdce10eb77423b73b0831d6019acaa67<>res://.godot/imported/breaker_off.png-16cb8b08098f3a4cd7ac026f5c7eac31.ctex::
+breaker_on.png::CompressedTexture2D::8958565659903213845::1793114572::1793115565::1::::<><><>0<>0<>df35143ee406e746ae24eacf9fb700dc<>res://.godot/imported/breaker_on.png-ea739d1f2e2cb0d9dfa1426f17c7dda3.ctex::
+fusebox_bg.png::CompressedTexture2D::7940514556386105995::1793114572::1793115565::1::::<><><>0<>0<>9b0e9eafd2d996fe16faf38b06fd80a3<>res://.godot/imported/fusebox_bg.png-790483e707aa3b28ecb4e7855a08aa60.ctex::
+led_off.png::CompressedTexture2D::1657821650433344457::1793114572::1793115565::1::::<><><>0<>0<>70c2c3caad86dc171fd2e5b63e801910<>res://.godot/imported/led_off.png-738c3af89ea879947b21e02a8637c52a.ctex::
+led_on.png::CompressedTexture2D::7388203731346157217::1793114572::1793115565::1::::<><><>0<>0<>02513212704fb0696fb5ea43b88a095c<>res://.godot/imported/led_on.png-a8a823b5561ab674222f37a23f0a586d.ctex::
+led_warn.png::CompressedTexture2D::5448533040483447429::1793114572::1793115565::1::::<><><>0<>0<>37d789ca2497409856aa85f7b94eafd8<>res://.godot/imported/led_warn.png-9b3e1882870538447c28a002f04b3efe.ctex::
+wire_end_biru.png::CompressedTexture2D::7563434270672614179::1793114572::1793115565::1::::<><><>0<>0<>10930b45a3828d5489716586f149986a<>res://.godot/imported/wire_end_biru.png-746e64987f4cbeb99f0b13c067562994.ctex::
+wire_end_hijau.png::CompressedTexture2D::814570155741190605::1793114572::1793115565::1::::<><><>0<>0<>bbfdda10d3fc148b2c7bada813aa880c<>res://.godot/imported/wire_end_hijau.png-3d2c3748401d57a93bc1616fce5146ff.ctex::
+wire_end_kuning.png::CompressedTexture2D::8721731763180801783::1793114572::1793115565::1::::<><><>0<>0<>37e4a660de71f587cc57a3986ba2ef33<>res://.godot/imported/wire_end_kuning.png-56028ec1a020bcd8d7d122b043da2e48.ctex::
+wire_end_merah.png::CompressedTexture2D::8258805643415933346::1793114572::1793115565::1::::<><><>0<>0<>de1c5efebf9e4f0ac3532974a8cd7b8e<>res://.godot/imported/wire_end_merah.png-fdb390ab03f087ec2726d10efa614771.ctex::
+wire_end_ungu.png::CompressedTexture2D::7972176055301440892::1793114572::1793115565::1::::<><><>0<>0<>340a08abed95a84d56663f75069e29ef<>res://.godot/imported/wire_end_ungu.png-f0c0de5df951311352f72a20d5517af5.ctex::
+::res://assets/puzzle/puzzle_lantai_1/katrol/::1793118308
+axle_highlight.png::CompressedTexture2D::4240270278483171013::1793114572::1793115565::1::::<><><>0<>0<>04b437e239b626ce425a78b55bba6813<>res://.godot/imported/axle_highlight.png-157cf9915d41419cac74f561eeee02d4.ctex::
+gear_med_new.png::CompressedTexture2D::5653236797375561073::1793117596::1793118308::1::::<><><>0<>0<>7d71d238f6f0f8f8d8341b681d51e2f5<>res://.godot/imported/gear_med_new.png-76819b774348dddea6d44e4a3c7b1396.ctex::
+gear_med_rusty.png::CompressedTexture2D::5706698502705459668::1793117596::1793118308::1::::<><><>0<>0<>baa446c8bb6267c369c3b6329f554900<>res://.godot/imported/gear_med_rusty.png-5725389e9fedc7eb0e4d4178aba36b4d.ctex::
+gear_new.png::CompressedTexture2D::8154353600928888946::1793117596::1793118308::1::::<><><>0<>0<>f93c0dfeb4a25d012307bbf2fc226143<>res://.godot/imported/gear_new.png-0d22da5baaddb1d5aa3474aeb84f388c.ctex::
+gear_rusty.png::CompressedTexture2D::6942518673046302963::1793117596::1793118308::1::::<><><>0<>0<>1a968d8093c58556695613e830977905<>res://.godot/imported/gear_rusty.png-90f5f23ba0c9dd77d984637b45b971d0.ctex::
+gear_small.png::CompressedTexture2D::8446505159247648710::1793117596::1793118308::1::::<><><>0<>0<>f39780dc642c73fe2be6a30b025ec87e<>res://.godot/imported/gear_small.png-c56dd11842d9f42ae62da29c88d9d54b.ctex::
+gear_small_rusty.png::CompressedTexture2D::8885809488864969285::1793117596::1793118308::1::::<><><>0<>0<>7f6de6c46c9fb0f6a3ed26f10498e080<>res://.godot/imported/gear_small_rusty.png-cf367dd5aee13af5109038b03af1ea1b.ctex::
+katrol_bg.png::CompressedTexture2D::788589207605110029::1793117596::1793118308::1::::<><><>0<>0<>8b2dfe585790c08466d2fed636e1f39c<>res://.godot/imported/katrol_bg.png-0c05ee266949a333d7971e219e02dc39.ctex::
+pulley_wheel.png::CompressedTexture2D::2230337794166162762::1793114572::1793115565::1::::<><><>0<>0<>be536a90ff42400b983ad08cb63fc922<>res://.godot/imported/pulley_wheel.png-07e35097613c99da1e51a0b15de68e92.ctex::
+::res://assets/puzzle/puzzle_lantai_1/ui/::1793118308
+btn_close.png::CompressedTexture2D::7272452070457326981::1793114572::1793115565::1::::<><><>0<>0<>37e3678b991ba1cf7d4806759aff34a9<>res://.godot/imported/btn_close.png-5e256fe7a6ce81b44db7f869ddb6a0ac.ctex::
+btn_close_hover.png::CompressedTexture2D::85239042839395521::1793114572::1793115565::1::::<><><>0<>0<>66fa782055df854ed99d75bff74010f3<>res://.godot/imported/btn_close_hover.png-b2369882f8c511d1a937f76e76822367.ctex::
+btn_close_pressed.png::CompressedTexture2D::5512286086644096752::1793114572::1793115565::1::::<><><>0<>0<>f1d256b7287f9e9882ac2618d61c038e<>res://.godot/imported/btn_close_pressed.png-4a436a2638493e88d237a801565dfd52.ctex::
+panel_frame.png::CompressedTexture2D::7650072024074067717::1793114572::1793115565::1::::<><><>0<>0<>3e48db7c41264cd1cde858245b91e433<>res://.godot/imported/panel_frame.png-0941c628056d2b0002607e398241a0e2.ctex::
+prompt_arrow.png::CompressedTexture2D::5770729762669032747::1793117596::1793118308::1::::<><><>0<>0<>61205ddd7fae63ff4c257d26c1b1ca1d<>res://.godot/imported/prompt_arrow.png-445513a278211b9695229a499b27a059.ctex::
+prompt_bubble.png::CompressedTexture2D::3119510660692000265::1793117596::1793118308::1::::<><><>0<>0<>c39cb04945cb7df9ca31e8c09c0cf78f<>res://.godot/imported/prompt_bubble.png-6b4947dc96dcb03bb8f9d3297351d5f5.ctex::
+scanlines.png::CompressedTexture2D::211505383684472012::1793114572::1793115565::1::::<><><>0<>0<>8f31eb8b4ced87e25196cb5265db1be6<>res://.godot/imported/scanlines.png-4e3e2d493c62d47720908fdb7fa66bec.ctex::
+title_plate.png::CompressedTexture2D::1965326188719529637::1793114572::1793115565::1::::<><><>0<>0<>029a83f1d33891f9c9f3fafe797652be<>res://.godot/imported/title_plate.png-5edb02cc64e96fb2b6f89cf2d6a359cf.ctex::
+::res://assets/puzzle/puzzle_lantai_1/world/::1793118308
+keycard.png::CompressedTexture2D::8472906284465162327::1793112878::1793115565::1::::<><><>0<>0<>56e6d9767bdbb88e92c34ba1ecfb1ff0<>res://.godot/imported/keycard.png-3970e0fa3d9a8cbdbd86f64135715da0.ctex::
+lift_door_left.png::CompressedTexture2D::7942921796397117425::1793117596::1793118308::1::::<><><>0<>0<>cbb5112f6e71fafe9b79dbd0a24ba912<>res://.godot/imported/lift_door_left.png-4a0018548621abfc28c50adbdc3b4474.ctex::
+lift_door_right.png::CompressedTexture2D::5527431175109737673::1793117596::1793118308::1::::<><><>0<>0<>23b0d361ac9fcce286f3870a48ac238a<>res://.godot/imported/lift_door_right.png-f43bfa05571773100e4a7686ef2740e8.ctex::
+lift_frame_off.png::CompressedTexture2D::2130743115359305114::1793117596::1793118308::1::::<><><>0<>0<>fe01d4166511fbb320456aacf80b2bdd<>res://.godot/imported/lift_frame_off.png-1dd26be6a6cd01af56a1f776e8eaae08.ctex::
+lift_frame_on.png::CompressedTexture2D::313490335374335812::1793117596::1793118308::1::::<><><>0<>0<>6b076267be37b02181e7358e98d1a508<>res://.godot/imported/lift_frame_on.png-5ce17bca5bcb0d433c864f4e6defcb87.ctex::
+lift_interior.png::CompressedTexture2D::1483581210965268296::1793117596::1793118308::1::::<><><>0<>0<>cc4a704bf55d039239c89c139f2581a8<>res://.godot/imported/lift_interior.png-f6ec9f1d6751fd8510d83960e08297d6.ctex::
+lift_lamp_green.png::CompressedTexture2D::3615411205442496141::1793117596::1793118308::1::::<><><>0<>0<>a00d888324d7412c98dbb0228c4edc49<>res://.godot/imported/lift_lamp_green.png-ed545f6793d475738112d2956119eae5.ctex::
+lift_lamp_off.png::CompressedTexture2D::7618592606279219190::1793117596::1793118308::1::::<><><>0<>0<>86a46a3770306f66dcf26b2d62d81b46<>res://.godot/imported/lift_lamp_off.png-be672c38db364837b4a0484caae1fbd8.ctex::
+lift_lamp_red.png::CompressedTexture2D::4028141846846804954::1793117596::1793118308::1::::<><><>0<>0<>5140e3ee4f081bff8d17740ef6607fb2<>res://.godot/imported/lift_lamp_red.png-3bf7c104437b1dd808e8a669bddb6dbd.ctex::
+meja.png::CompressedTexture2D::6201078904620979995::1793117596::1793118308::1::::<><><>0<>0<>da408359399f17460c8ff0b0964a3f16<>res://.godot/imported/meja.png-86770e60235a65f559edad446c4a05be.ctex::
+mesin_katrol_off.png::CompressedTexture2D::7125014476522754574::1793117596::1793118308::1::::<><><>0<>0<>fc93890b52f953b6d664115f8e491d16<>res://.godot/imported/mesin_katrol_off.png-d85dcab96ca8a4caf316066f37e2df1b.ctex::
+mesin_katrol_on.png::CompressedTexture2D::492758363526327751::1793117596::1793118308::1::::<><><>0<>0<>58c39cd4bd7c374b143f61bcecb374aa<>res://.godot/imported/mesin_katrol_on.png-c05ecb5bc97e0b64bf46f3e565402d63.ctex::
+monitor_kiosk.png::CompressedTexture2D::6125327006353119415::1793112878::1793115565::1::::<><><>0<>0<>ac31dd96d96affa9c8bbb5816ea5e4ad<>res://.godot/imported/monitor_kiosk.png-5d8dfc0bc86bd4637bcd34d7087eb44f.ctex::
+mon_box_green.png::CompressedTexture2D::1269511900461994450::1793112878::1793115565::1::::<><><>0<>0<>8e9abee7b445e8e590ac15881330efe2<>res://.godot/imported/mon_box_green.png-c51630ba4839fcd9fe5c6bb1cfd1e8f1.ctex::
+mon_box_red.png::CompressedTexture2D::2868266247719121407::1793112878::1793115565::1::::<><><>0<>0<>d310c31b8594308ed3d0f547a2f18cfb<>res://.godot/imported/mon_box_red.png-d98facc6873600972a24bf0318cae29d.ctex::
+panel_listrik_off.png::CompressedTexture2D::2481411815749225538::1793117596::1793118308::1::::<><><>0<>0<>d19da433cb0841e2e90ecd7b94b528d9<>res://.godot/imported/panel_listrik_off.png-fabbe0d14dfa6b845c16d011c6d5a268.ctex::
+panel_listrik_on.png::CompressedTexture2D::1821148852493520933::1793117596::1793118308::1::::<><><>0<>0<>8f33b10b235f21f3078e71de6fb8fffc<>res://.godot/imported/panel_listrik_on.png-7c5ae4924b68ee0d874db749903648f8.ctex::
+scanner_locked.png::CompressedTexture2D::7245010143278782671::1793112878::1793115565::1::::<><><>0<>0<>ed2e10de7083ae921bd04bbaca2acda0<>res://.godot/imported/scanner_locked.png-f9d5dd7d315cf89a2ad5e51a474a8a8a.ctex::
+scanner_ok.png::CompressedTexture2D::5691052792491107435::1793112878::1793115565::1::::<><><>0<>0<>a0409f67d56f450336879c98cdcbb69f<>res://.godot/imported/scanner_ok.png-926074f4f6d5ff07c1647d02976108d1.ctex::
+sparkle.png::CompressedTexture2D::724941669387490219::1793112878::1793115565::1::::<><><>0<>0<>19be57e3af168ec20a58055e96de01a5<>res://.godot/imported/sparkle.png-6f15515ba6f0df25a7db2ec8cbaabf70.ctex::
 ::res://assets/puzzle/puzzle_lantai_2/::1791893929
 ::res://assets/puzzle/puzzle_lantai_3/::1791893929
 ::res://assets/puzzle/puzzle_lantai_4/::1791893929
@@ -152,8 +224,8 @@ Pixeltype.ttf::FontFile::7391887799993767914::1791897332::1791897332::1::::<><><
 ::res://assets/sprites/characters/::1791655110
 ::res://assets/sprites/environment/::1791655110
 ::res://assets/sprites/ui/::1791655110
-::res://assets/tileset/::1792511039
-Map_Lantai 1.png::CompressedTexture2D::6959163130220116179::1791946215::1791946262::1::::<><><>0<>0<>d2f2f9a6bd751eb728d8bf807b2b4794<>res://.godot/imported/Map_Lantai 1.png-46331e93b19f4ef8f4280f2c387ac111.ctex::
+::res://assets/tileset/::1793119640
+Map_Lantai 1.png::CompressedTexture2D::6959163130220116179::1793119193::1793119640::1::::<><><>0<>0<>d2f2f9a6bd751eb728d8bf807b2b4794<>res://.godot/imported/Map_Lantai 1.png-46331e93b19f4ef8f4280f2c387ac111.ctex::
 Map_Lantai_2.jpeg::CompressedTexture2D::2962115975048912146::1792511005::1792511039::1::::<><><>0<>0<>51445137e2d0a5ba598795a0d2c7395a<>res://.godot/imported/Map_Lantai_2.jpeg-a99ce349b32ff5f7b1c2cca52f143690.ctex::
 Map_Room_1_Lantai 1.png::CompressedTexture2D::7405941573762061364::1791963782::1791963811::1::::<><><>0<>0<>5d3c7ffa7af49765f1b566e8cdace46d<>res://.godot/imported/Map_Room_1_Lantai 1.png-3ee4c8a6c07d8d2d703a30674e989bf5.ctex::
 Tile Set Hiasan.png::CompressedTexture2D::2415616496026800062::1791952564::1791952564::1::::<><><>0<>0<>ab17d582cbbe5ab7eda0254b7802b257<>res://.godot/imported/Tile Set Hiasan.png-b2d87035d15d023aff702329525ad45f.ctex::
@@ -171,7 +243,7 @@ Setting.png::CompressedTexture2D::5281882353951333077::1791895097::1791895112::1
 DialogueManager.gd::GDScript::7497794040108970974::1791655110::0::1::::<>RefCounted<><>0<>0<><>::
 GameManager.gd::GDScript::1041869649666681824::1791655110::0::1::::<>RefCounted<><>0<>0<><>::
 HintManager.gd::GDScript::1750747024696047317::1791655110::0::1::::<>RefCounted<><>0<>0<><>::
-ScoreManager.gd::GDScript::3424917153587757353::1792516164::0::1::::<>Node<><>0<>0<><>::
+ScoreManager.gd::GDScript::3424917153587757353::1793120820::0::1::::<>Node<><>0<>0<><>::
 ::res://resources/::1791655110
 ::res://resources/puzzle_data/::1792518535
 lantai_2_pola.json::JSON::-1::1792518534::0::1::::<><><>0<>0<><>::
@@ -180,40 +252,74 @@ README.txt::TextFile::-1::1791655110::0::1::::<><><>0<>0<><>::
 ::res://scenes/characters/::1791655110
 ::res://scenes/characters/npc/::1791655110
 NPC_Budi.tscn::PackedScene::-1::1791655110::0::1::::<><><>0<>0<><>::
-::res://scenes/characters/player/::1791966020
-Player.gd::GDScript::5403105535987606668::1792557575::0::1::::<>CharacterBody2D<><>0<>0<><>::
+::res://scenes/characters/player/::1793119902
+Player.gd::GDScript::5403105535987606668::1793119902::0::1::::<>CharacterBody2D<><>0<>0<><>::
 Player.tscn::PackedScene::3399041420768532886::1792516298::0::1::::<><><>0<>0<><>::uid://ci8kmg0i1fl0g::::res://scenes/characters/player/Player.gd<>uid://c572teow6qemb::::res://assets/characters/main_character/MC_Action.png<>uid://dedvafvfyem0d::::res://assets/characters/main_character/MC_Idle.png<>uid://d25hxjg8q03fr::::res://assets/characters/main_character/MC_Move.png
 ::res://scenes/levels/::1791655110
-::res://scenes/levels/lantai_1_dekomposisi/::1792513937
-main_room_easy.tscn::PackedScene::789227392781569754::1792557521::0::1::::<><><>0<>0<><>::uid://c6fcnun6ph6h8::::res://assets/tileset/Map_Lantai 1.png<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://b52g6ogn58w5f::::res://scripts/Pintu.gd<>uid://baoe36qn8y18e::::res://assets/tileset/Tile Set Hiasan.png<>uid://bxr1ahuhjwj0g::::res://scripts/Pintu_Manager.gd<>res://scripts/DarkOverlay.gd
-main_room_medium.tscn::PackedScene::5192893750270276579::1792557521::0::1::::<><><>0<>0<><>::uid://bxr1ahuhjwj0g::::res://scripts/Pintu_Manager.gd<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://c6fcnun6ph6h8::::res://assets/tileset/Map_Lantai 1.png<>uid://b52g6ogn58w5f::::res://scripts/Pintu.gd<>uid://baoe36qn8y18e::::res://assets/tileset/Tile Set Hiasan.png<>res://scripts/DarkOverlay.gd
-Room_1_Easy.tscn::PackedScene::441032075061992950::1792557521::0::1::::<><><>0<>0<><>::uid://ddrq1mybre6g3::::res://assets/tileset/Map_Room_1_Lantai 1.png<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://b52g6ogn58w5f::::res://scripts/Pintu.gd<>uid://bxr1ahuhjwj0g::::res://scripts/Pintu_Manager.gd<>res://scripts/DarkOverlay.gd
-::res://scenes/levels/lantai_2_pola/::1792513936
-lantai_2_easy.tscn::PackedScene::5785744808843824189::1792557521::0::1::::<><><>0<>0<><>::uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://big4u8v4wkaww::::res://assets/tileset/Map_Lantai_2.jpeg<>uid://2enh82h4xf6l::::res://scenes/objects/Hologram.tscn<>res://scripts/Pintu_Jawaban.gd<>uid://baoe36qn8y18e::::res://assets/tileset/Tile Set Hiasan.png<>res://scripts/Lantai2_Manager.gd<>uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf<>res://scripts/DarkOverlay.gd
-lantai_2_hard.tscn::PackedScene::3383500469368205902::1792557521::0::1::::<><><>0<>0<><>::uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://big4u8v4wkaww::::res://assets/tileset/Map_Lantai_2.jpeg<>uid://2enh82h4xf6l::::res://scenes/objects/Hologram.tscn<>res://scripts/Pintu_Jawaban.gd<>uid://baoe36qn8y18e::::res://assets/tileset/Tile Set Hiasan.png<>res://scripts/Lantai2_Manager.gd<>uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf<>res://scripts/DarkOverlay.gd
-lantai_2_medium.tscn::PackedScene::3154323110374280260::1792557521::0::1::::<><><>0<>0<><>::uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://big4u8v4wkaww::::res://assets/tileset/Map_Lantai_2.jpeg<>uid://2enh82h4xf6l::::res://scenes/objects/Hologram.tscn<>res://scripts/Pintu_Jawaban.gd<>uid://baoe36qn8y18e::::res://assets/tileset/Tile Set Hiasan.png<>res://scripts/Lantai2_Manager.gd<>uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf<>res://scripts/DarkOverlay.gd
-lift_room.tscn::PackedScene::9147753517937763734::1792514524::0::1::::<><><>0<>0<><>::uid://bxr1ahuhjwj0g::::res://scripts/Pintu_Manager.gd<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn
+::res://scenes/levels/lantai_1_dekomposisi/::1793115564
+lantai_1_easy.tscn::PackedScene::6620483670932503996::1793119510::0::1::::<><><>0<>0<><>::
+lantai_1_hard.tscn::PackedScene::6620483670932621853::1793119510::0::1::::<><><>0<>0<><>::
+lantai_1_medium.tscn::PackedScene::194720107968612427::1793119510::0::1::::<><><>0<>0<><>::
+main_room_easy.tscn::PackedScene::789227392781569754::1793119510::0::1::::<><><>0<>0<><>::uid://c6fcnun6ph6h8::::res://assets/tileset/Map_Lantai 1.png<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://b52g6ogn58w5f::::res://scripts/Pintu.gd<>uid://baoe36qn8y18e::::res://assets/tileset/Tile Set Hiasan.png<>uid://bxr1ahuhjwj0g::::res://scripts/Pintu_Manager.gd<>res://scripts/DarkOverlay.gd
+main_room_hard.tscn::PackedScene::3805391372732785789::1793119510::0::1::::<><><>0<>0<><>::
+main_room_medium.tscn::PackedScene::5192893750270276579::1793119510::0::1::::<><><>0<>0<><>::uid://bxr1ahuhjwj0g::::res://scripts/Pintu_Manager.gd<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://c6fcnun6ph6h8::::res://assets/tileset/Map_Lantai 1.png<>uid://b52g6ogn58w5f::::res://scripts/Pintu.gd<>uid://baoe36qn8y18e::::res://assets/tileset/Tile Set Hiasan.png<>uid://bcbgslr085lx1::::res://scripts/DarkOverlay.gd
+Room_1_Easy.tscn::PackedScene::441032075061992950::1793119510::0::1::::<><><>0<>0<><>::uid://ddrq1mybre6g3::::res://assets/tileset/Map_Room_1_Lantai 1.png<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://b52g6ogn58w5f::::res://scripts/Pintu.gd<>uid://bxr1ahuhjwj0g::::res://scripts/Pintu_Manager.gd<>res://scripts/DarkOverlay.gd
+Room_1_Hard.tscn::PackedScene::5738513350840221::1793119510::0::1::::<><><>0<>0<><>::
+Room_1_Medium.tscn::PackedScene::6633721433803274156::1793119510::0::1::::<><><>0<>0<><>::
+Room_2_Easy.tscn::PackedScene::5738513352058700::1793119510::0::1::::<><><>0<>0<><>::
+Room_2_Hard.tscn::PackedScene::5738513352176557::1793119510::0::1::::<><><>0<>0<><>::
+Room_2_Medium.tscn::PackedScene::6633721435348078572::1793119510::0::1::::<><><>0<>0<><>::
+Room_3_Easy.tscn::PackedScene::5738513353395036::1793119510::0::1::::<><><>0<>0<><>::
+Room_3_Hard.tscn::PackedScene::5738513353512893::1793119510::0::1::::<><><>0<>0<><>::
+Room_3_Medium.tscn::PackedScene::6633721436892882988::1793119510::0::1::::<><><>0<>0<><>::
+::res://scenes/levels/lantai_2_pola/::1793119902
+lantai_2_easy.tscn::PackedScene::5785744808843824189::1793119902::0::1::::<><><>0<>0<><>::uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://big4u8v4wkaww::::res://assets/tileset/Map_Lantai_2.jpeg<>uid://2enh82h4xf6l::::res://scenes/objects/Hologram.tscn<>uid://dpxaavxy6oj8y::::res://scripts/Pintu_Jawaban.gd<>uid://baoe36qn8y18e::::res://assets/tileset/Tile Set Hiasan.png<>uid://qwtiwq43at5e::::res://scripts/Lantai2_Manager.gd<>uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf<>uid://bcbgslr085lx1::::res://scripts/DarkOverlay.gd
+lantai_2_hard.tscn::PackedScene::3383500469368205902::1792569367::0::1::::<><><>0<>0<><>::uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://big4u8v4wkaww::::res://assets/tileset/Map_Lantai_2.jpeg<>uid://2enh82h4xf6l::::res://scenes/objects/Hologram.tscn<>res://scripts/Pintu_Jawaban.gd<>uid://baoe36qn8y18e::::res://assets/tileset/Tile Set Hiasan.png<>res://scripts/Lantai2_Manager.gd<>uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf<>res://scripts/DarkOverlay.gd
+lantai_2_medium.tscn::PackedScene::3154323110374280260::1792569367::0::1::::<><><>0<>0<><>::uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://big4u8v4wkaww::::res://assets/tileset/Map_Lantai_2.jpeg<>uid://2enh82h4xf6l::::res://scenes/objects/Hologram.tscn<>res://scripts/Pintu_Jawaban.gd<>uid://baoe36qn8y18e::::res://assets/tileset/Tile Set Hiasan.png<>res://scripts/Lantai2_Manager.gd<>uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf<>res://scripts/DarkOverlay.gd
+lift_room.tscn::PackedScene::9147753517937763734::1793119510::0::1::::<><><>0<>0<><>::uid://bxr1ahuhjwj0g::::res://scripts/Pintu_Manager.gd<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn
 ::res://scenes/levels/lantai_3_abstraksi/::1791655110
 archive_room.tscn::PackedScene::-1::1791655110::0::1::::<><><>0<>0<><>::
 ::res://scenes/levels/lantai_4_algoritma/::1791655110
 grid_room.tscn::PackedScene::-1::1791655110::0::1::::<><><>0<>0<><>::
-::res://scenes/objects/::1792515282
+::res://scenes/objects/::1793115564
 document_book.tscn::PackedScene::-1::1791655110::0::1::::<><><>0<>0<><>::
-Hologram.tscn::PackedScene::1904159886044398309::1792518667::0::1::::<><><>0<>0<><>::uid://c8ygtthrrh5qx::::res://assets/characters/side_characters_npc/Cyber Glitch Mage Sprite Sheet.png<>uid://7x8vfayab4rc::::res://scenes/ui/hologram_detail.tscn<>res://scripts/Hologram.gd
+Hologram.tscn::PackedScene::1904159886044398309::1792569312::0::1::::<><><>0<>0<><>::uid://c8ygtthrrh5qx::::res://assets/characters/side_characters_npc/Cyber Glitch Mage Sprite Sheet.png<>uid://7x8vfayab4rc::::res://scenes/ui/hologram_detail.tscn<>res://scripts/Hologram.gd
+Lift.tscn::PackedScene::177383964990864::1793117893::0::1::::<><><>0<>0<><>::
+MejaKeycard.tscn::PackedScene::6833349321716005589::1793118029::0::1::::<><><>0<>0<><>::
+MesinKatrol.tscn::PackedScene::6763176975285559875::1793118028::0::1::::<><><>0<>0<><>::
+MonitorDiagnosis.tscn::PackedScene::194805801711185619::1793113737::0::1::::<><><>0<>0<><>::
+PanelListrik.tscn::PackedScene::6402665780120054614::1793118027::0::1::::<><><>0<>0<><>::
 pin_panel.tscn::PackedScene::-1::1791655110::0::1::::<><><>0<>0<><>::
 puzzle_cable.tscn::PackedScene::-1::1791655110::0::1::::<><><>0<>0<><>::
-::res://scenes/ui/::1792513260
+ScannerLift.tscn::PackedScene::6915787613176692997::1793113735::0::1::::<><><>0<>0<><>::
+::res://scenes/ui/::1793115564
+decomposition_tree_ui.tscn::PackedScene::7025324691196443082::1793113230::0::1::::<><><>0<>0<><>::
+fusebox_ui.tscn::PackedScene::208842405666559410::1793113343::0::1::::<><><>0<>0<><>::
 hologram_detail.tscn::PackedScene::2295565110900981568::1792514394::0::1::::<><><>0<>0<><>::uid://cx4dipr1p2u4d::::res://assets/ui_ux/panel/Hologram Detail.png<>uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf
-info_panel.tscn::PackedScene::-1::1791655110::0::1::::<><><>0<>0<><>::
+info_panel.tscn::PackedScene::6147393804382135::1792571919::0::1::::<><><>0<>0<><>::uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf
+katrol_ui.tscn::PackedScene::6211021344078866::1793113429::0::1::::<><><>0<>0<><>::
 main_menu.tscn::PackedScene::5307543290075897181::1791902427::0::1::::<><><>0<>0<><>::uid://cft4lcuiav3kh::::res://scripts/main_menu.gd<>uid://cbqkr4ix37k2::::res://assets/background/bg_awal/BG Menu.png<>uid://csrv2537ggfji::::res://assets/ui_ux/tombol/Leave.png<>uid://chit3ii6ps806::::res://assets/ui_ux/tombol/Setting.png<>uid://37q38xvtygsr::::res://assets/ui_ux/tombol/About.png<>uid://41yp8hub7w8k::::res://assets/ui_ux/tittle/TITLE.png<>uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf
-popup_confirm.tscn::PackedScene::-1::1791655110::0::1::::<><><>0<>0<><>::
-settings_panel.tscn::PackedScene::-1::1791655110::0::1::::<><><>0<>0<><>::
-::res://scripts/::1792556245
+pause_menu.tscn::PackedScene::6159234897734334::1792572574::0::1::::<><><>0<>0<><>::uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf
+popup_confirm.tscn::PackedScene::2303497300269488806::1792571921::0::1::::<><><>0<>0<><>::uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf
+settings_panel.tscn::PackedScene::1774118351273392247::1792571879::0::1::::<><><>0<>0<><>::res://scripts/SettingsPanel.gd<>uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf
+::res://scripts/::1793115564
 DarkOverlay.gd::GDScript::2529259800169816500::1792557673::0::1::::<>Sprite2D<><>0<>0<><>::
-Global.gd::GDScript::6252046651519089081::1792516160::0::1::::<>Node<><>0<>0<><>::
-Hologram.gd::GDScript::4002343943965357370::1792518669::0::1::::<>Area2D<><>0<>0<><>::
-Lantai2_Manager.gd::GDScript::1169606899597276716::1792516170::0::1::::<>Node2D<><>0<>0<><>::
-main_menu.gd::GDScript::5164789335733811187::1791953561::0::1::::<>Control<><>0<>0<><>::
-Pintu.gd::GDScript::4548244598989139681::1792516172::0::1::::<>Area2D<><>0<>0<><>::
-Pintu_Jawaban.gd::GDScript::8259576533646456766::1792516168::0::1::::<>Area2D<><>0<>0<><>::
-Pintu_Manager.gd::GDScript::4037437549889280412::1792516174::0::1::::<>Node2D<><>0<>0<><>::
+DecompositionTreeUI.gd::GDScript::762526887400913436::1793113184::0::1::::<>CanvasLayer<><>0<>0<><>::
+ElevatorManager.gd::GDScript::8090970624446084907::1793120860::0::1::::ElevatorManager<>Node2D<><>0<>0<><>::
+FuseboxUI.gd::GDScript::841012800827538854::1793114725::0::1::::<>CanvasLayer<><>0<>0<><>::
+Global.gd::GDScript::6252046651519089081::1793120844::0::1::::<>Node<><>0<>0<><>::
+Hologram.gd::GDScript::4002343943965357370::1792569307::0::1::::<>Area2D<><>0<>0<><>::
+InteractableObject.gd::GDScript::2282924380374636416::1793117674::0::1::::InteractableObject<>Area2D<><>0<>0<><>::
+KatrolUI.gd::GDScript::1380703319036938843::1793117983::0::1::::<>CanvasLayer<><>0<>0<><>::
+KeycardItem.gd::GDScript::3856851172926732763::1793113498::0::1::::<>InteractableObject<><>0<>0<><>::
+Lantai2_Manager.gd::GDScript::1169606899597276716::1793119381::0::1::::<>Node2D<><>0<>0<><>::
+Lift.gd::GDScript::4008111855725739588::1793117891::0::1::::<>InteractableObject<><>0<>0<><>::
+main_menu.gd::GDScript::5164789335733811187::1793117778::0::1::::<>Control<><>0<>0<><>::
+MesinKatrol.gd::GDScript::8357376129500774887::1793115025::0::1::::<>InteractableObject<><>0<>0<><>::
+MonitorDiagnosis.gd::GDScript::4040266955360485704::1793113494::0::1::::<>InteractableObject<><>0<>0<><>::
+PanelListrik.gd::GDScript::4413485858583847745::1793114723::0::1::::<>InteractableObject<><>0<>0<><>::
+Pintu.gd::GDScript::4548244598989139681::1793117776::0::1::::<>Area2D<><>0<>0<><>::
+Pintu_Jawaban.gd::GDScript::8259576533646456766::1793117807::0::1::::<>Area2D<><>0<>0<><>::
+Pintu_Manager.gd::GDScript::4037437549889280412::1793119383::0::1::::<>Node2D<><>0<>0<><>::
+ScannerLift.gd::GDScript::1372858109257658770::1793113499::0::1::::<>InteractableObject<><>0<>0<><>::
+SettingsPanel.gd::GDScript::6936343639680156556::1792571877::0::1::::<>Control<><>0<>0<><>::

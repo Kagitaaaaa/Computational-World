@@ -7,9 +7,15 @@ extends Control
 
 func _ready():
 	pass
+
 func _on_start_pressed():
 	print("Membuka Lantai 1...")
-	get_tree().change_scene_to_file("res://scenes/levels/lantai_1_dekomposisi/main_room_easy.tscn")
+	if Global.has_method("reset_lantai_1"):
+		Global.reset_lantai_1()
+	if Global.has_method("transisi_ke_scene"):
+		Global.transisi_ke_scene("res://scenes/levels/lantai_1_dekomposisi/main_room_easy.tscn", "", 0.4)
+	else:
+		get_tree().change_scene_to_file("res://scenes/levels/lantai_1_dekomposisi/main_room_easy.tscn")
 
 func _on_btn_exit_pressed():
 	print("Keluar game...")

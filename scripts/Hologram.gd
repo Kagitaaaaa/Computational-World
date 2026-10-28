@@ -13,6 +13,8 @@ var teks_judul: String = ""
 var teks_deret: String = ""
 var teks_hint: String = ""
 var hint_sudah_tampil: bool = false
+var _bayangan: Sprite2D = null
+var _waktu_denyut: float = 0.0
 
 func _ready() -> void:
 	if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("idle_animation"):
@@ -29,7 +31,70 @@ func _ready() -> void:
 	if not body_exited.is_connected(_on_body_exited):
 		body_exited.connect(_on_body_exited)
 	
+	_buat_bayangan_pixel()
+	_terapkan_gaya_menyala_ui()
 	_perbarui_tampilan_label()
+
+
+## Membuat bayangan pixel-art + pendar cahaya biru hologram di bawah proyektor.
+func _buat_bayangan_pixel() -> void:
+	if has_node("PixelShadow"):
+		_bayangan = get_node("PixelShadow") as Sprite2D
+		return
+	var w: int = 26
+	var h: int = 10
+	var img: Image = Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var cx: float = (w - 1) * 0.5
+	var cy: float = (h - 1) * 0.5
+	var rx: float = w * 0.5
+	var ry: float = h * 0.5
+	for y in range(h):
+		for x in range(w):
+			var dx: float = (float(x) - cx) / rx
+			var dy: float = (float(y) - cy) / ry
+			var d: float = dx * dx + dy * dy
+			if d <= 0.38:
+				img.set_pixel(x, y, Color(0.02, 0.08, 0.16, 0.52))
+			elif d <= 0.72:
+				img.set_pixel(x, y, Color(0.0, 0.45, 0.85, 0.34))
+			elif d <= 0.98:
+				img.set_pixel(x, y, Color(0.1, 0.75, 1.0, 0.18))
+	_bayangan = Sprite2D.new()
+	_bayangan.name = "PixelShadow"
+	_bayangan.texture = ImageTexture.create_from_image(img)
+	_bayangan.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_bayangan.position = Vector2(-12.0, 152.0)
+	_bayangan.scale = Vector2(9.5, 9.5)
+	add_child(_bayangan)
+	move_child(_bayangan, 0)
+
+
+## Membuat teks judul, deret angka, dan petunjuk di panel hologram ikut menyala.
+func _terapkan_gaya_menyala_ui() -> void:
+	if label_judul:
+		label_judul.add_theme_color_override("font_color", Color(0.88, 0.99, 1.0, 1.0))
+		label_judul.add_theme_color_override("font_outline_color", Color(0.02, 0.35, 0.55, 1.0))
+		label_judul.add_theme_color_override("font_shadow_color", Color(0.0, 0.85, 1.0, 0.8))
+		label_judul.add_theme_constant_override("outline_size", 5)
+		label_judul.add_theme_constant_override("shadow_outline_size", 12)
+		label_judul.add_theme_constant_override("shadow_offset_x", 0)
+		label_judul.add_theme_constant_override("shadow_offset_y", 0)
+	if label_deret:
+		label_deret.add_theme_color_override("font_color", Color(0.92, 1.0, 1.0, 1.0))
+		label_deret.add_theme_color_override("font_outline_color", Color(0.02, 0.32, 0.52, 1.0))
+		label_deret.add_theme_color_override("font_shadow_color", Color(0.05, 0.85, 1.0, 0.75))
+		label_deret.add_theme_constant_override("outline_size", 4)
+		label_deret.add_theme_constant_override("shadow_outline_size", 10)
+		label_deret.add_theme_constant_override("shadow_offset_x", 0)
+		label_deret.add_theme_constant_override("shadow_offset_y", 0)
+	if label_petunjuk:
+		label_petunjuk.add_theme_color_override("font_color", Color(0.75, 0.96, 1.0, 1.0))
+		label_petunjuk.add_theme_color_override("font_outline_color", Color(0.02, 0.28, 0.45, 1.0))
+		label_petunjuk.add_theme_color_override("font_shadow_color", Color(0.0, 0.8, 1.0, 0.65))
+		label_petunjuk.add_theme_constant_override("outline_size", 3)
+		label_petunjuk.add_theme_constant_override("shadow_outline_size", 8)
+		label_petunjuk.add_theme_constant_override("shadow_offset_x", 0)
+		label_petunjuk.add_theme_constant_override("shadow_offset_y", 0)
 
 func atur_soal(judul: String, deret: String, hint: String = "") -> void:
 	teks_judul = judul
@@ -72,8 +137,12 @@ func _perbarui_urutan_layer() -> void:
 		var y_alas_hologram = global_position.y + (135.0 * scale.y)
 		z_index = 2 if y_kaki_player < y_alas_hologram else 0
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_perbarui_urutan_layer()
+	if _bayangan:
+		_waktu_denyut += delta * 3.5
+		var p: float = 0.92 + 0.12 * sin(_waktu_denyut)
+		_bayangan.modulate = Color(p, p, 1.0, p)
 	
 	if player_di_dekat == null:
 		return

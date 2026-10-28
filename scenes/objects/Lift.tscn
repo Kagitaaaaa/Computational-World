@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://c6liftobj1"]
+
+[ext_resource type="Script" path="res://scripts/Lift.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/world/lift_interior.png" id="2_int"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/world/lift_door_left.png" id="3_dl"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/world/lift_door_right.png" id="4_dr"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/world/lift_frame_off.png" id="5_frame"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/world/lift_lamp_red.png" id="6_lamp"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
+size = Vector2(118, 72)
+
+[node name="Lift" type="Area2D"]
+script = ExtResource("1_script")
+prompt_text = "[Tekan F]"
+prompt_offset = Vector2(0, -104)
+auto_y_sort = false
+
+[node name="LiftInterior" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 12)
+texture = ExtResource("2_int")
+
+[node name="DoorLeft" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(-25, 12)
+texture = ExtResource("3_dl")
+
+[node name="DoorRight" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(25, 12)
+texture = ExtResource("4_dr")
+
+[node name="LiftFrame" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("5_frame")
+
+[node name="IndicatorLamp" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -88)
+scale = Vector2(1.15, 1.15)
+texture = ExtResource("6_lamp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 76)
+shape = SubResource("RectangleShape2D_interact")

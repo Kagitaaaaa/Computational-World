@@ -3,11 +3,11 @@
 [ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="1_mevt2"]
 [ext_resource type="Texture2D" uid="uid://big4u8v4wkaww" path="res://assets/tileset/Map_Lantai_2.jpeg" id="2_x1j7l"]
 [ext_resource type="PackedScene" uid="uid://2enh82h4xf6l" path="res://scenes/objects/Hologram.tscn" id="3_co5ax"]
-[ext_resource type="Script" path="res://scripts/Pintu_Jawaban.gd" id="4_co5ax"]
+[ext_resource type="Script" uid="uid://dpxaavxy6oj8y" path="res://scripts/Pintu_Jawaban.gd" id="4_co5ax"]
 [ext_resource type="Texture2D" uid="uid://baoe36qn8y18e" path="res://assets/tileset/Tile Set Hiasan.png" id="5_21vs4"]
-[ext_resource type="Script" path="res://scripts/Lantai2_Manager.gd" id="6_l2mgr"]
+[ext_resource type="Script" uid="uid://qwtiwq43at5e" path="res://scripts/Lantai2_Manager.gd" id="6_l2mgr"]
 [ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="7_font"]
-[ext_resource type="Script" path="res://scripts/DarkOverlay.gd" id="99_dark"]
+[ext_resource type="Script" uid="uid://bcbgslr085lx1" path="res://scripts/DarkOverlay.gd" id="99_dark"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qym8n"]
 size = Vector2(2025, 188)
@@ -31,13 +31,11 @@ size = Vector2(173, 5.25)
 size = Vector2(22, 100)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0wrne"]
-size = Vector2(114, 45)
+size = Vector2(114, 48)
 
 [node name="Lantai2Easy" type="Node2D" unique_id=1877019453]
 script = ExtResource("6_l2mgr")
-tingkat_kesulitan = "easy"
 scene_berikutnya = "res://scenes/levels/lantai_2_pola/lantai_2_medium.tscn"
-target_door_berikutnya = "Spawn_Masuk"
 
 [node name="BackgroundHitam" type="ColorRect" parent="." unique_id=1877019400]
 z_index = -5
@@ -59,6 +57,11 @@ position = Vector2(1041, 333)
 scale = Vector2(2, 2)
 texture = ExtResource("2_x1j7l")
 metadata/_edit_lock_ = true
+
+[node name="DarkOverlay" type="Sprite2D" parent="Sprite2D" unique_id=167118455]
+script = ExtResource("99_dark")
+radius_deteksi_luar = 8.5
+radius_fade = 14.0
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=881475764]
 position = Vector2(-155, -46)
@@ -131,16 +134,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_1" unique_id=449205800]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_0wrne")
 
 [node name="Label" type="Label" parent="Pintu_1" unique_id=1807391495]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
@@ -158,16 +166,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_2" unique_id=591109262]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_0wrne")
 
 [node name="Label" type="Label" parent="Pintu_2" unique_id=404505023]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
@@ -185,16 +198,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_3" unique_id=1749299962]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_0wrne")
 
 [node name="Label" type="Label" parent="Pintu_3" unique_id=467826823]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
@@ -212,16 +230,21 @@ region_enabled = true
 region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_4" unique_id=2040577860]
-position = Vector2(405, 279)
+position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_0wrne")
 
 [node name="Label" type="Label" parent="Pintu_4" unique_id=1592250120]
-offset_left = 319.0
-offset_top = 127.0
-offset_right = 491.0
-offset_bottom = 318.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+offset_left = 335.3
+offset_top = 139.0
+offset_right = 449.3
+offset_bottom = 303.0
+theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
 theme_override_constants/outline_size = 6
+theme_override_constants/shadow_outline_size = 10
 theme_override_fonts/font = ExtResource("7_font")
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
@@ -229,8 +252,3 @@ vertical_alignment = 1
 
 [node name="Spawn_Masuk" type="Marker2D" parent="." unique_id=1705804099]
 position = Vector2(1031, 689)
-
-[node name="DarkOverlay" type="Sprite2D" parent="Sprite2D" unique_id=167118455]
-script = ExtResource("99_dark")
-radius_deteksi_luar = 8.5
-radius_fade = 14.0
