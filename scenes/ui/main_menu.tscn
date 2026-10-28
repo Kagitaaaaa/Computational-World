@@ -135,16 +135,30 @@ mouse_filter = 2
 theme_override_constants/separation = -43
 
 [node name="Panel" type="PanelContainer" parent="Popups/PopupKeluar/Center/Susun"]
-custom_minimum_size = Vector2(620, 300)
+custom_minimum_size = Vector2(620, 380)
 layout_mode = 2
 script = ExtResource("10_rpanel")
 
-[node name="Judul" type="Label" parent="Popups/PopupKeluar/Center/Susun/Panel"]
+[node name="VBox" type="VBoxContainer" parent="Popups/PopupKeluar/Center/Susun/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="Judul" type="Label" parent="Popups/PopupKeluar/Center/Susun/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("7_8ekit")
-theme_override_font_sizes/font_size = 60
-text = "YAKIN MAU KELUAR?"
+theme_override_font_sizes/font_size = 64
+text = "KELUAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pesan" type="Label" parent="Popups/PopupKeluar/Center/Susun/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.2, 0.04, 1)
+theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_font_sizes/font_size = 48
+text = "Yakin Mau Keluar?"
 horizontal_alignment = 1
 vertical_alignment = 1
 
