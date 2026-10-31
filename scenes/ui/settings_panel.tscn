@@ -1,14 +1,14 @@
-[gd_scene format=3 uid="uid://c8settingspanel"]
+[gd_scene format=3 uid="uid://crp465ngufl2m"]
 
 [ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="1_font"]
-[ext_resource type="Script" path="res://scripts/ui/AnimatedButton.gd" id="2_anbtn"]
-[ext_resource type="Script" path="res://scripts/ui/VolumeSlider.gd" id="3_volsl"]
-[ext_resource type="Texture2D" path="res://assets/ui_ux/panel/Panel_Popup.png" id="4_panel"]
-[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Normal.png" id="5_mn"]
-[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Hover.png" id="6_mh"]
-[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Pressed.png" id="7_mp"]
-[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Slider_Grabber.png" id="8_grab"]
-[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Slider_Grabber_Highlight.png" id="9_grabh"]
+[ext_resource type="Script" uid="uid://c7rtktb8g34wv" path="res://scripts/ui/AnimatedButton.gd" id="2_anbtn"]
+[ext_resource type="Script" uid="uid://k0p4eja0ajl" path="res://scripts/ui/VolumeSlider.gd" id="3_volsl"]
+[ext_resource type="Texture2D" uid="uid://du82b57q0yr7h" path="res://assets/ui_ux/panel/Panel_Popup.png" id="4_panel"]
+[ext_resource type="Texture2D" uid="uid://yv0kw81t45lk" path="res://assets/ui_ux/tombol/Btn_Merah_Normal.png" id="5_mn"]
+[ext_resource type="Texture2D" uid="uid://v08p7ox6lrae" path="res://assets/ui_ux/tombol/Btn_Merah_Hover.png" id="6_mh"]
+[ext_resource type="Texture2D" uid="uid://bgl67feagdjci" path="res://assets/ui_ux/tombol/Btn_Merah_Pressed.png" id="7_mp"]
+[ext_resource type="Texture2D" uid="uid://cexp3doifgwen" path="res://assets/ui_ux/tombol/Slider_Grabber.png" id="8_grab"]
+[ext_resource type="Texture2D" uid="uid://d0kba61egy4vt" path="res://assets/ui_ux/tombol/Slider_Grabber_Highlight.png" id="9_grabh"]
 
 [sub_resource type="StyleBoxTexture" id="sb_panel"]
 content_margin_left = 51.0
@@ -20,41 +20,6 @@ texture_margin_left = 27.0
 texture_margin_top = 27.0
 texture_margin_right = 27.0
 texture_margin_bottom = 27.0
-
-[sub_resource type="StyleBoxTexture" id="sb_merah_normal"]
-content_margin_left = 24.0
-content_margin_top = 3.0
-content_margin_right = 24.0
-content_margin_bottom = 12.0
-texture = ExtResource("5_mn")
-texture_margin_left = 6.0
-texture_margin_top = 12.0
-texture_margin_right = 6.0
-texture_margin_bottom = 15.0
-
-[sub_resource type="StyleBoxTexture" id="sb_merah_hover"]
-content_margin_left = 24.0
-content_margin_top = 3.0
-content_margin_right = 24.0
-content_margin_bottom = 12.0
-texture = ExtResource("6_mh")
-texture_margin_left = 6.0
-texture_margin_top = 12.0
-texture_margin_right = 6.0
-texture_margin_bottom = 15.0
-
-[sub_resource type="StyleBoxTexture" id="sb_merah_pressed"]
-content_margin_left = 24.0
-content_margin_top = 6.0
-content_margin_right = 24.0
-content_margin_bottom = 6.0
-texture = ExtResource("7_mp")
-texture_margin_left = 6.0
-texture_margin_top = 12.0
-texture_margin_right = 6.0
-texture_margin_bottom = 15.0
-
-[sub_resource type="StyleBoxEmpty" id="sb_kosong"]
 
 [sub_resource type="StyleBoxFlat" id="sb_slider_track"]
 content_margin_top = 6.0
@@ -76,7 +41,42 @@ border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.314, 0.173, 0.008, 1)
 
-[node name="PopupPengaturan" type="Control"]
+[sub_resource type="StyleBoxTexture" id="sb_merah_normal"]
+content_margin_left = 24.0
+content_margin_top = 3.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_mn")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_merah_pressed"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+texture = ExtResource("7_mp")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_merah_hover"]
+content_margin_left = 24.0
+content_margin_top = 3.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+texture = ExtResource("6_mh")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxEmpty" id="sb_kosong"]
+
+[node name="PopupPengaturan" type="Control" unique_id=2070923961]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -84,7 +84,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="BgGelap" type="ColorRect" parent="."]
+[node name="BgGelap" type="ColorRect" parent="." unique_id=1212380005]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -93,7 +93,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.5)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=457943165]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -102,22 +102,22 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Susun" type="VBoxContainer" parent="Center"]
+[node name="Susun" type="VBoxContainer" parent="Center" unique_id=218708519]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = -43
 
-[node name="Panel" type="PanelContainer" parent="Center/Susun"]
+[node name="Panel" type="PanelContainer" parent="Center/Susun" unique_id=1945956515]
 custom_minimum_size = Vector2(660, 340)
 layout_mode = 2
 theme_override_styles/panel = SubResource("sb_panel")
 
-[node name="VBox" type="VBoxContainer" parent="Center/Susun/Panel"]
+[node name="VBox" type="VBoxContainer" parent="Center/Susun/Panel" unique_id=492265678]
 layout_mode = 2
 theme_override_constants/separation = 30
 alignment = 1
 
-[node name="Judul" type="Label" parent="Center/Susun/Panel/VBox"]
+[node name="Judul" type="Label" parent="Center/Susun/Panel/VBox" unique_id=2007775695]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
@@ -125,11 +125,11 @@ theme_override_font_sizes/font_size = 60
 text = "PENGATURAN"
 horizontal_alignment = 1
 
-[node name="BarisMusik" type="HBoxContainer" parent="Center/Susun/Panel/VBox"]
+[node name="BarisMusik" type="HBoxContainer" parent="Center/Susun/Panel/VBox" unique_id=1816299745]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Label" type="Label" parent="Center/Susun/Panel/VBox/BarisMusik"]
+[node name="Label" type="Label" parent="Center/Susun/Panel/VBox/BarisMusik" unique_id=1668822188]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
@@ -137,7 +137,7 @@ theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 44
 text = "MUSIK"
 
-[node name="Slider" type="HSlider" parent="Center/Susun/Panel/VBox/BarisMusik" node_paths=PackedStringArray("label_persen")]
+[node name="Slider" type="HSlider" parent="Center/Susun/Panel/VBox/BarisMusik" unique_id=859830109 node_paths=PackedStringArray("label_persen")]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -147,13 +147,11 @@ theme_override_icons/grabber_highlight = ExtResource("9_grabh")
 theme_override_styles/slider = SubResource("sb_slider_track")
 theme_override_styles/grabber_area = SubResource("sb_slider_isi")
 theme_override_styles/grabber_area_highlight = SubResource("sb_slider_isi")
-theme_override_styles/focus = SubResource("sb_kosong")
 value = 80.0
 script = ExtResource("3_volsl")
-bus_name = "BGM"
 label_persen = NodePath("../Persen")
 
-[node name="Persen" type="Label" parent="Center/Susun/Panel/VBox/BarisMusik"]
+[node name="Persen" type="Label" parent="Center/Susun/Panel/VBox/BarisMusik" unique_id=567939808]
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
@@ -162,11 +160,11 @@ theme_override_font_sizes/font_size = 44
 text = "80%"
 horizontal_alignment = 2
 
-[node name="BarisSfx" type="HBoxContainer" parent="Center/Susun/Panel/VBox"]
+[node name="BarisSfx" type="HBoxContainer" parent="Center/Susun/Panel/VBox" unique_id=1643333048]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Label" type="Label" parent="Center/Susun/Panel/VBox/BarisSfx"]
+[node name="Label" type="Label" parent="Center/Susun/Panel/VBox/BarisSfx" unique_id=1171621490]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
@@ -174,7 +172,7 @@ theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 44
 text = "EFEK SUARA"
 
-[node name="Slider" type="HSlider" parent="Center/Susun/Panel/VBox/BarisSfx" node_paths=PackedStringArray("label_persen")]
+[node name="Slider" type="HSlider" parent="Center/Susun/Panel/VBox/BarisSfx" unique_id=1813749423 node_paths=PackedStringArray("label_persen")]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -184,13 +182,12 @@ theme_override_icons/grabber_highlight = ExtResource("9_grabh")
 theme_override_styles/slider = SubResource("sb_slider_track")
 theme_override_styles/grabber_area = SubResource("sb_slider_isi")
 theme_override_styles/grabber_area_highlight = SubResource("sb_slider_isi")
-theme_override_styles/focus = SubResource("sb_kosong")
 value = 80.0
 script = ExtResource("3_volsl")
 bus_name = "SFX"
 label_persen = NodePath("../Persen")
 
-[node name="Persen" type="Label" parent="Center/Susun/Panel/VBox/BarisSfx"]
+[node name="Persen" type="Label" parent="Center/Susun/Panel/VBox/BarisSfx" unique_id=961777855]
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
@@ -199,24 +196,21 @@ theme_override_font_sizes/font_size = 44
 text = "80%"
 horizontal_alignment = 2
 
-[node name="BtnTutup" type="Button" parent="Center/Susun"]
+[node name="BtnTutup" type="Button" parent="Center/Susun" unique_id=436236851]
 custom_minimum_size = Vector2(210, 60)
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.92, 0.92, 0.92, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 3
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 46
 theme_override_styles/normal = SubResource("sb_merah_normal")
-theme_override_styles/hover = SubResource("sb_merah_hover")
 theme_override_styles/pressed = SubResource("sb_merah_pressed")
+theme_override_styles/hover = SubResource("sb_merah_hover")
 theme_override_styles/hover_pressed = SubResource("sb_merah_pressed")
 theme_override_styles/focus = SubResource("sb_kosong")
 text = "TUTUP"
