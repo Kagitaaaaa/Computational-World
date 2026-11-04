@@ -317,8 +317,12 @@ func _dapatkan_info_judul_scene(scene_path: String) -> Dictionary:
 		return {"title": "Ruang Lift Lantai 2", "subtitle": "Lantai 2 Pengenalan Pola Selesai"}
 	
 	# Lantai 3 & 4
-	elif fname == "archive_room.tscn":
-		return {"title": "Lantai 3 Abstraksi", "subtitle": "Ruang Arsip Data"}
+	elif fname == "archive_room.tscn" or fname == "lantai_3_easy.tscn":
+		return {"title": "Lantai 3 Abstraksi Easy", "subtitle": "Ruang Arsip Data"}
+	elif fname == "lantai_3_medium.tscn":
+		return {"title": "Lantai 3 Abstraksi Medium", "subtitle": "Ruang Arsip Data"}
+	elif fname == "lantai_3_hard.tscn":
+		return {"title": "Lantai 3 Abstraksi Hard", "subtitle": "Ruang Arsip Data"}
 	elif fname == "grid_room.tscn":
 		return {"title": "Lantai 4 Algoritma", "subtitle": "Ruang Navigasi Grid"}
 	

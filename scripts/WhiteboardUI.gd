@@ -1,0 +1,38 @@
+extends CanvasLayer
+
+signal ui_closed
+
+@onready var label_judul: Label = $DimOverlay/MainPanel/LabelJudul
+@onready var text_isi: RichTextLabel = $DimOverlay/MainPanel/TextIsi
+@onready var btn_close: TextureButton = $DimOverlay/MainPanel/BtnClose
+
+var _is_open: bool = false
+
+func _ready() -> void:
+	visible = false
+	if btn_close and not btn_close.pressed.is_connected(close_ui):
+		btn_close.pressed.connect(close_ui)
+
+func atur_konten(judul: String, isi: String) -> void:
+	if label_judul:
+		label_judul.text = judul
+	if text_isi:
+		text_isi.text = isi
+
+func open_ui() -> void:
+	visible = true
+	_is_open = true
+
+func close_ui() -> void:
+	if not _is_open:
+		return
+	_is_open = false
+	visible = false
+	ui_closed.emit()
+
+func _input(event: InputEvent) -> void:
+	if not _is_open:
+		return
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("action"):
+		get_viewport().set_input_as_handled()
+		close_ui()

@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://c3doorkeypadobj"]
+
+[ext_resource type="Script" path="res://scripts/DoorKeypadObject.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/wall_keypad.png" id="2_sprite"]
+[ext_resource type="PackedScene" uid="uid://c3keypadui" path="res://scenes/ui/keypad_ui.tscn" id="3_ui"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
+size = Vector2(90, 100)
+
+[node name="DoorKeypad" type="Area2D"]
+script = ExtResource("1_script")
+prompt_text = "[Tekan F]"
+prompt_offset = Vector2(0, -36)
+auto_y_sort = false
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 56)
+shape = SubResource("RectangleShape2D_interact")
+
+[node name="KeypadUI" parent="." instance=ExtResource("3_ui")]
+visible = false

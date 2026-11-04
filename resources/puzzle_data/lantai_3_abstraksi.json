@@ -1,0 +1,188 @@
+{
+	"easy": [
+		{
+			"id": "easy_1",
+			"judul": "Otorisasi Akses Ruang Arsip (Mudah)",
+			"pin": "4179",
+			"papan_tulis": {
+				"judul": "DIAGRAM ANALISIS SISTEM UTAMA",
+				"isi": "ANALISIS TELEMETRI BATCH #8:\nPendingin subsistem menunjukkan nilai fluktuasi 34.2 Hz pada sensor alpha-4. Berdasarkan instruksi Kepala Peneliti Dr. Aris, [color=#ff3333][b]Digit Pertama[/b][/color] untuk membuka kunci pintu koridor telah disetel pada angka [color=#ff3333][b]4[/b][/color]. Abaikan nilai resistansi kabel 120 Ohm dan kode cadangan 088."
+			},
+			"buku": {
+				"judul_halaman_1": "LOG HARIAN LABORATORIUM",
+				"isi_halaman_1": "CATATAN EKSPERIMEN - 14 OKTOBER:\nSampel cairan isolator memiliki titik didih 185 derajat C. Perubahan protokol sistem menyatakan bahwa [color=#ff3333][b]Digit Kedua[/b][/color] dari PIN pengaman adalah angka [color=#ff3333][b]1[/b][/color]. Parameter kelembaban udara sebesar 45% tidak berpengaruh pada gerbang.",
+				"judul_halaman_2": "CATATAN ENKRIPSI MANUAL",
+				"isi_halaman_2": "PEMELIHARAAN SISTEM ARSIP:\nTekanan hidrolik pintu berada pada 220 kPa. Catatan teknisi menyatakan [color=#ff3333][b]Digit Ketiga[/b][/color] kode akses pintu darurat diubah menjadi angka [color=#ff3333][b]7[/b][/color]. Harap tidak menggunakan nomor registrasi inventaris 992."
+			},
+			"komputer": {
+				"judul": "TERMINAL SENTRAL // MAINFRAME V3.2",
+				"isi": "[STATUS SUBSISTEM: NORMAL]\n[MEMORI TERSEDIA: 512 KB // KONEKSI PORT: 8080]\n\nLOG KEAMANAN DARURAT:\nOtomasi penguncian aktif setelah jam operasional. [color=#ff3333][b]Digit Keempat (Terakhir)[/b][/color] untuk melengkapi kombinasi pintu adalah angka [color=#ff3333][b]9[/b][/color]. Abaikan nomor build sistem #304."
+			},
+			"hint": "Petunjuk Abstraksi: Fokus hanya mengekstraksi angka digit PIN (digit 1, 2, 3, dan 4) dan abaikan informasi teknis lainnya seperti frekuensi, suhu, atau memori."
+		},
+		{
+			"id": "easy_2",
+			"judul": "Otorisasi Akses Ruang Arsip (Mudah)",
+			"pin": "3628",
+			"papan_tulis": {
+				"judul": "PAPAN OBSERVASI REAKTOR KORIDOR",
+				"isi": "EVALUASI GENERATOR DAYA #12:\nEfisiensi daya saat ini mencapai 88.5%. Catatan otorisasi gerbang: [color=#ff3333][b]Digit Pertama[/b][/color] telah ditetapkan pada angka [color=#ff3333][b]3[/b][/color] sesuai indeks keselamatan tier-A. Tolong abaikan kode frekuensi gelombang 440 Hz."
+			},
+			"buku": {
+				"judul_halaman_1": "JURNAL RISET KOMPUTASI",
+				"isi_halaman_1": "ENTRI RISET #51:\nKompresi data array telah selesai dalam 12 milidetik. Sesuai konvensi keamanan gedung arsip, [color=#ff3333][b]Digit Kedua[/b][/color] sandi adalah [color=#ff3333][b]6[/b][/color]. Jangan masukkan nilai deviasi 0.05 ke keypad.",
+				"judul_halaman_2": "LOG PEMBAGIAN SEKTOR",
+				"isi_halaman_2": "SEKTOR PENYIMPANAN B-3:\nKapasitas rak terisi 74 modul microchip. Kode otorisasi bagian [color=#ff3333][b]Digit Ketiga[/b][/color] dikonfirmasi pada angka [color=#ff3333][b]2[/b][/color]. Harap lewati kode verifikasi batch 707."
+			},
+			"komputer": {
+				"judul": "TERMINAL SENTRAL // LOG OTOMATIS",
+				"isi": "[DIAGNOSTIK KEAMANAN: SIAP]\n[TRANSMISI JARINGAN: 100 Mbps // PACKET LOSS: 0%]\n\nPROTOKOL EVAKUASI RUANG ARSIP:\n[color=#ff3333][b]Digit Keempat (Penutup)[/b][/color] kunci pintu gerbang ditetapkan pada angka [color=#ff3333][b]8[/b][/color]. Abaikan kode status server 200 OK."
+			},
+			"hint": "Petunjuk Abstraksi: Saring informasi yang tidak penting dan catat hanya digit 1, 2, 3, dan 4 untuk dimasukkan ke panel keypad pintu."
+		},
+		{
+			"id": "easy_3",
+			"judul": "Otorisasi Akses Ruang Arsip (Mudah)",
+			"pin": "5241",
+			"papan_tulis": {
+				"judul": "BAGAN ALUR OTORISASI LABORATORIUM",
+				"isi": "SKEMA JARINGAN KONTROL C-9:\nKabel transmisi utama bertegangan 24 Volt DC. Otorisasi darurat mengonfirmasi bahwa [color=#ff3333][b]Digit Pertama[/b][/color] PIN akses pintu adalah angka [color=#ff3333][b]5[/b][/color]. Abaikan parameter impedansi 50 Ohm dan kode panel P-101."
+			},
+			"buku": {
+				"judul_halaman_1": "MANUAL PENGOPERASIAN PINTU",
+				"isi_halaman_1": "BAB 4 - SANDI DARURAT:\nSensor pintu mendeteksi jarak maksimum 3 meter. Dokumen manual menentukan bahwa [color=#ff3333][b]Digit Kedua[/b][/color] kunci adalah [color=#ff3333][b]2[/b][/color]. Abaikan nomor regulasi SNI 2045.",
+				"judul_halaman_2": "CATATAN TEKNISI PERAWATAN",
+				"isi_halaman_2": "SERVIS BULANAN - TANGGAL 28:\nPelumas hidrolik pintu telah diganti. Sesuai pengujian terminal, [color=#ff3333][b]Digit Ketiga[/b][/color] sandi diprogram ke angka [color=#ff3333][b]4[/b][/color]. Abaikan ID stempel teknisi #876."
+			},
+			"komputer": {
+				"judul": "TERMINAL SENTRAL // PUSAT DATA",
+				"isi": "[ROOT CONSOLE ACTIVE]\n[PING WAKTU NYATA: 15 ms // SUHU CPU: 42 C]\n\nDATA AKSES PINTU KORIDOR LANJUTAN:\nKunci digital memerlukan 4 digit lengkap. [color=#ff3333][b]Digit Keempat[/b][/color] bernilai [color=#ff3333][b]1[/b][/color]. Abaikan angka resolusi monitor 1080."
+			},
+			"hint": "Petunjuk Abstraksi: Singkirkan angka-angka pengalih seperti voltase, meter, suhu, atau resolusi. Ambil urutan 4 digit sandi pintu."
+		}
+	],
+	"medium": [
+		{
+			"id": "medium_1",
+			"judul": "Otorisasi Akses Ruang Arsip (Sedang)",
+			"pin": "6478",
+			"papan_tulis": {
+				"judul": "OBSERVASI SISTEM & TELEMETRI REAKTOR",
+				"isi": "LOG SENSOR UTAMA #12:\nFluktuasi pendingin tercatat 146 MHz dengan beban generator 80%. Sesuai protokol penguncian darurat, digit pertama sandi diambil dari angka satuan nilai frekuensi tersebut. Nilai ambang batas 30 Ampere tidak relevan untuk gerbang."
+			},
+			"buku": {
+				"judul_halaman_1": "CATATAN RISET BIOLOGIS",
+				"isi_halaman_1": "ENTRI EKSPERIMEN #7:\nSuhu inkubasi konstan pada 37 derajat C. Untuk digit kedua kombinasi lift, hitung selisih antara katup primer 9 dan katup sekunder 5. Abaikan kode registrasi batch 404.",
+				"judul_halaman_2": "LAPORAN KOMUNIKASI JARINGAN",
+				"isi_halaman_2": "STATUS HUBUNGAN SERVER:\nJaringan melayani 25 terminal aktif. Catatan teknisi menyatakan digit ketiga kunci pintu ditentukan oleh total jumlah port cadangan yang tersedia, yakni 7 port. Abaikan latency 18 ms."
+			},
+			"komputer": {
+				"judul": "KONSOL SENTRAL // MAINFRAME V4.0",
+				"isi": "[ROOT SECURITY LOG // SYSTEM ACTIVE]\nKapasitas cache saat ini 1024 KB. Sesuai aturan dekripsi gerbang, digit keempat (terakhir) adalah angka puluhan dari nilai enkripsi 382 bit. Harap abaikan kode transmisi 200 OK."
+			},
+			"hint": "Petunjuk Abstraksi: Jangan terkecoh angka teknis. Cari instruksi spesifik: satuan frekuensi 146 (6), selisih katup 9-5 (4), jumlah port cadangan (7), dan puluhan enkripsi 382 (8)."
+		},
+		{
+			"id": "medium_2",
+			"judul": "Otorisasi Akses Ruang Arsip (Sedang)",
+			"pin": "2953",
+			"papan_tulis": {
+				"judul": "DIAGRAM DISTRIBUSI DAYA RUANG",
+				"isi": "DIAGNOSTIK TEGANGAN SUB-STASI:\nTegangan suplai terukur 220 Volt dengan resistansi 50 Ohm. Instruksi penguncian menetapkan digit pertama sandi sama dengan angka ratusan dari nilai tegangan tersebut. Abaikan kode panel P-88."
+			},
+			"buku": {
+				"judul_halaman_1": "JURNAL ALGORITMA KRIPTOGRAFI",
+				"isi_halaman_1": "ANALISIS ENKRIPSI MODUL:\nWaktu eksekusi mencapai 15 ms. Berdasarkan tabel kunci matriks baris 3, digit kedua sandi lift ditetapkan pada angka 9. Parameter redundansi 12% tidak perlu diperhatikan.",
+				"judul_halaman_2": "CATATAN PEMELIHARAAN HIDROLIK",
+				"isi_halaman_2": "UJI TEKANAN KABIN:\nTekanan fluida 125 bar. Sesuai panduan teknisi, digit ketiga adalah hasil pembagian antara nilai kapasitas tangki 15 liter dengan 3 zona. Abaikan toleransi deviasi 0.02."
+			},
+			"komputer": {
+				"judul": "TERMINAL SENTRAL // ARSIP DATA",
+				"isi": "[STATUS KONTROL GERBANG: SIAP]\nMemori teralokasi 64 MB pada bus 4. Log otorisasi darurat mencatat bahwa digit keempat (penutup) sandi adalah angka 3. Harap abaikan nomor seri mesin #501."
+			},
+			"hint": "Petunjuk Abstraksi: Ekstraksi hanya angka yang memenuhi aturan kunci: ratusan dari tegangan 220 (2), kunci matriks (9), pembagian tangki 15/3 (5), dan digit penutup (3)."
+		},
+		{
+			"id": "medium_3",
+			"judul": "Otorisasi Akses Ruang Arsip (Sedang)",
+			"pin": "8164",
+			"papan_tulis": {
+				"judul": "BAGAN ALUR LOGIKA KORIDOR",
+				"isi": "PEMANTAUAN FREKUENSI SINYAL:\nSinyal carrier bekerja pada frekuensi 480 kHz. Aturan keamanan menetapkan digit pertama sandi adalah angka puluhan dari nilai frekuensi 480 tersebut. Jangan masukkan kode stasiun 04."
+			},
+			"buku": {
+				"judul_halaman_1": "BUKU BESAR INVENTARIS LAB",
+				"isi_halaman_1": "AUDIT MODUL SENSOR:\nTotal komponen masuk 110 unit dengan 12 kotak pengaman. Catatan otorisasi menyimpulkan digit kedua sandi lift adalah angka 1. Abaikan nomor faktur #789.",
+				"judul_halaman_2": "MANUAL OPERASIONAL KORIDOR",
+				"isi_halaman_2": "STANDAR KESELAMATAN ARSIP:\nBatas suhu ruangan adalah 24 derajat C. Digit ketiga kunci gerbang dihitung dari selisih antara kode prioritas 8 dan indeks shift 2. Abaikan batas kelembaban 60%."
+			},
+			"komputer": {
+				"judul": "TERMINAL KONSOL // SUBSISTEM C",
+				"isi": "[DAFTAR TUGAS PROSESOR]\nPenggunaan CPU 72% pada thread 8. Otorisasi darurat mengonfirmasi digit keempat adalah angka 4 untuk menyelesaikan kombinasi. Abaikan status port 80."
+			},
+			"hint": "Petunjuk Abstraksi: Fokus pada abstraksi aturan: puluhan frekuensi 480 (8), kode otorisasi audit (1), selisih prioritas 8-2 (6), dan digit keempat (4)."
+		}
+	],
+	"hard": [
+		{
+			"id": "hard_1",
+			"judul": "Otorisasi Akses Ruang Arsip (Sulit)",
+			"pin": "3786",
+			"papan_tulis": {
+				"judul": "DIAGRAM MODULASI TERMAL & TELEMETRI",
+				"isi": "LOG SENSOR INTI #88:\nSuhu reaktor 84 C, daya keluaran 420 W, faktor redaman 0.05. Berdasarkan protokol otorisasi darurat, digit pertama sandi dihitung dari sisa pembagian (modulus) nilai batch 35 dengan 8. Abaikan kode register 0x1F."
+			},
+			"buku": {
+				"judul_halaman_1": "JURNAL KRIPTOGRAFI KUANTUM",
+				"isi_halaman_1": "ANALISIS MATRIKS KUNCI:\nTerdeteksi 16 paket transmisi, error code 404, checksum 98. Catatan penguncian menetapkan digit kedua sandi sama dengan akar kuadrat dari alokasi bit kontrol 49 bit. Parameter latency 12 ms tidak berpengaruh.",
+				"judul_halaman_2": "DIAGNOSTIK MULTIPLEXER",
+				"isi_halaman_2": "STATUS SENSOR PARALEL:\nAlamat bus 0x4F dengan memori terpakai 512 MB. Digit ketiga adalah nilai angka terbesar di antara tiga pembacaan register berikut: [2, 8, 4]. Abaikan toleransi deviasi 0.01."
+			},
+			"komputer": {
+				"judul": "MAINFRAME KONSOL // ROOT COMMAND",
+				"isi": "[DAFTAR TUGAS SERVER KORIDOR]\nKoneksi port 8080 aktif, beban thread 94%, packet loss 0%. Digit keempat (penutup) dihitung dari setengah nilai kode verifikasi 12. Harap lewati kode status HTTP 200."
+			},
+			"hint": "Petunjuk Abstraksi: Saring angka pengalih dan selesaikan operasi matematis: modulus 35%8 (3), akar kuadrat dari 49 (7), nilai maksimum dari [2,8,4] (8), dan setengah dari 12 (6)."
+		},
+		{
+			"id": "hard_2",
+			"judul": "Otorisasi Akses Ruang Arsip (Sulit)",
+			"pin": "5924",
+			"papan_tulis": {
+				"judul": "ANALISIS SINYAL FREKUENSI TINGGI",
+				"isi": "SPEKTRUM GELOMBANG MIKRO:\nFrekuensi carrier 520 MHz pada amplitudo 15 dB. Sesuai regulasi keamanan, digit pertama sandi dihitung dari selisih antara nilai puncak 14 dan indeks peredam 9. Abaikan impedansi 50 Ohm."
+			},
+			"buku": {
+				"judul_halaman_1": "BUKU BESAR LOGIKA SISTEM",
+				"isi_halaman_1": "PENGUJIAN GERBANG LOGIKA:\nTotal 64 gate terpasang pada sirkuit B-4. Dokumen enkripsi menyatakan digit kedua adalah angka kuadrat dari bilangan 3. Abaikan kode batch SNI 1092.",
+				"judul_halaman_2": "CATATAN TELEMETRI HIDROLIK",
+				"isi_halaman_2": "PEMANTAUAN TEKANAN FLUIDA:\nTekanan 180 kPa pada debit 4 liter/detik. Digit ketiga adalah hasil pembagian antara total sensor aktif 18 dengan 9 kompartemen. Abaikan suhu oli 45 C."
+			},
+			"komputer": {
+				"judul": "TERMINAL SENTRAL // SUBSISTEM ARSIP",
+				"isi": "[AUDIT KEAMANAN KORIDOR UTAMA]\nAlokasi memori 256 KB dengan 8 proses latar belakang. Digit keempat adalah sisa pembagian (modulus) nilai indeks 28 dengan 6. Abaikan nomor seri prosesor #704."
+			},
+			"hint": "Petunjuk Abstraksi: Fokus pada aturan abstraksi numerik: selisih 14-9 (5), kuadrat 3 (9), pembagian 18/9 (2), dan modulus 28%6 (4)."
+		},
+		{
+			"id": "hard_3",
+			"judul": "Otorisasi Akses Ruang Arsip (Sulit)",
+			"pin": "7418",
+			"papan_tulis": {
+				"judul": "SKEMA DIAGRAM LOGIKA KONTROL",
+				"isi": "OBSERVASI TEGANGAN TRANSISTOR:\nTegangan suplai 48 Volt, arus 12 Ampere. Instruksi enkripsi menyatakan digit pertama dihitung dari hasil pembagian nilai resistor 21 Ohm dengan konstanta 3. Abaikan kode kapasitor C-104."
+			},
+			"buku": {
+				"judul_halaman_1": "CATATAN RISET POLA MEMORI",
+				"isi_halaman_1": "ANALISIS BANDWIDTH DATA:\nKecepatan transfer 120 Mbps pada port 21. Sesuai panduan sandi pintu, digit kedua adalah akar kuadrat dari jumlah channel 16. Abaikan nomor registrasi inventaris 981.",
+				"judul_halaman_2": "LOG PEMELIHARAAN PROTOKOL",
+				"isi_halaman_2": "DIAGNOSTIK GERBANG UTAMA:\nSuhu lingkungan 22 C dengan kelembaban 55%. Digit ketiga sandi sama dengan nilai selisih antara katup inlet 8 dan outlet 7. Abaikan tekanan barometer 1013 hPa."
+			},
+			"komputer": {
+				"judul": "KONSOL UTAMA // MAINFRAME TERMINAL",
+				"isi": "[STATUS KONTROL AKSES LIFT]\nWaktu aktif server 720 jam. Digit keempat (penutup) adalah nilai angka puluhan dari nomor lisensi terminal 482. Harap lewati kode status 200 OK."
+			},
+			"hint": "Petunjuk Abstraksi: Jangan pedulikan teks pengalih. Lakukan kalkulasi: pembagian 21/3 (7), akar kuadrat 16 (4), selisih 8-7 (1), dan puluhan dari 482 (8)."
+		}
+	]
+}
