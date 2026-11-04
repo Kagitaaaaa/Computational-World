@@ -28,7 +28,7 @@ size = Vector2(30, 810)
 size = Vector2(173, 5.25)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_eeiqy"]
-size = Vector2(22, 100)
+size = Vector2(22.0, 47.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hfnwd"]
 size = Vector2(114, 48)
@@ -106,14 +106,14 @@ shape = SubResource("RectangleShape2D_ua4se")
 position = Vector2(565, 663)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D7" unique_id=877937147]
-position = Vector2(367, 65)
+position = Vector2(367.0, 91.5)
 shape = SubResource("RectangleShape2D_eeiqy")
 
 [node name="StaticBody2D8" type="StaticBody2D" parent="." unique_id=1954187229]
 position = Vector2(531, 650)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D8" unique_id=1684190276]
-position = Vector2(602, 81)
+position = Vector2(602.0, 104.5)
 shape = SubResource("RectangleShape2D_eeiqy")
 
 [node name="Hologram" parent="." unique_id=2058707735 instance=ExtResource("3_hfnwd")]

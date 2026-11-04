@@ -31,7 +31,7 @@ size = Vector2(146, 5.25)
 size = Vector2(114, 45)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lorong"]
-size = Vector2(15.6, 91)
+size = Vector2(15.6, 40.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_decor"]
 size = Vector2(110, 48)
@@ -170,11 +170,11 @@ position = Vector2(529, 571)
 [node name="Dinding_Lorong_Kiri" type="StaticBody2D" parent="." unique_id=1188221001]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Dinding_Lorong_Kiri" unique_id=1188221002]
-position = Vector2(464.8, 656.5)
+position = Vector2(464.8, 682.0)
 shape = SubResource("RectangleShape2D_lorong")
 
 [node name="Dinding_Lorong_Kanan" type="StaticBody2D" parent="." unique_id=1188221003]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Dinding_Lorong_Kanan" unique_id=1188221004]
-position = Vector2(589.7, 656.5)
+position = Vector2(589.7, 682.0)
 shape = SubResource("RectangleShape2D_lorong")

@@ -23,7 +23,7 @@ size = Vector2(870, 20)
 size = Vector2(842, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lorong_masuk"]
-size = Vector2(16, 90)
+size = Vector2(16.0, 55.0)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_batas_masuk"]
 size = Vector2(220, 12)
@@ -169,13 +169,13 @@ shape = SubResource("RectangleShape2D_q4lci_kanan")
 [node name="Dinding_Lorong_Masuk_Kiri" type="StaticBody2D" parent="." unique_id=425001434]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Dinding_Lorong_Masuk_Kiri" unique_id=311247429]
-position = Vector2(932, 706)
+position = Vector2(932.0, 723.5)
 shape = SubResource("RectangleShape2D_lorong_masuk")
 
 [node name="Dinding_Lorong_Masuk_Kanan" type="StaticBody2D" parent="." unique_id=425001435]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Dinding_Lorong_Masuk_Kanan" unique_id=311247430]
-position = Vector2(1146, 706)
+position = Vector2(1146.0, 723.5)
 shape = SubResource("RectangleShape2D_lorong_masuk")
 
 [node name="Batas_Bawah_Lorong_Masuk" type="StaticBody2D" parent="." unique_id=425001436]
