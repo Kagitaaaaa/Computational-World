@@ -6,25 +6,26 @@
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/world/sparkle.png" id="4_sparkle"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
-size = Vector2(118, 86)
+size = Vector2(186, 108)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
-size = Vector2(76, 34)
+size = Vector2(162, 74)
 
 [node name="MejaKeycard" type="Area2D"]
 script = ExtResource("1_script")
 prompt_text = "[Tekan F]"
-prompt_offset = Vector2(0, -46)
-y_sort_baseline_offset = 20.0
+prompt_offset = Vector2(0, -52)
+y_sort_baseline_offset = 28.0
 
 [node name="MejaSprite" type="Sprite2D" parent="."]
 texture_filter = 1
+scale = Vector2(0.58, 0.58)
 texture = ExtResource("2_meja")
 
 [node name="KeycardSprite" type="Sprite2D" parent="."]
 texture_filter = 1
-position = Vector2(16, -6)
-scale = Vector2(1.15, 1.15)
+position = Vector2(-28, -10)
+scale = Vector2(1.25, 1.25)
 texture = ExtResource("3_card")
 
 [node name="Sparkle" type="Sprite2D" parent="KeycardSprite"]
@@ -33,11 +34,11 @@ position = Vector2(7, -5)
 texture = ExtResource("4_sparkle")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 10)
+position = Vector2(0, 6)
 shape = SubResource("RectangleShape2D_interact")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(0, 10)
+position = Vector2(0, 6)
 shape = SubResource("RectangleShape2D_solid")

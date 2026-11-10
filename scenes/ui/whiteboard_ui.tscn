@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c3whiteboardui"]
+[gd_scene format=3 uid="uid://baq2ycd5phwe"]
 
 [ext_resource type="Script" path="res://scripts/WhiteboardUI.gd" id="1_wbui"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/ui/popup_whiteboard.png" id="2_frame"]

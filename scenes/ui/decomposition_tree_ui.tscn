@@ -17,8 +17,11 @@ layer = 15
 script = ExtResource("1_script")
 
 [node name="DimOverlay" type="ColorRect" parent="."]
-offset_right = 1152.0
-offset_bottom = 648.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0.03, 0.05, 0.09, 0.72)
 
 [node name="MainPanel" type="NinePatchRect" parent="."]
@@ -63,7 +66,7 @@ offset_bottom = 48.0
 theme_override_colors/font_color = Color(0.67, 0.95, 1, 1)
 theme_override_fonts/font = ExtResource("11_font")
 theme_override_font_sizes/font_size = 36
-text = "MONITOR DIAGNOSIS: POHON DEKOMPOSISI"
+text = "MONITOR DIAGNOSIS SISTEM LIFT"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -158,7 +161,7 @@ offset_bottom = 86.0
 theme_override_colors/font_color = Color(0.76, 0.88, 0.96, 1)
 theme_override_fonts/font = ExtResource("11_font")
 theme_override_font_sizes/font_size = 24
-text = "Dekomposisi Masalah: 0 / 3 Tugas Selesai"
+text = "Status Perbaikan: 0 / 3 Tugas Selesai"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -311,6 +314,6 @@ offset_bottom = 550.0
 theme_override_colors/font_color = Color(0.68, 0.88, 0.98, 1)
 theme_override_fonts/font = ExtResource("11_font")
 theme_override_font_sizes/font_size = 26
-text = "KONSEP DEKOMPOSISI: Pecah masalah besar [Lift Mati Total] menjadi 3 tugas kecil!   |   Tekan [F] / [ESC] Tutup"
+text = "PETUNJUK SISTEM: Selesaikan 3 perbaikan komponen di tiap ruangan agar lift aktif!   |   Tekan [F] / [ESC] Tutup"
 horizontal_alignment = 1
 vertical_alignment = 1

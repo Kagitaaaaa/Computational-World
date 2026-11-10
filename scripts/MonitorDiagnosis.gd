@@ -1,8 +1,4 @@
 extends InteractableObject
-## Objek Monitor Diagnosis Dekomposisi di samping Lift.
-##
-## Ketika pemain menekan [F], membuka Pop-up UI Pohon Dekomposisi
-## yang menampilkan status 3 cabang masalah Lift (Merah = Belum Selesai, Hijau = Selesai).
 
 const TEX_MINI_RED: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/world/mon_box_red.png")
 const TEX_MINI_GREEN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/world/mon_box_green.png")
@@ -17,11 +13,9 @@ func _ready_custom() -> void:
 		popup_ui.visible = false
 		if popup_ui.has_signal("ui_closed") and not popup_ui.is_connected("ui_closed", _on_popup_closed):
 			popup_ui.connect("ui_closed", _on_popup_closed)
-	
 	var mgr := ElevatorManager.get_manager(self)
 	if mgr and not mgr.status_changed.is_connected(_perbarui_layar_mini):
 		mgr.status_changed.connect(_perbarui_layar_mini)
-	
 	_sinkron_status_awal()
 
 func _sinkron_status_awal() -> void:

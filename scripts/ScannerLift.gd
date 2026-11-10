@@ -1,15 +1,14 @@
 extends InteractableObject
-## Objek Scanner Kartu Akses di samping pintu Lift (Cabang 3).
-##
-## Ketika pemain menekan [F], memeriksa apakah `has_keycard == true`.
-## Jika sudah punya keycard, status Cabang 3 (`card_scanned`) menjadi true.
 
 const TEX_SCANNER_LOCKED: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/world/scanner_locked.png")
 const TEX_SCANNER_OK: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/world/scanner_ok.png")
 
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
+var _base_scale: Vector2 = Vector2.ONE
 
 func _ready_custom() -> void:
+	if sprite:
+		_base_scale = sprite.scale
 	var mgr := ElevatorManager.get_manager(self)
 	if mgr and not mgr.status_changed.is_connected(_on_status_changed):
 		mgr.status_changed.connect(_on_status_changed)
@@ -34,12 +33,12 @@ func _on_interact() -> void:
 	elif Global.lantai1_has_keycard:
 		Global.lantai1_card_scanned = true
 		berhasil = true
-	
+
 	if berhasil and sprite:
 		_perbarui_visual()
 		var tw := create_tween()
-		tw.tween_property(sprite, "scale", sprite.scale * 1.18, 0.12)
-		tw.tween_property(sprite, "scale", Vector2.ONE, 0.14)
+		tw.tween_property(sprite, "scale", _base_scale * 1.18, 0.12)
+		tw.tween_property(sprite, "scale", _base_scale, 0.14)
 	elif not berhasil and sprite:
 		var tw := create_tween()
 		tw.tween_property(sprite, "modulate", Color(1.4, 0.5, 0.5), 0.1)

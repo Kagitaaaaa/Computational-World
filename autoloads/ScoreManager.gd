@@ -24,11 +24,6 @@ const KONFIG_KESULITAN = {
 	}
 }
 
-## Konfigurasi penyeimbang (balancing) antar cabang CT agar Dekomposisi (4 scene / 3 ruangan)
-## dan Pengenalan Pola (1 scene) dinilai 100% adil dari sisi waktu berpikir & kesalahan:
-## - waktu_toleransi_jalan: waktu bebas penalti (detik) untuk kompensasi jarak jalan kaki di ruangan/koridor
-## - interval_detik_penalti: berapa detik sekali penalti waktu diterapkan setelah melewati waktu toleransi
-## - bobot_salah_default: pengali penalti salah (0.5 di Dekomposisi karena interaksi mikro mini-game, 1.0 di Pola)
 const KONFIG_CABANG = {
 	"dekomposisi": {
 		"waktu_toleransi_jalan": {"easy": 42, "medium": 48, "hard": 54},
@@ -87,12 +82,12 @@ var _akumulator_debug: float = 0.0
 @export var cetak_debug_tiap_detik: bool = true
 
 func _process(delta: float) -> void:
-	if not timer_aktif or timer_dijeda_transisi:
+	if get_tree().paused or not timer_aktif or timer_dijeda_transisi:
 		return
-	
+
 	waktu_berjalan += delta
 	_akumulator_debug += delta
-	
+
 	if cetak_debug_tiap_detik and _akumulator_debug >= 1.0:
 		_akumulator_debug -= 1.0
 		print("[DEBUG WAKTU & SKOR] Stage: %s (%s) | Waktu: %d dtk (Efektif Penalti: %d dtk) | Skor: %d Poin (%.1f%%) | Salah: %dx, Clue: %dx" % [
@@ -109,12 +104,24 @@ func _process(delta: float) -> void:
 func set_jeda_transisi(dijeda: bool) -> void:
 	timer_dijeda_transisi = dijeda
 
+func batalkan_stage() -> void:
+	timer_aktif = false
+	timer_dijeda_transisi = false
+	cabang_aktif = ""
+	kesulitan_aktif = ""
+	waktu_berjalan = 0.0
+	_akumulator_debug = 0.0
+	penalti_salah_terkumpul = 0
+	penalti_clue_terkumpul = 0
+	jumlah_salah = 0
+	jumlah_clue = 0
+
 func mulai_stage(cabang: String, kesulitan: String) -> void:
 	var key_kesulitan = kesulitan.to_lower()
 	if not KONFIG_KESULITAN.has(key_kesulitan):
 		push_warning("Kesulitan tidak dikenal di ScoreManager: " + kesulitan)
 		key_kesulitan = "easy"
-	
+
 	if timer_aktif and cabang_aktif == cabang and kesulitan_aktif == key_kesulitan:
 		print("==========================================================")
 		print("[DEBUG SKOR] MELANJUTKAN / MENGULANG STAGE: %s - %s" % [cabang.to_upper(), key_kesulitan.to_upper()])
@@ -126,7 +133,7 @@ func mulai_stage(cabang: String, kesulitan: String) -> void:
 		])
 		print("==========================================================")
 		return
-	
+
 	cabang_aktif = cabang
 	kesulitan_aktif = key_kesulitan
 	waktu_berjalan = 0.0
@@ -136,7 +143,7 @@ func mulai_stage(cabang: String, kesulitan: String) -> void:
 	jumlah_salah = 0
 	jumlah_clue = 0
 	timer_aktif = true
-	
+
 	var cfg = KONFIG_KESULITAN[kesulitan_aktif]
 	var toleransi = _ambil_waktu_toleransi(cabang_aktif, kesulitan_aktif)
 	var interval = _ambil_interval_penalti(cabang_aktif)
@@ -202,7 +209,7 @@ func catat_salah(bobot_kustom: float = -1.0) -> int:
 	penalti_salah_terkumpul += penalti
 	var skor_sekarang = hitung_skor_saat_ini()
 	var persen_sekarang = hitung_persentase_saat_ini()
-	
+
 	print("----------------------------------------------------------")
 	print("[DEBUG SKOR] LANGKAH / JAWABAN SALAH! (Kesalahan ke-%d)" % jumlah_salah)
 	print("[DEBUG SKOR] Penalti Salah: -%d Poin | Total Penalti Salah: -%d Poin" % [penalti, penalti_salah_terkumpul])
@@ -220,14 +227,14 @@ func gunakan_clue(maks_clue: int = 2) -> bool:
 	if jumlah_clue >= maks_clue:
 		print("[DEBUG SKOR] Clue sudah mencapai batas maksimal (%d/%d)!" % [jumlah_clue, maks_clue])
 		return false
-	
+
 	var cfg = KONFIG_KESULITAN[kesulitan_aktif]
 	var penalti = int(cfg["penalti_clue"])
 	jumlah_clue += 1
 	penalti_clue_terkumpul += penalti
 	var skor_sekarang = hitung_skor_saat_ini()
 	var persen_sekarang = hitung_persentase_saat_ini()
-	
+
 	print("----------------------------------------------------------")
 	print("[DEBUG SKOR] CLUE DIGUNAKAN (%d/%d) | Penalti Clue: -%d Poin | Skor Sekarang: %d Poin (%.1f%%)" % [
 		jumlah_clue,
@@ -245,18 +252,18 @@ func selesaikan_stage() -> int:
 	var skor_akhir = hitung_skor_saat_ini()
 	var persen_stage = hitung_persentase_saat_ini()
 	var poin_maks_stage = int(cfg["poin_maksimal"])
-	
+
 	if skor_ct.has(cabang_aktif):
 		skor_ct[cabang_aktif] += skor_akhir
 		poin_maks_terkumpul_ct[cabang_aktif] += poin_maks_stage
 		var total_maks: int = int(poin_maks_terkumpul_ct[cabang_aktif])
 		if total_maks > 0:
 			persentase_ct[cabang_aktif] = snappedf((float(skor_ct[cabang_aktif]) / float(total_maks)) * 100.0, 0.1)
-	
+
 	var detik_akhir = int(floor(waktu_berjalan))
 	var unit_efektif = hitung_detik_efektif_penalti()
 	var total_penalti_waktu = unit_efektif * int(cfg["penalti_waktu_per_detik"])
-	
+
 	print("==========================================================")
 	print("[DEBUG SKOR] STAGE SELESAI: %s - %s" % [cabang_aktif.to_upper(), kesulitan_aktif.to_upper()])
 	print("  - Poin Dasar (Maks)    : %d Poin (100%%)" % poin_maks_stage)
@@ -273,7 +280,7 @@ func selesaikan_stage() -> int:
 	print("  - Rekap Poin CT        : %s" % str(skor_ct))
 	print("  - Rekap Persentase CT  : %s" % str(persentase_ct))
 	print("==========================================================")
-	
+
 	cabang_aktif = ""
 	kesulitan_aktif = ""
 	return skor_akhir

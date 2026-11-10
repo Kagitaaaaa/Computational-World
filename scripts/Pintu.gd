@@ -30,26 +30,26 @@ func _buat_prompt_ui() -> void:
 		_anchor_pos = spr.position + Vector2(0, -108)
 	elif col:
 		_anchor_pos = col.position + Vector2(0, -64)
-	
+
 	_prompt_holder = Node2D.new()
 	_prompt_holder.name = "PromptPintu"
 	_prompt_holder.position = _anchor_pos
 	_prompt_holder.z_index = 25
 	_prompt_holder.visible = false
 	add_child(_prompt_holder)
-	
+
 	var badge := Sprite2D.new()
 	badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	badge.texture = TEX_BUBBLE
 	badge.position = Vector2(0, -10)
 	_prompt_holder.add_child(badge)
-	
+
 	var arrow := Sprite2D.new()
 	arrow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	arrow.texture = TEX_ARROW
 	arrow.position = Vector2(0, 8)
 	_prompt_holder.add_child(arrow)
-	
+
 	var lbl := Label.new()
 	lbl.text = "[Tekan F]"
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -79,7 +79,7 @@ func _process(delta: float) -> void:
 	if _prompt_holder and _prompt_holder.visible:
 		_bob_time += delta * 5.0
 		_prompt_holder.position = _anchor_pos + Vector2(0, sin(_bob_time) * 3.0)
-	
+
 	if player_di_dekat != null and not sedang_masuk:
 		if Input.is_action_just_pressed("action"):
 			masuk_pintu()
@@ -88,19 +88,19 @@ func masuk_pintu() -> void:
 	if terkunci:
 		print(pesan_terkunci)
 		return
-	
+
 	if target_scene == "":
 		push_warning("Peringatan: target_scene belum diisi pada Inspector pintu: " + name)
 		return
-	
+
 	sedang_masuk = true
 	if _prompt_holder:
 		_prompt_holder.visible = false
 	player_di_dekat.velocity = Vector2.ZERO
 	player_di_dekat.set_physics_process(false)
-	
+
 	if player_di_dekat.has_node("AnimatedSprite2D"):
 		player_di_dekat.get_node("AnimatedSprite2D").play("action_" + player_di_dekat.arah_terakhir)
-	
+
 	Global.target_door_name = target_door_name
 	await Global.transisi_ke_scene(target_scene, target_door_name, 0.35)

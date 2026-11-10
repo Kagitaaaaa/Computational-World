@@ -66,8 +66,9 @@ script = ExtResource("99_dark")
 radius_deteksi_luar = 14.0
 
 [node name="Lift" parent="." unique_id=1900100101 instance=ExtResource("6_lift")]
-position = Vector2(1208, 28)
-scale = Vector2(1.08, 1.08)
+position = Vector2(1208, 38)
+scale = Vector2(1.18, 1.18)
+use_big_door_style = true
 
 [node name="ScannerLift" parent="." unique_id=1900100102 instance=ExtResource("7_scan")]
 position = Vector2(1312, 48)
@@ -83,11 +84,12 @@ target_scene = "res://scenes/levels/lantai_1_dekomposisi/Room_1_Medium.tscn"
 target_door_name = "Spawn_Pintu_1"
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_1" unique_id=994537391]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("4_d5f0c")
 region_enabled = true
-region_rect = Rect2(0, 191, 142.5, 173)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_1" unique_id=310004122]
 position = Vector2(392.3, 303)
@@ -102,11 +104,12 @@ target_scene = "res://scenes/levels/lantai_1_dekomposisi/Room_2_Medium.tscn"
 target_door_name = "Spawn_Pintu_1"
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_2" unique_id=994537491]
+texture_filter = 1
 position = Vector2(780, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("4_d5f0c")
 region_enabled = true
-region_rect = Rect2(0, 191, 142.5, 173)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_2" unique_id=310004222]
 position = Vector2(767.3, 303)
@@ -121,11 +124,12 @@ target_scene = "res://scenes/levels/lantai_1_dekomposisi/Room_3_Medium.tscn"
 target_door_name = "Spawn_Pintu_1"
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_3" unique_id=994537591]
+texture_filter = 1
 position = Vector2(1660, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("4_d5f0c")
 region_enabled = true
-region_rect = Rect2(0, 191, 142.5, 173)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_3" unique_id=310004322]
 position = Vector2(1647.3, 303)

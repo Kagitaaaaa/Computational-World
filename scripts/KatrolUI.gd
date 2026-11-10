@@ -1,10 +1,4 @@
 extends CanvasLayer
-## Controller Mini-Game UI Cabang 2: Mesin Roda Gigi / Katrol.
-##
-## Semua 3 ukuran Roda Gigi Baru (Besar, Sedang, Kecil) tersedia sekaligus di baki kanan.
-## Pemain harus melepas roda gigi yang berkarat terlebih dahulu (Easy: 1, Medium: 2, Hard: 3),
-## lalu memilih & menyusun Roda Gigi Baru dari baki kanan yang UKURANNYA SESUAI dengan
-## roda gigi yang diganti pada porosnya.
 
 signal puzzle_completed
 signal ui_closed
@@ -99,15 +93,16 @@ var _closing_after_win: bool = false
 var _pulse_time: float = 0.0
 
 func _ready() -> void:
+	add_to_group("ui_popup_interaksi")
 	if btn_close and not btn_close.pressed.is_connected(close_ui):
 		btn_close.pressed.connect(close_ui)
-	
+
 	var mgr := ElevatorManager.get_manager(self)
 	if mgr:
 		current_difficulty = mgr.tingkat_kesulitan
 	elif "lantai1_kesulitan_aktif" in Global and Global.lantai1_kesulitan_aktif != "":
 		current_difficulty = Global.lantai1_kesulitan_aktif
-	
+
 	_setup_slot_nodes()
 	_bangun_status_kesulitan()
 
@@ -126,23 +121,23 @@ func _setup_slot_nodes() -> void:
 		return
 	if not slot_gear_nodes.is_empty():
 		return
-	
+
 	for legacy in [gear_small_1, gear_small_2, gear_rusty, gear_new, axle_highlight]:
 		if legacy:
 			legacy.visible = false
 			legacy.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	
+
 	if label_tray:
 		label_tray.position = Vector2(530, 18)
 		label_tray.size = Vector2(180, 34)
 		label_tray.text = "PILIH RODA GIGI"
-	
+
 	if pulley_wheel:
 		pulley_wheel.pivot_offset = pulley_wheel.size * 0.5
-	
+
 	for i in range(SLOT_DEFS.size()):
 		var def: Dictionary = SLOT_DEFS[i]
-		
+
 		var hi := TextureRect.new()
 		hi.name = "SlotHighlight_%d" % i
 		hi.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -157,7 +152,7 @@ func _setup_slot_nodes() -> void:
 		hi.gui_input.connect(_on_slot_hi_gui_input.bind(i))
 		board.add_child(hi)
 		slot_hi_nodes.append(hi)
-		
+
 		var gnode := TextureRect.new()
 		gnode.name = "SlotGear_%d" % i
 		gnode.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -170,8 +165,7 @@ func _setup_slot_nodes() -> void:
 		gnode.gui_input.connect(_on_slot_gear_gui_input.bind(i))
 		board.add_child(gnode)
 		slot_gear_nodes.append(gnode)
-	
-	# Buat 3 Roda Gigi Baru di Baki Kanan (Besar, Sedang, Kecil tersedia semua dari awal)
+
 	for i in range(SLOT_DEFS.size()):
 		var def: Dictionary = SLOT_DEFS[i]
 		var tnode := TextureRect.new()
@@ -196,14 +190,14 @@ func _bangun_status_kesulitan() -> void:
 			required_replacements = 3
 		_:
 			required_replacements = 1
-	
+
 	if label_header:
 		label_header.text = "CABANG 2: MESIN KATROL (%d RODA GIGI DIGANTI)" % required_replacements
-	
+
 	var mgr := ElevatorManager.get_manager(self)
 	var sudah_selesai: bool = (mgr and mgr.gear_fixed) or Global.lantai1_gear_fixed
 	all_installed = sudah_selesai
-	
+
 	slot_states = [SlotState.INSTALLED, SlotState.INSTALLED, SlotState.INSTALLED]
 	tray_used = [false, false, false]
 	if not sudah_selesai:
@@ -212,7 +206,7 @@ func _bangun_status_kesulitan() -> void:
 	else:
 		for i in range(required_replacements):
 			tray_used[i] = true
-	
+
 	_dragging_tray_idx = -1
 	_selected_tray_idx = -1
 	_perbarui_visual_state()
@@ -241,14 +235,14 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_pulse_time += delta * 4.0
-	
+
 	for i in range(slot_hi_nodes.size()):
 		var hi: TextureRect = slot_hi_nodes[i]
 		if hi and hi.visible:
 			hi.rotation += delta * 0.85
 			var alpha_pulse: float = 0.65 + 0.35 * sin(_pulse_time + float(i) * 0.8)
 			hi.modulate = Color(1.0, 1.0, 1.0, alpha_pulse)
-	
+
 	if all_installed:
 		var kec: float = 2.2 * delta
 		for i in range(slot_gear_nodes.size()):
@@ -335,7 +329,7 @@ func _on_tray_gear_gui_input(event: InputEvent, tray_idx: int) -> void:
 						tw.tween_property(gnode, "rotation", deg_to_rad(8.0), 0.05)
 						tw.tween_property(gnode, "rotation", 0.0, 0.05)
 			return
-		
+
 		_selected_tray_idx = tray_idx
 		_dragging_tray_idx = tray_idx
 		var tnode: TextureRect = tray_gear_nodes[tray_idx]
@@ -343,7 +337,7 @@ func _on_tray_gear_gui_input(event: InputEvent, tray_idx: int) -> void:
 		_drag_offset = board.get_local_mouse_position() - tnode.position
 		_perbarui_visual_state()
 		_set_status(
-			"Memilih %s — tarik atau klik pada poros berukuran %s yang menyala biru!" % [
+			"Memilih %s, tarik atau klik pada poros berukuran %s yang menyala biru!" % [
 				String(SLOT_DEFS[tray_idx]["name"]),
 				String(SLOT_DEFS[tray_idx]["short_label"])
 			],
@@ -373,7 +367,7 @@ func _coba_pasang_gear_ke_poros(tray_idx: int, slot_idx: int) -> void:
 			Color(1.0, 0.48, 0.45)
 		)
 		return
-	
+
 	if slot_states[slot_idx] == SlotState.INSTALLED:
 		_kembalikan_gear_ke_baki(tray_idx)
 		_set_status(
@@ -381,8 +375,7 @@ func _coba_pasang_gear_ke_poros(tray_idx: int, slot_idx: int) -> void:
 			Color(1.0, 0.78, 0.45)
 		)
 		return
-	
-	# Cek kecocokan ukuran roda gigi dengan poros yang diganti
+
 	if tray_idx != slot_idx:
 		ScoreManager.catat_salah()
 		_kembalikan_gear_ke_baki(tray_idx)
@@ -394,30 +387,29 @@ func _coba_pasang_gear_ke_poros(tray_idx: int, slot_idx: int) -> void:
 			Color(1.0, 0.48, 0.45)
 		)
 		return
-	
-	# Cocok! Pasang roda gigi pada poros
+
 	slot_states[slot_idx] = SlotState.INSTALLED
 	tray_used[tray_idx] = true
 	_selected_tray_idx = -1
 	_dragging_tray_idx = -1
-	
+
 	var tnode: TextureRect = tray_gear_nodes[tray_idx]
 	if tnode:
 		tnode.position = SLOT_DEFS[tray_idx]["tray_topleft"]
-	
+
 	var gnode: TextureRect = slot_gear_nodes[slot_idx]
 	if gnode:
 		gnode.scale = Vector2(0.7, 0.7)
 		var tw := create_tween()
 		tw.tween_property(gnode, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	
+
 	var done_count: int = _hitung_slot_selesai()
 	if done_count >= required_replacements:
 		all_installed = true
 		_closing_after_win = true
 		_perbarui_visual_state()
 		_set_status(
-			"[✓] SEMUA RODA GIGI TERPASANG SESUAI UKURAN (%d/%d) — MESIN KATROL BERPUTAR!" % [done_count, required_replacements],
+			"[✓] SEMUA RODA GIGI TERPASANG SESUAI UKURAN (%d/%d): MESIN KATROL BERPUTAR!" % [done_count, required_replacements],
 			Color(0.45, 1.0, 0.62)
 		)
 		var mgr := ElevatorManager.get_manager(self)
@@ -426,7 +418,7 @@ func _coba_pasang_gear_ke_poros(tray_idx: int, slot_idx: int) -> void:
 		else:
 			Global.lantai1_gear_fixed = true
 		puzzle_completed.emit()
-		
+
 		await get_tree().create_timer(1.15).timeout
 		_closing_after_win = false
 		close_ui()
@@ -453,13 +445,13 @@ func _kembalikan_gear_ke_baki(tray_idx: int) -> void:
 func _perbarui_visual_state() -> void:
 	if not is_node_ready() or slot_gear_nodes.is_empty():
 		return
-	
+
 	for i in range(SLOT_DEFS.size()):
 		var def: Dictionary = SLOT_DEFS[i]
 		var gnode: TextureRect = slot_gear_nodes[i]
 		var hi: TextureRect = slot_hi_nodes[i]
 		var st: int = slot_states[i]
-		
+
 		if st == SlotState.RUSTY:
 			gnode.visible = true
 			gnode.texture = def["rusty_tex"]
@@ -482,7 +474,7 @@ func _perbarui_visual_state() -> void:
 			gnode.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			hi.visible = false
 			hi.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	
+
 	for i in range(tray_gear_nodes.size()):
 		var tnode: TextureRect = tray_gear_nodes[i]
 		var def: Dictionary = SLOT_DEFS[i]
@@ -498,9 +490,9 @@ func _perbarui_visual_state() -> void:
 		else:
 			tnode.modulate = Color.WHITE
 			tnode.mouse_filter = Control.MOUSE_FILTER_STOP
-	
+
 	if all_installed and not _closing_after_win:
-		_set_status("[✓] MESIN KATROL NORMAL — Seluruh roda gigi telah berputar.", Color(0.45, 1.0, 0.62))
+		_set_status("[✓] MESIN KATROL NORMAL: Seluruh roda gigi telah berputar.", Color(0.45, 1.0, 0.62))
 	elif not _closing_after_win and _selected_tray_idx == -1:
 		var done_count: int = _hitung_slot_selesai()
 		if _ada_poros_kosong():

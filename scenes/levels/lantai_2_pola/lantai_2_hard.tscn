@@ -9,6 +9,7 @@
 [ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="7_font"]
 [ext_resource type="Script" path="res://scripts/DarkOverlay.gd" id="99_dark"]
 
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qym8n"]
 size = Vector2(2025, 188)
 
@@ -124,11 +125,12 @@ position = Vector2(-134, -123)
 script = ExtResource("4_hfnwd")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_1" unique_id=192585025]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_5wpeb")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_1" unique_id=1096747880]
 position = Vector2(392.3, 303)
@@ -156,11 +158,12 @@ position = Vector2(86, -123)
 script = ExtResource("4_hfnwd")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_2" unique_id=163674496]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_5wpeb")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_2" unique_id=2056736335]
 position = Vector2(392.3, 303)
@@ -188,11 +191,12 @@ position = Vector2(306, -123)
 script = ExtResource("4_hfnwd")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_3" unique_id=1417726061]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_5wpeb")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_3" unique_id=1533090454]
 position = Vector2(392.3, 303)
@@ -220,11 +224,12 @@ position = Vector2(526, -123)
 script = ExtResource("4_hfnwd")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_4" unique_id=367581252]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_5wpeb")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_4" unique_id=1048897398]
 position = Vector2(392.3, 303)
@@ -252,11 +257,12 @@ position = Vector2(746, -123)
 script = ExtResource("4_hfnwd")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_5" unique_id=929255695]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_5wpeb")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_5" unique_id=2020722618]
 position = Vector2(392.3, 303)
@@ -284,11 +290,12 @@ position = Vector2(966, -123)
 script = ExtResource("4_hfnwd")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_6" unique_id=1009562056]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_5wpeb")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_6" unique_id=481799313]
 position = Vector2(392.3, 303)
@@ -316,11 +323,12 @@ position = Vector2(1186, -123)
 script = ExtResource("4_hfnwd")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_7" unique_id=1009562057]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_5wpeb")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_7" unique_id=481799314]
 position = Vector2(392.3, 303)
@@ -348,11 +356,12 @@ position = Vector2(1406, -123)
 script = ExtResource("4_hfnwd")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_8" unique_id=1009562058]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_5wpeb")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_8" unique_id=481799315]
 position = Vector2(392.3, 303)

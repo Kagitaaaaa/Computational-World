@@ -19,24 +19,23 @@ var _waktu_denyut: float = 0.0
 func _ready() -> void:
 	if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("idle_animation"):
 		anim_sprite.play("idle_animation")
-	
+
 	if detail_ui:
+		detail_ui.add_to_group("ui_popup_interaksi")
 		detail_ui.visible = false
-	
+
 	if get_parent():
 		player_node = get_parent().get_node_or_null("Player") as CharacterBody2D
-	
+
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
 	if not body_exited.is_connected(_on_body_exited):
 		body_exited.connect(_on_body_exited)
-	
+
 	_buat_bayangan_pixel()
 	_terapkan_gaya_menyala_ui()
 	_perbarui_tampilan_label()
 
-
-## Membuat bayangan pixel-art + pendar cahaya biru hologram di bawah proyektor.
 func _buat_bayangan_pixel() -> void:
 	if has_node("PixelShadow"):
 		_bayangan = get_node("PixelShadow") as Sprite2D
@@ -68,8 +67,6 @@ func _buat_bayangan_pixel() -> void:
 	add_child(_bayangan)
 	move_child(_bayangan, 0)
 
-
-## Membuat teks judul, deret angka, dan petunjuk di panel hologram ikut menyala.
 func _terapkan_gaya_menyala_ui() -> void:
 	if label_judul:
 		label_judul.add_theme_color_override("font_color", Color(0.88, 0.99, 1.0, 1.0))
@@ -143,22 +140,27 @@ func _process(delta: float) -> void:
 		_waktu_denyut += delta * 3.5
 		var p: float = 0.92 + 0.12 * sin(_waktu_denyut)
 		_bayangan.modulate = Color(p, p, 1.0, p)
-	
+
 	if player_di_dekat == null:
 		return
-	
+
 	if Input.is_action_just_pressed("action"):
 		if sedang_dibuka:
 			tutup_hologram()
 		else:
 			buka_hologram()
-	elif sedang_dibuka and Input.is_action_just_pressed("ui_cancel"):
-		tutup_hologram()
 	elif sedang_dibuka and Input.is_key_pressed(KEY_H) and not hint_sudah_tampil:
 		if ScoreManager.gunakan_clue():
 			hint_sudah_tampil = true
 			_perbarui_tampilan_label()
 			print("[HOLOGRAM] Clue ditampilkan: " + teks_hint)
+
+func _input(event: InputEvent) -> void:
+	if not sedang_dibuka:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		tutup_hologram()
 
 func buka_hologram() -> void:
 	sedang_dibuka = true
@@ -174,6 +176,7 @@ func buka_hologram() -> void:
 func tutup_hologram() -> void:
 	sedang_dibuka = false
 	if detail_ui:
+		detail_ui.add_to_group("ui_popup_interaksi")
 		detail_ui.visible = false
 	if player_di_dekat:
 		player_di_dekat.set_physics_process(true)

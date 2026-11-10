@@ -21,7 +21,6 @@ func _ready():
 	popup_tentang.get_node("Center/Susun/BtnTutup").pressed.connect(_on_btn_kembali_pressed)
 
 func _input(event: InputEvent) -> void:
-	# ESC menutup popup yang sedang terbuka.
 	if _popup_aktif and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_tutup_popup()
@@ -63,7 +62,6 @@ func _buka_popup(popup: Control) -> void:
 
 	if _tween_popup and _tween_popup.is_running():
 		_tween_popup.kill()
-	# Pastikan popup lain yang masih beranimasi tutup langsung tersembunyi.
 	for p in [popup_keluar, popup_pengaturan, popup_tentang]:
 		if p != popup:
 			p.visible = false

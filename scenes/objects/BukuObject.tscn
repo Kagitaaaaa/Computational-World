@@ -2,33 +2,34 @@
 
 [ext_resource type="Script" path="res://scripts/BukuObject.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/bookshelf.png" id="2_sprite"]
-[ext_resource type="PackedScene" uid="uid://c3bukuui" path="res://scenes/ui/buku_ui.tscn" id="3_ui"]
+[ext_resource type="PackedScene" uid="uid://c3bukuui" path="res://scenes/ui/buku_ui.tscn" id="4_ui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
-size = Vector2(130, 130)
+size = Vector2(360, 84)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
-size = Vector2(96, 45)
+size = Vector2(346, 46)
 
 [node name="BukuObject" type="Area2D"]
 script = ExtResource("1_script")
 prompt_text = "[Tekan F]"
-prompt_offset = Vector2(0, -70)
-y_sort_baseline_offset = 50.0
+prompt_offset = Vector2(0, -100)
+y_sort_baseline_offset = 82.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1
+scale = Vector2(0.72, 0.72)
 texture = ExtResource("2_sprite")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 30)
+position = Vector2(0, 86)
 shape = SubResource("RectangleShape2D_interact")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(0, 35)
+position = Vector2(0, 64)
 shape = SubResource("RectangleShape2D_solid")
 
-[node name="BukuUI" parent="." instance=ExtResource("3_ui")]
+[node name="BukuUI" parent="." instance=ExtResource("4_ui")]
 visible = false

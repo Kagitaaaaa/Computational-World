@@ -1,8 +1,4 @@
 extends InteractableObject
-## Objek Kartu Akses (Keycard) di atas meja untuk eksplorasi Top-Down (Cabang 3).
-##
-## Ketika pemain mendekat dan menekan [F], `has_keycard` menjadi true
-## dan kartu diambil dari atas meja.
 
 @onready var keycard_sprite: Sprite2D = get_node_or_null("KeycardSprite")
 @onready var sparkle_sprite: Sprite2D = get_node_or_null("KeycardSprite/Sparkle")
@@ -13,9 +9,7 @@ func _ready_custom() -> void:
 	var mgr := ElevatorManager.get_manager(self)
 	if mgr and not mgr.keycard_changed.is_connected(_on_keycard_state_changed):
 		mgr.keycard_changed.connect(_on_keycard_state_changed)
-	
-	var sudah_diambil: bool = (mgr and mgr.has_keycard) or Global.lantai1_has_keycard
-	if sudah_diambil:
+	if (mgr and mgr.has_keycard) or Global.lantai1_has_keycard:
 		_sembunyikan_keycard_langsung()
 
 func _process(delta: float) -> void:
@@ -39,13 +33,11 @@ func _on_interact() -> void:
 	if not interaction_enabled:
 		return
 	interaction_enabled = false
-	
 	var mgr := ElevatorManager.get_manager(self)
 	if mgr:
 		mgr.collect_keycard()
 	else:
 		Global.lantai1_has_keycard = true
-	
 	if keycard_sprite:
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(keycard_sprite, "position:y", keycard_sprite.position.y - 18.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

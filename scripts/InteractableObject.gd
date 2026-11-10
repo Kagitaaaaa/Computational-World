@@ -1,9 +1,5 @@
 class_name InteractableObject
 extends Area2D
-## Base class modular untuk seluruh objek interaktif 2D Top-Down (Area2D).
-##
-## Menampilkan indikator "[Tekan F]" saat karakter pemain (CharacterBody2D)
-## masuk ke area interaksi, dan memanggil `_on_interact()` ketika tombol F ditekan.
 
 @export var prompt_text: String = "[Tekan F]"
 @export var prompt_offset: Vector2 = Vector2(0, -64)
@@ -30,15 +26,12 @@ func _ready() -> void:
 	_perbarui_visibilitas_prompt()
 	_ready_custom()
 
-## Override di subclass bila memerlukan inisialisasi tambahan pada _ready().
 func _ready_custom() -> void:
 	pass
 
-## Override di subclass untuk menangani aksi ketika tombol [F] ditekan.
 func _on_interact() -> void:
 	pass
 
-## Override di subclass bila pop-up UI perlu ditutup saat menekan [F] / [ESC].
 func _tutup_popup_aktif() -> void:
 	pass
 
@@ -50,17 +43,17 @@ func set_prompt_text(teks_baru: String) -> void:
 func _buat_indikator_prompt() -> void:
 	if has_node("PromptIndicator"):
 		get_node("PromptIndicator").queue_free()
-	
+
 	_prompt_root = Node2D.new()
 	_prompt_root.name = "PromptIndicator"
 	_prompt_root.position = prompt_offset
 	_prompt_root.z_index = 25
 	add_child(_prompt_root)
-	
+
 	var tex_bubble: Texture2D = load("res://assets/puzzle/puzzle_lantai_1/ui/prompt_bubble.png")
 	var tex_arrow: Texture2D = load("res://assets/puzzle/puzzle_lantai_1/ui/prompt_arrow.png")
 	var font_pixel: Font = load("res://assets/fonts/Pixeltype.ttf")
-	
+
 	if tex_bubble:
 		var badge := Sprite2D.new()
 		badge.name = "Bubble"
@@ -68,7 +61,7 @@ func _buat_indikator_prompt() -> void:
 		badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		badge.position = Vector2(0, -10)
 		_prompt_root.add_child(badge)
-	
+
 	if tex_arrow:
 		var arrow := Sprite2D.new()
 		arrow.name = "Arrow"
@@ -76,7 +69,7 @@ func _buat_indikator_prompt() -> void:
 		arrow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		arrow.position = Vector2(0, 8)
 		_prompt_root.add_child(arrow)
-	
+
 	_prompt_label = Label.new()
 	_prompt_label.name = "PromptLabel"
 	_prompt_label.text = prompt_text
@@ -131,18 +124,23 @@ func _perbarui_y_sort() -> void:
 
 func _process(delta: float) -> void:
 	_perbarui_y_sort()
-	
+
 	if _prompt_root and _prompt_root.visible:
 		_waktu_anim += delta * 5.0
 		_prompt_root.position = prompt_offset + Vector2(0.0, sin(_waktu_anim) * 3.0)
-	
+
 	if player_di_dekat == null or not interaction_enabled:
 		return
-	
+
 	if Input.is_action_just_pressed("action"):
 		if sedang_membuka_ui:
 			_tutup_popup_aktif()
 		else:
 			_on_interact()
-	elif sedang_membuka_ui and Input.is_action_just_pressed("ui_cancel"):
+
+func _input(event: InputEvent) -> void:
+	if not sedang_membuka_ui or not interaction_enabled:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
 		_tutup_popup_aktif()

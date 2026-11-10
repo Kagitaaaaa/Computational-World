@@ -1,25 +1,25 @@
-[gd_scene format=3 uid="uid://c3doorkeypadobj"]
+[gd_scene format=3 uid="uid://bsyd3pat1h3yd"]
 
-[ext_resource type="Script" path="res://scripts/DoorKeypadObject.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/wall_keypad.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://dkh83p5pcp03i" path="res://scripts/DoorKeypadObject.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://xvggdogmr8bw" path="res://assets/puzzle/puzzle_lantai_3/world/wall_keypad.png" id="2_sprite"]
 [ext_resource type="PackedScene" uid="uid://c3keypadui" path="res://scenes/ui/keypad_ui.tscn" id="3_ui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
-size = Vector2(90, 100)
+size = Vector2(58, 70)
 
-[node name="DoorKeypad" type="Area2D"]
+[node name="DoorKeypad" type="Area2D" unique_id=28318972]
 script = ExtResource("1_script")
-prompt_text = "[Tekan F]"
-prompt_offset = Vector2(0, -36)
+prompt_offset = Vector2(0, -52)
 auto_y_sort = false
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=14632394]
 texture_filter = 1
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_sprite")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 56)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=710646521]
+position = Vector2(1, 74)
 shape = SubResource("RectangleShape2D_interact")
 
-[node name="KeypadUI" parent="." instance=ExtResource("3_ui")]
+[node name="KeypadUI" parent="." unique_id=7156897 instance=ExtResource("3_ui")]
 visible = false

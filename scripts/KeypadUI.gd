@@ -24,10 +24,11 @@ const COLOR_LCD_DEFAULT := Color(0.64, 0.94, 0.38, 1.0)
 const COLOR_LCD_WRONG := Color(1.0, 0.35, 0.35, 1.0)
 
 func _ready() -> void:
+	add_to_group("ui_popup_interaksi")
 	visible = false
 	if btn_close and not btn_close.pressed.is_connected(close_ui):
 		btn_close.pressed.connect(close_ui)
-	
+
 	_hubungkan_tombol_keypad()
 	_perbarui_tampilan()
 
@@ -60,61 +61,53 @@ func _hubungkan_tombol_keypad() -> void:
 func _on_keypad_button_pressed(val: String) -> void:
 	if _sedang_proses_verifikasi:
 		return
-	
+
 	if val == "X" or val == "C":
-		# Clear / Backspace
 		if current_input.length() > 0:
 			current_input = current_input.substr(0, current_input.length() - 1)
 			_perbarui_tampilan()
 	elif val == "#" or val == "ENT" or val == "OK":
-		# Submit / Enter
 		verifikasi_pin()
 	elif val.is_valid_int() and val.length() == 1:
-		# Digit input
 		if current_input.length() < 4:
 			current_input += val
 			_perbarui_tampilan()
-			# Otomatis verifikasi jika sudah 4 digit
 			if current_input.length() == 4:
 				verifikasi_pin()
 
 func verifikasi_pin() -> void:
 	if _sedang_proses_verifikasi:
 		return
-	
+
 	if current_input.length() < 4:
 		screen_title.text = "MASUKKAN 4 DIGIT!"
 		screen_title.add_theme_color_override("font_color", COLOR_LCD_WRONG)
 		return
-	
+
 	_sedang_proses_verifikasi = true
-	
+
 	if current_input == target_pin:
-		# PIN BENAR
 		_is_locked = false
 		screen_title.text = "AKSES DITERIMA!"
 		screen_title.add_theme_color_override("font_color", COLOR_UNLOCKED)
 		pin_display.text = "[ " + current_input + " ]"
 		pin_display.add_theme_color_override("font_color", COLOR_UNLOCKED)
-		
+
 		label_status.text = "TERBUKA"
 		label_status.add_theme_color_override("font_color", COLOR_UNLOCKED)
 		status_led.color = COLOR_UNLOCKED
-		
+
 		pin_correct.emit()
-		
-		# Tunggu sejenak agar pemain melihat status berhasil lalu tutup popup
+
 		await get_tree().create_timer(1.2).timeout
 		close_ui()
 	else:
-		# PIN SALAH
 		screen_title.text = "PIN SALAH! DITOLAK"
 		screen_title.add_theme_color_override("font_color", COLOR_LCD_WRONG)
 		pin_display.add_theme_color_override("font_color", COLOR_LCD_WRONG)
-		
+
 		pin_incorrect.emit()
-		
-		# Animasi kedip merah sebentar lalu reset input
+
 		await get_tree().create_timer(1.0).timeout
 		if _is_open:
 			current_input = ""
@@ -125,7 +118,7 @@ func _perbarui_tampilan() -> void:
 	if screen_title:
 		screen_title.text = "MASUKKAN PIN"
 		screen_title.add_theme_color_override("font_color", COLOR_LCD_DEFAULT)
-	
+
 	if pin_display:
 		var display_str := ""
 		for i in range(4):
@@ -135,7 +128,7 @@ func _perbarui_tampilan() -> void:
 				display_str += "_ "
 		pin_display.text = "[ " + display_str.strip_edges() + " ]"
 		pin_display.add_theme_color_override("font_color", COLOR_LCD_DEFAULT)
-	
+
 	if label_status:
 		label_status.text = "TERBUKA" if not _is_locked else "TERKUNCI"
 		label_status.add_theme_color_override("font_color", COLOR_UNLOCKED if not _is_locked else COLOR_LOCKED)
@@ -145,7 +138,7 @@ func _perbarui_tampilan() -> void:
 func _input(event: InputEvent) -> void:
 	if not _is_open or _sedang_proses_verifikasi:
 		return
-	
+
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_0 and event.keycode <= KEY_9:
 			get_viewport().set_input_as_handled()

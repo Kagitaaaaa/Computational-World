@@ -1,8 +1,146 @@
 [gd_scene format=3 uid="uid://c8pausemenu"]
 
-[ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="1_font"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="2_font"]
+[ext_resource type="Script" uid="uid://c7rtktb8g34wv" path="res://scripts/ui/AnimatedButton.gd" id="3_anbtn"]
+[ext_resource type="Texture2D" uid="uid://du82b57q0yr7h" path="res://assets/ui_ux/panel/Panel_Popup.png" id="4_panel"]
+[ext_resource type="Texture2D" uid="uid://cnv2eokbw45vy" path="res://assets/ui_ux/tombol/Btn_Hijau_Normal.png" id="5_hn"]
+[ext_resource type="Texture2D" uid="uid://c4q3fbftdbwdc" path="res://assets/ui_ux/tombol/Btn_Hijau_Hover.png" id="6_hh"]
+[ext_resource type="Texture2D" uid="uid://k30hhejk5lpa" path="res://assets/ui_ux/tombol/Btn_Hijau_Pressed.png" id="7_hp"]
+[ext_resource type="Texture2D" uid="uid://yv0kw81t45lk" path="res://assets/ui_ux/tombol/Btn_Merah_Normal.png" id="8_mn"]
+[ext_resource type="Texture2D" uid="uid://v08p7ox6lrae" path="res://assets/ui_ux/tombol/Btn_Merah_Hover.png" id="9_mh"]
+[ext_resource type="Texture2D" uid="uid://bgl67feagdjci" path="res://assets/ui_ux/tombol/Btn_Merah_Pressed.png" id="10_mp"]
+[ext_resource type="Texture2D" uid="uid://chit3ii6ps806" path="res://assets/ui_ux/tombol/Setting.png" id="11_setting"]
+[ext_resource type="Texture2D" uid="uid://csrv2537ggfji" path="res://assets/ui_ux/tombol/Leave.png" id="12_leave"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Pause.png" id="13_pause"]
+[ext_resource type="PackedScene" uid="uid://crp465ngufl2m" path="res://scenes/ui/settings_panel.tscn" id="14_settings_scene"]
 
-[node name="PauseMenu" type="Control" unique_id=1269669824]
+[sub_resource type="StyleBoxTexture" id="sb_panel"]
+content_margin_left = 48.0
+content_margin_top = 44.0
+content_margin_right = 48.0
+content_margin_bottom = 46.0
+texture = ExtResource("4_panel")
+texture_margin_left = 27.0
+texture_margin_top = 27.0
+texture_margin_right = 27.0
+texture_margin_bottom = 27.0
+
+[sub_resource type="StyleBoxTexture" id="sb_panel_confirm"]
+content_margin_left = 51.0
+content_margin_top = 43.0
+content_margin_right = 51.0
+content_margin_bottom = 71.0
+texture = ExtResource("4_panel")
+texture_margin_left = 27.0
+texture_margin_top = 27.0
+texture_margin_right = 27.0
+texture_margin_bottom = 27.0
+
+[sub_resource type="StyleBoxTexture" id="sb_hijau_normal"]
+content_margin_left = 24.0
+content_margin_top = 3.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_hn")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_hijau_hover"]
+content_margin_left = 24.0
+content_margin_top = 3.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+texture = ExtResource("6_hh")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_hijau_pressed"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+texture = ExtResource("7_hp")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_merah_normal"]
+content_margin_left = 24.0
+content_margin_top = 3.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+texture = ExtResource("8_mn")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_merah_hover"]
+content_margin_left = 24.0
+content_margin_top = 3.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+texture = ExtResource("9_mh")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_merah_pressed"]
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+texture = ExtResource("10_mp")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxEmpty" id="sb_kosong"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 8
+script = ExtResource("1_script")
+
+[node name="HUD" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TombolPauseContainer" type="MarginContainer" parent="HUD"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -112.0
+offset_top = 14.0
+offset_right = 195.0
+offset_bottom = 308.0
+grow_horizontal = 0
+scale = Vector2(0.32, 0.32)
+
+[node name="BtnPause" type="Button" parent="HUD/TombolPauseContainer"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+icon = ExtResource("13_pause")
+flat = true
+script = ExtResource("3_anbtn")
+
+[node name="DialogPause" type="Control" parent="."]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,53 +148,212 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="BgGelap" type="ColorRect" parent="." unique_id=264187104]
+[node name="BgGelap" type="ColorRect" parent="DialogPause"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0.03, 0.07, 0.72)
+color = Color(0, 0, 0, 0.55)
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=627980122]
+[node name="Center" type="CenterContainer" parent="DialogPause"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="CenterContainer" unique_id=1132795949]
-custom_minimum_size = Vector2(420, 380)
+[node name="Panel" type="PanelContainer" parent="DialogPause/Center"]
+custom_minimum_size = Vector2(740, 320)
 layout_mode = 2
+theme_override_styles/panel = SubResource("sb_panel")
 
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel" unique_id=693851608]
+[node name="VBox" type="VBoxContainer" parent="DialogPause/Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 48
+alignment = 1
 
-[node name="Judul" type="Label" parent="CenterContainer/Panel/VBox" unique_id=1916306546]
+[node name="JudulLantai" type="Label" parent="DialogPause/Center/Panel/VBox"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 44
-text = "GAME DIJEDA (PAUSE)"
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 68
+text = "LANTAI 1 EASY"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="SubJudul" type="Label" parent="CenterContainer/Panel/VBox" unique_id=443431713]
+[node name="BarisTombol" type="HBoxContainer" parent="DialogPause/Center/Panel/VBox"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 24
-text = "[ Placeholder Pause - Ganti dengan Aset Nantinya ]"
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="BtnLanjut" type="Button" parent="DialogPause/Center/Panel/VBox/BarisTombol"]
+custom_minimum_size = Vector2(420, 88)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("sb_hijau_normal")
+theme_override_styles/pressed = SubResource("sb_hijau_pressed")
+theme_override_styles/hover = SubResource("sb_hijau_hover")
+theme_override_styles/hover_pressed = SubResource("sb_hijau_pressed")
+theme_override_styles/focus = SubResource("sb_kosong")
+text = "KEMBALI KE PERMAINAN"
+script = ExtResource("3_anbtn")
+
+[node name="BtnSetting" type="Button" parent="DialogPause/Center/Panel/VBox/BarisTombol"]
+custom_minimum_size = Vector2(92, 88)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/focus = SubResource("sb_kosong")
+icon = ExtResource("11_setting")
+flat = true
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("3_anbtn")
+
+[node name="BtnKeluar" type="Button" parent="DialogPause/Center/Panel/VBox/BarisTombol"]
+custom_minimum_size = Vector2(92, 88)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/focus = SubResource("sb_kosong")
+icon = ExtResource("12_leave")
+flat = true
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("3_anbtn")
+
+[node name="PopupPengaturan" parent="." instance=ExtResource("14_settings_scene")]
+visible = false
+
+[node name="PopupKeluar" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BgGelap" type="ColorRect" parent="PopupKeluar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="PopupKeluar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Susun" type="VBoxContainer" parent="PopupKeluar/Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -43
+
+[node name="Panel" type="PanelContainer" parent="PopupKeluar/Center/Susun"]
+custom_minimum_size = Vector2(640, 390)
+layout_mode = 2
+theme_override_styles/panel = SubResource("sb_panel_confirm")
+
+[node name="VBox" type="VBoxContainer" parent="PopupKeluar/Center/Susun/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="Judul" type="Label" parent="PopupKeluar/Center/Susun/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 64
+text = "KELUAR"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="BtnLanjut" type="Button" parent="CenterContainer/Panel/VBox" unique_id=1066351947]
+[node name="Pesan" type="Label" parent="PopupKeluar/Center/Susun/Panel/VBox"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 34
-text = "LANJUTKAN (RESUME)"
+theme_override_colors/font_color = Color(0.32, 0.2, 0.04, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 48
+text = "Yakin mau keluar?"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="BtnMainMenu" type="Button" parent="CenterContainer/Panel/VBox" unique_id=1411315456]
+[node name="SubPesan" type="Label" parent="PopupKeluar/Center/Susun/Panel/VBox"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("1_font")
+theme_override_colors/font_color = Color(0.55, 0.18, 0.08, 1)
+theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 34
-text = "KE MAIN MENU"
+text = "Progressmu tidak akan tersimpan"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tombol" type="HBoxContainer" parent="PopupKeluar/Center/Susun"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 48
+alignment = 1
+
+[node name="BtnTidak" type="Button" parent="PopupKeluar/Center/Susun/Tombol"]
+custom_minimum_size = Vector2(210, 60)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 46
+theme_override_styles/normal = SubResource("sb_hijau_normal")
+theme_override_styles/pressed = SubResource("sb_hijau_pressed")
+theme_override_styles/hover = SubResource("sb_hijau_hover")
+theme_override_styles/hover_pressed = SubResource("sb_hijau_pressed")
+theme_override_styles/focus = SubResource("sb_kosong")
+text = "TIDAK"
+script = ExtResource("3_anbtn")
+
+[node name="BtnYa" type="Button" parent="PopupKeluar/Center/Susun/Tombol"]
+custom_minimum_size = Vector2(210, 60)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 46
+theme_override_styles/normal = SubResource("sb_merah_normal")
+theme_override_styles/pressed = SubResource("sb_merah_pressed")
+theme_override_styles/hover = SubResource("sb_merah_hover")
+theme_override_styles/hover_pressed = SubResource("sb_merah_pressed")
+theme_override_styles/focus = SubResource("sb_kosong")
+text = "YA"
+script = ExtResource("3_anbtn")

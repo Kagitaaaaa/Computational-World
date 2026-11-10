@@ -1,13 +1,5 @@
 class_name ElevatorManager
 extends Node2D
-## Mengelola status Dekomposisi Lantai 1 (Easy, Medium, Hard), sistem poin, dan kondisi menang.
-##
-## Memantau tiga status utama:
-## - power_fixed  (Cabang 1: Panel Pusat Listrik di Room 1)
-## - gear_fixed   (Cabang 2: Mesin Roda Gigi / Katrol di Room 2)
-## - card_scanned (Cabang 3: Keycard dari Room 3 dipindai pada Scanner Lift)
-## Ketika ketiganya bernilai true, indikator lampu di atas lift berubah menjadi
-## hijau dan animasi pintu lift terbuka dijalankan.
 
 signal status_changed(power: bool, gear: bool, card: bool)
 signal keycard_changed(owned: bool)
@@ -55,7 +47,6 @@ signal notification_requested(message: String, is_alert: bool)
 
 var lift_terbuka: bool = false
 var _sedang_memuat_state: bool = false
-
 var _hud_layer: CanvasLayer = null
 var _label_toast: Label = null
 var _panel_toast: PanelContainer = null
@@ -65,14 +56,13 @@ func _enter_tree() -> void:
 	add_to_group("elevator_manager")
 
 func _ready() -> void:
-	# Jika berpindah ke tingkat kesulitan baru (misal Easy -> Medium -> Hard), reset progres Lantai 1
 	if Global.lantai1_kesulitan_aktif != tingkat_kesulitan:
 		Global.reset_lantai_1(tingkat_kesulitan)
-	
+
 	_atur_posisi_spawn_player()
 	ScoreManager.mulai_stage("dekomposisi", tingkat_kesulitan)
 	_buat_toast_overlay()
-	
+
 	_sedang_memuat_state = true
 	power_fixed = Global.lantai1_power_fixed
 	gear_fixed = Global.lantai1_gear_fixed
@@ -80,18 +70,17 @@ func _ready() -> void:
 	card_scanned = Global.lantai1_card_scanned
 	lift_terbuka = Global.lantai1_lift_opened
 	_sedang_memuat_state = false
-	
+
 	status_changed.emit(power_fixed, gear_fixed, card_scanned)
 	keycard_changed.emit(has_keycard)
-	
+
 	if is_all_fixed():
 		_aktifkan_lift(not lift_terbuka)
 
 static func get_manager(context: Node) -> ElevatorManager:
 	if context == null or not context.is_inside_tree():
 		return null
-	var mgr := context.get_tree().get_first_node_in_group("elevator_manager") as ElevatorManager
-	return mgr
+	return context.get_tree().get_first_node_in_group("elevator_manager") as ElevatorManager
 
 func _atur_posisi_spawn_player() -> void:
 	var root_scene: Node = self if get_node_or_null("Player") != null else get_parent()
@@ -100,41 +89,32 @@ func _atur_posisi_spawn_player() -> void:
 	var player := root_scene.get_node_or_null("Player") as CharacterBody2D
 	if player == null:
 		return
-	
+
 	var door_name: String = Global.target_door_name
 	Global.target_door_name = ""
 	var is_corridor: bool = root_scene.has_node("Pintu_2")
-	
+
 	if door_name != "":
 		var target_marker := root_scene.find_child(door_name, true, false) as Marker2D
 		if target_marker:
+			var pos_akhir: Vector2 = target_marker.global_position
 			if is_corridor and door_name.begins_with("Spawn_Pintu_"):
-				# Keluar dari pintu ruangan atas menuju koridor -> jalan turun
-				var pos_akhir: Vector2 = target_marker.global_position
-				var pos_awal: Vector2 = pos_akhir + Vector2(0.0, -30.0)
-				Global.mainkan_animasi_masuk_player(player, pos_awal, pos_akhir, "down", 0.45)
-				return
+				Global.mainkan_animasi_masuk_player(player, pos_akhir + Vector2(0.0, -30.0), pos_akhir, "down", 0.45)
 			else:
-				# Masuk dari lorong bawah (Spawn_Masuk di koridor atau Spawn_Pintu_1 di dalam Room 1/2/3)
-				var pos_akhir: Vector2 = target_marker.global_position
-				var pos_awal: Vector2 = pos_akhir + Vector2(0.0, 58.0)
-				Global.mainkan_animasi_masuk_player(player, pos_awal, pos_akhir, "up", 0.58)
-				return
-	
-	# Default saat baru masuk level dari awal (di lorong masuk bawah tengah)
+				Global.mainkan_animasi_masuk_player(player, pos_akhir + Vector2(0.0, 58.0), pos_akhir, "up", 0.58)
+			return
+
 	var spawn_masuk := root_scene.find_child("Spawn_Masuk", true, false) as Marker2D
 	if spawn_masuk == null:
 		spawn_masuk = root_scene.find_child("Spawn_Pintu_1", true, false) as Marker2D
 	var dest_pos: Vector2 = spawn_masuk.global_position if spawn_masuk else player.global_position
-	var start_pos: Vector2 = dest_pos + Vector2(0.0, 58.0)
-	Global.mainkan_animasi_masuk_player(player, start_pos, dest_pos, "up", 0.58)
+	Global.mainkan_animasi_masuk_player(player, dest_pos + Vector2(0.0, 58.0), dest_pos, "up", 0.58)
 
 func set_power_fixed(value: bool = true) -> void:
 	if power_fixed == value:
 		return
 	power_fixed = value
 	if value:
-		print("[DEKOMPOSISI %s - CABANG 1] Pusat Listrik berhasil diperbaiki!" % tingkat_kesulitan.to_upper())
 		tampilkan_notifikasi("[✓] Cabang 1 Selesai: Pusat Listrik Aktif!", false)
 
 func set_gear_fixed(value: bool = true) -> void:
@@ -142,14 +122,12 @@ func set_gear_fixed(value: bool = true) -> void:
 		return
 	gear_fixed = value
 	if value:
-		print("[DEKOMPOSISI %s - CABANG 2] Mesin Roda Gigi / Katrol berhasil diperbaiki!" % tingkat_kesulitan.to_upper())
 		tampilkan_notifikasi("[✓] Cabang 2 Selesai: Roda Gigi Katrol Berputar!", false)
 
 func collect_keycard() -> void:
 	if has_keycard:
 		return
 	has_keycard = true
-	print("[DEKOMPOSISI %s - CABANG 3] Kartu Akses (Keycard) diambil!" % tingkat_kesulitan.to_upper())
 	tampilkan_notifikasi("[+] Kartu Akses Diambil! Gunakan pada Scanner di samping Lift.", false)
 
 func try_scan_card() -> bool:
@@ -158,15 +136,12 @@ func try_scan_card() -> bool:
 		return true
 	if not has_keycard:
 		ScoreManager.catat_salah()
-		print("[SCANNER LIFT] Akses ditolak: Pemain belum memiliki Keycard.")
 		tampilkan_notifikasi("[!] Akses Terkunci: Ambil Kartu Akses di Ruang Otorisasi (Pintu 3) terlebih dahulu!", true)
 		return false
 	card_scanned = true
-	print("[DEKOMPOSISI %s - CABANG 3] Kartu Akses berhasil dipindai pada Scanner Lift!" % tingkat_kesulitan.to_upper())
 	tampilkan_notifikasi("[✓] Cabang 3 Selesai: Otorisasi Kartu Akses Terbuka!", false)
 	return true
 
-## Fungsi siap pakai untuk sistem Clue/Hint Lantai 1 (memotong poin sesuai kesulitan: Easy -15, Medium -40, Hard -80)
 func gunakan_hint(maks_clue: int = 2) -> bool:
 	return ScoreManager.gunakan_clue(maks_clue)
 
@@ -186,21 +161,12 @@ func _on_state_updated() -> void:
 func _aktifkan_lift(mainkan_animasi: bool = true) -> void:
 	lift_terbuka = true
 	Global.lantai1_lift_opened = true
-	print("==========================================================")
-	print("[ELEVATOR MANAGER - %s] SEMUA CABANG DEKOMPOSISI SELESAI (3/3)!" % tingkat_kesulitan.to_upper())
-	print("  - Cabang 1 (Pusat Listrik) : AKTIF")
-	print("  - Cabang 2 (Roda Gigi)     : AKTIF")
-	print("  - Cabang 3 (Kartu Akses)   : TERVERIFIKASI")
-	print("  -> Indikator lampu Lift menjadi HIJAU & Pintu Lift Terbuka!")
-	print("==========================================================")
-	
 	var lift_node := _temukan_node_lift()
 	if lift_node and lift_node.has_method("set_unlocked"):
 		lift_node.call("set_unlocked", true, mainkan_animasi)
-	
 	elevator_unlocked.emit()
 	if mainkan_animasi:
-		tampilkan_notifikasi("[★] DEKOMPOSISI BERHASIL! Semua masalah teratasi — Pintu Lift Terbuka!", false)
+		tampilkan_notifikasi("[★] SISTEM PULIH! Semua masalah teratasi, Pintu Lift Terbuka!", false)
 
 func _temukan_node_lift() -> Node:
 	if node_lift_path != NodePath("") and has_node(node_lift_path):
@@ -225,12 +191,8 @@ func tampilkan_notifikasi(pesan: String, is_alert: bool = false) -> void:
 	_label_toast.text = pesan
 	var style := _panel_toast.get_theme_stylebox("panel") as StyleBoxFlat
 	if style:
-		if is_alert:
-			style.border_color = Color(0.95, 0.28, 0.25, 1.0)
-			_label_toast.modulate = Color(1.0, 0.82, 0.82, 1.0)
-		else:
-			style.border_color = Color(0.23, 0.82, 0.94, 1.0)
-			_label_toast.modulate = Color(0.88, 0.98, 1.0, 1.0)
+		style.border_color = Color(0.95, 0.28, 0.25, 1.0) if is_alert else Color(0.23, 0.82, 0.94, 1.0)
+		_label_toast.modulate = Color(1.0, 0.82, 0.82, 1.0) if is_alert else Color(0.88, 0.98, 1.0, 1.0)
 	_panel_toast.visible = true
 	_panel_toast.modulate.a = 1.0
 	if _tween_toast and _tween_toast.is_running():
@@ -248,7 +210,7 @@ func _buat_toast_overlay() -> void:
 	_hud_layer.name = "ElevatorToastHUD"
 	_hud_layer.layer = 5
 	add_child(_hud_layer)
-	
+
 	_panel_toast = PanelContainer.new()
 	_panel_toast.name = "ToastPanel"
 	_panel_toast.anchors_preset = Control.PRESET_CENTER_BOTTOM
@@ -261,25 +223,19 @@ func _buat_toast_overlay() -> void:
 	_panel_toast.offset_top = -76
 	_panel_toast.offset_bottom = -24
 	_panel_toast.visible = false
-	
+
 	var sb_toast := StyleBoxFlat.new()
 	sb_toast.bg_color = Color(0.05, 0.1, 0.18, 0.94)
-	sb_toast.border_width_left = 2
-	sb_toast.border_width_top = 2
-	sb_toast.border_width_right = 2
-	sb_toast.border_width_bottom = 2
+	sb_toast.set_border_width_all(2)
 	sb_toast.border_color = Color(0.23, 0.82, 0.94, 1.0)
-	sb_toast.corner_radius_top_left = 4
-	sb_toast.corner_radius_top_right = 4
-	sb_toast.corner_radius_bottom_left = 4
-	sb_toast.corner_radius_bottom_right = 4
+	sb_toast.set_corner_radius_all(4)
 	sb_toast.content_margin_left = 16
 	sb_toast.content_margin_right = 16
 	sb_toast.content_margin_top = 10
 	sb_toast.content_margin_bottom = 8
 	_panel_toast.add_theme_stylebox_override("panel", sb_toast)
 	_hud_layer.add_child(_panel_toast)
-	
+
 	_label_toast = Label.new()
 	if font_pixel:
 		_label_toast.add_theme_font_override("font", font_pixel)

@@ -1,34 +1,26 @@
-[gd_scene format=3 uid="uid://c3whiteboardobj"]
+[gd_scene format=3 uid="uid://baq2ycd5php6j"]
 
-[ext_resource type="Script" path="res://scripts/WhiteboardObject.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/whiteboard.png" id="2_sprite"]
-[ext_resource type="PackedScene" uid="uid://c3whiteboardui" path="res://scenes/ui/whiteboard_ui.tscn" id="3_ui"]
+[ext_resource type="Script" uid="uid://b7i52ievx8ylf" path="res://scripts/WhiteboardObject.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b2rpak1pv1ygn" path="res://assets/puzzle/puzzle_lantai_3/world/whiteboard.png" id="2_sprite"]
+[ext_resource type="PackedScene" uid="uid://baq2ycd5phwe" path="res://scenes/ui/whiteboard_ui.tscn" id="3_ui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
-size = Vector2(250, 140)
+size = Vector2(258, 75)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
-size = Vector2(240, 40)
-
-[node name="Whiteboard" type="Area2D"]
+[node name="Whiteboard" type="Area2D" unique_id=292614076]
 script = ExtResource("1_script")
-prompt_text = "[Tekan F]"
-prompt_offset = Vector2(0, -70)
-y_sort_baseline_offset = 55.0
+prompt_offset = Vector2(0, -82)
+auto_y_sort = false
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=739565899]
 texture_filter = 1
+position = Vector2(-3.999998, -1.9999981)
+scale = Vector2(0.61929685, 0.574375)
 texture = ExtResource("2_sprite")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 45)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=586639201]
+position = Vector2(-4, 78)
 shape = SubResource("RectangleShape2D_interact")
 
-[node name="StaticBody2D" type="StaticBody2D" parent="."]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(0, 40)
-shape = SubResource("RectangleShape2D_solid")
-
-[node name="WhiteboardUI" parent="." instance=ExtResource("3_ui")]
+[node name="WhiteboardUI" parent="." unique_id=2057694974 instance=ExtResource("3_ui")]
 visible = false

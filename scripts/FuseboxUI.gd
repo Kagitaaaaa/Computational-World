@@ -1,10 +1,4 @@
 extends CanvasLayer
-## Controller Mini-Game UI Cabang 1: Panel Pusat Listrik (Kotak Sekring).
-##
-## Jumlah kabel menyesuaikan tingkat kesulitan:
-## - Easy   : 3 pasang kabel (Kuning, Biru, Merah) + 1 Saklar Utama
-## - Medium : 4 pasang kabel (Kuning, Biru, Merah, Ungu) + 1 Saklar Utama
-## - Hard   : 5 pasang kabel (Kuning, Biru, Merah, Ungu, Hijau) + 1 Saklar Utama
 
 signal puzzle_completed
 signal ui_closed
@@ -99,7 +93,7 @@ var _is_dragging: bool = false
 var _mouse_board_pos: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
-	# Sembunyikan node terminal statis bawaan scene jika ada, gunakan container dinamis
+	add_to_group("ui_popup_interaksi")
 	for child_name in [
 		"LedLeft0", "LedLeft1", "LedLeft2",
 		"LedRight0", "LedRight1", "LedRight2",
@@ -109,21 +103,21 @@ func _ready() -> void:
 		var n := board.get_node_or_null(child_name) as CanvasItem
 		if n:
 			n.visible = false
-	
+
 	_dynamic_container = Control.new()
 	_dynamic_container.name = "DynamicTerminals"
 	_dynamic_container.size = board.size
 	_dynamic_container.mouse_filter = Control.MOUSE_FILTER_PASS
 	board.add_child(_dynamic_container)
 	board.move_child(_dynamic_container, wire_canvas.get_index())
-	
+
 	if breaker_btn and not breaker_btn.pressed.is_connected(_on_breaker_pressed):
 		breaker_btn.pressed.connect(_on_breaker_pressed)
 	if btn_close and not btn_close.pressed.is_connected(close_ui):
 		btn_close.pressed.connect(close_ui)
 	if wire_canvas and not wire_canvas.draw.is_connected(_on_wire_canvas_draw):
 		wire_canvas.draw.connect(_on_wire_canvas_draw)
-	
+
 	_bangun_terminal_sesuai_kesulitan()
 
 func set_difficulty(diff_baru: String) -> void:
@@ -140,7 +134,7 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 		return
 	for c in _dynamic_container.get_children():
 		c.queue_free()
-	
+
 	_leds_left.clear()
 	_leds_right.clear()
 	_terms_left.clear()
@@ -150,22 +144,22 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 	_left_order.clear()
 	_right_order.clear()
 	connected_wires.clear()
-	
+
 	var cfg: Dictionary = DIFFICULTY_LAYOUTS.get(difficulty, DIFFICULTY_LAYOUTS["easy"])
 	for c_name in cfg["left"]:
 		_left_order.append(str(c_name))
 		connected_wires[str(c_name)] = false
 	for c_name in cfg["right"]:
 		_right_order.append(str(c_name))
-	
+
 	var y_list: Array = cfg["y_centers"]
 	var total: int = y_list.size()
-	
+
 	for i in range(total):
 		var yc: float = float(y_list[i])
 		var col_l: String = _left_order[i]
 		var col_r: String = _right_order[i]
-		
+
 		var led_l := TextureRect.new()
 		led_l.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		led_l.texture = TEX_LED_OFF
@@ -174,7 +168,7 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 		led_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_dynamic_container.add_child(led_l)
 		_leds_left.append(led_l)
-		
+
 		var led_r := TextureRect.new()
 		led_r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		led_r.texture = TEX_LED_OFF
@@ -183,7 +177,7 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 		led_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_dynamic_container.add_child(led_r)
 		_leds_right.append(led_r)
-		
+
 		var term_l := TextureRect.new()
 		term_l.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		term_l.texture = WIRE_TEXTURES[col_l]
@@ -195,7 +189,7 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 		_dynamic_container.add_child(term_l)
 		_terms_left.append(term_l)
 		_left_tips.append(Vector2(84, yc))
-		
+
 		var term_r := TextureRect.new()
 		term_r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		term_r.texture = WIRE_TEXTURES[col_r]
@@ -207,17 +201,17 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 		_dynamic_container.add_child(term_r)
 		_terms_right.append(term_r)
 		_right_tips.append(Vector2(464, yc))
-	
+
 	if label_header:
 		label_header.text = "CABANG 1: PANEL LISTRIK [%s - %d KABEL]" % [difficulty.to_upper(), total]
-	
+
 	_perbarui_visual()
 
 func open_ui() -> void:
 	var mgr := ElevatorManager.get_manager(self)
 	if mgr and mgr.tingkat_kesulitan != difficulty:
 		set_difficulty(mgr.tingkat_kesulitan)
-	
+
 	if (mgr and mgr.power_fixed) or Global.lantai1_power_fixed:
 		for k in connected_wires.keys():
 			connected_wires[k] = true
@@ -269,7 +263,7 @@ func _on_terminal_gui_input(event: InputEvent, side: String, index: int) -> void
 		if connected_wires.get(color_name, false):
 			_set_status("Kabel %s sudah tersambung!" % color_name.to_upper(), Color(0.55, 0.95, 0.7))
 			return
-		
+
 		if _active_side == "" or _active_side == side:
 			_active_side = side
 			_active_index = index
@@ -305,7 +299,7 @@ func _coba_sambungkan(side_a: String, idx_a: int, side_b: String, idx_b: int) ->
 	var right_idx: int = idx_b if side_a == "left" else idx_a
 	var col_left: String = _left_order[left_idx]
 	var col_right: String = _right_order[right_idx]
-	
+
 	if col_left == col_right:
 		connected_wires[col_left] = true
 		_perbarui_visual()
@@ -362,22 +356,22 @@ func _on_breaker_pressed() -> void:
 			Color(1.0, 0.48, 0.45)
 		)
 		return
-	
+
 	breaker_on = true
 	_closing_after_win = true
 	_perbarui_visual()
 	_set_status(
-		"[✓] SAKLAR UTAMA ON — PUSAT LISTRIK AKTIF! Menutup panel...",
+		"[✓] SAKLAR UTAMA ON: PUSAT LISTRIK AKTIF! Menutup panel...",
 		Color(0.45, 1.0, 0.62)
 	)
-	
+
 	var mgr := ElevatorManager.get_manager(self)
 	if mgr:
 		mgr.set_power_fixed(true)
 	else:
 		Global.lantai1_power_fixed = true
 	puzzle_completed.emit()
-	
+
 	await get_tree().create_timer(0.75).timeout
 	_closing_after_win = false
 	close_ui()
@@ -405,14 +399,14 @@ func _perbarui_visual() -> void:
 		breaker_btn.texture_normal = TEX_BREAKER_ON if breaker_on else TEX_BREAKER_OFF
 	if breaker_led:
 		breaker_led.texture = TEX_LED_ON if breaker_on else TEX_LED_OFF
-	
+
 	if breaker_on:
-		_set_status("[✓] PUSAT LISTRIK AKTIF — Cabang 1 telah diselesaikan.", Color(0.45, 1.0, 0.62))
+		_set_status("[✓] PUSAT LISTRIK AKTIF: Cabang 1 telah diselesaikan.", Color(0.45, 1.0, 0.62))
 	elif _semua_kabel_tersambung():
 		_set_status("Seluruh kabel tersambung! Klik Saklar Utama (Breaker) di kanan untuk posisi ON!", Color(0.45, 1.0, 0.62))
 	elif _active_side == "":
 		_set_status("Sambungkan %d pasang kabel sesuai warna & simbolnya, lalu nyalakan Saklar Utama!" % _left_order.size(), Color(0.82, 0.93, 1.0))
-	
+
 	_perbarui_sorotan_terminal()
 	if wire_canvas:
 		wire_canvas.queue_redraw()
@@ -429,7 +423,7 @@ func _on_wire_canvas_draw() -> void:
 			var idx_r: int = _right_order.find(color_name)
 			if idx_l >= 0 and idx_r >= 0:
 				_gambar_kabel_melengkung(_left_tips[idx_l], _right_tips[idx_r], color_name, false)
-	
+
 	if _active_side != "" and _active_index >= 0 and _active_color != "":
 		var start_pos: Vector2 = _left_tips[_active_index] if _active_side == "left" else _right_tips[_active_index]
 		var end_pos: Vector2 = _mouse_board_pos.clamp(Vector2(16, 16), Vector2(540, 424))
@@ -446,7 +440,7 @@ func _gambar_kabel_melengkung(p0: Vector2, p1: Vector2, color_name: String, seda
 		pos.y += sin(t * PI) * sag
 		pos = Vector2(round(pos.x / 2.0) * 2.0, round(pos.y / 2.0) * 2.0)
 		pts.append(pos)
-	
+
 	if pts.size() >= 2:
 		wire_canvas.draw_polyline(pts, cfg["outline"], 14.0, false)
 		wire_canvas.draw_polyline(pts, cfg["main"], 8.0, false)

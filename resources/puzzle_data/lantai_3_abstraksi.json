@@ -18,7 +18,7 @@
 				"judul": "TERMINAL SENTRAL // MAINFRAME V3.2",
 				"isi": "[STATUS SUBSISTEM: NORMAL]\n[MEMORI TERSEDIA: 512 KB // KONEKSI PORT: 8080]\n\nLOG KEAMANAN DARURAT:\nOtomasi penguncian aktif setelah jam operasional. [color=#ff3333][b]Digit Keempat (Terakhir)[/b][/color] untuk melengkapi kombinasi pintu adalah angka [color=#ff3333][b]9[/b][/color]. Abaikan nomor build sistem #304."
 			},
-			"hint": "Petunjuk Abstraksi: Fokus hanya mengekstraksi angka digit PIN (digit 1, 2, 3, dan 4) dan abaikan informasi teknis lainnya seperti frekuensi, suhu, atau memori."
+			"hint": "Petunjuk: Fokus hanya mengekstraksi angka digit PIN (digit 1, 2, 3, dan 4) dan abaikan informasi teknis lainnya seperti frekuensi, suhu, atau memori."
 		},
 		{
 			"id": "easy_2",
@@ -38,7 +38,7 @@
 				"judul": "TERMINAL SENTRAL // LOG OTOMATIS",
 				"isi": "[DIAGNOSTIK KEAMANAN: SIAP]\n[TRANSMISI JARINGAN: 100 Mbps // PACKET LOSS: 0%]\n\nPROTOKOL EVAKUASI RUANG ARSIP:\n[color=#ff3333][b]Digit Keempat (Penutup)[/b][/color] kunci pintu gerbang ditetapkan pada angka [color=#ff3333][b]8[/b][/color]. Abaikan kode status server 200 OK."
 			},
-			"hint": "Petunjuk Abstraksi: Saring informasi yang tidak penting dan catat hanya digit 1, 2, 3, dan 4 untuk dimasukkan ke panel keypad pintu."
+			"hint": "Petunjuk: Saring informasi yang tidak penting dan catat hanya digit 1, 2, 3, dan 4 untuk dimasukkan ke panel keypad pintu."
 		},
 		{
 			"id": "easy_3",
@@ -58,7 +58,7 @@
 				"judul": "TERMINAL SENTRAL // PUSAT DATA",
 				"isi": "[ROOT CONSOLE ACTIVE]\n[PING WAKTU NYATA: 15 ms // SUHU CPU: 42 C]\n\nDATA AKSES PINTU KORIDOR LANJUTAN:\nKunci digital memerlukan 4 digit lengkap. [color=#ff3333][b]Digit Keempat[/b][/color] bernilai [color=#ff3333][b]1[/b][/color]. Abaikan angka resolusi monitor 1080."
 			},
-			"hint": "Petunjuk Abstraksi: Singkirkan angka-angka pengalih seperti voltase, meter, suhu, atau resolusi. Ambil urutan 4 digit sandi pintu."
+			"hint": "Petunjuk: Singkirkan angka-angka pengalih seperti voltase, meter, suhu, atau resolusi. Ambil urutan 4 digit sandi pintu."
 		}
 	],
 	"medium": [
@@ -80,7 +80,7 @@
 				"judul": "KONSOL SENTRAL // MAINFRAME V4.0",
 				"isi": "[ROOT SECURITY LOG // SYSTEM ACTIVE]\nKapasitas cache saat ini 1024 KB. Sesuai aturan dekripsi gerbang, digit keempat (terakhir) adalah angka puluhan dari nilai enkripsi 382 bit. Harap abaikan kode transmisi 200 OK."
 			},
-			"hint": "Petunjuk Abstraksi: Jangan terkecoh angka teknis. Cari instruksi spesifik: satuan frekuensi 146 (6), selisih katup 9-5 (4), jumlah port cadangan (7), dan puluhan enkripsi 382 (8)."
+			"hint": "Petunjuk: Jangan terkecoh angka teknis. Cari instruksi spesifik: satuan frekuensi 146 (6), selisih katup 9-5 (4), jumlah port cadangan (7), dan puluhan enkripsi 382 (8)."
 		},
 		{
 			"id": "medium_2",
@@ -100,7 +100,7 @@
 				"judul": "TERMINAL SENTRAL // ARSIP DATA",
 				"isi": "[STATUS KONTROL GERBANG: SIAP]\nMemori teralokasi 64 MB pada bus 4. Log otorisasi darurat mencatat bahwa digit keempat (penutup) sandi adalah angka 3. Harap abaikan nomor seri mesin #501."
 			},
-			"hint": "Petunjuk Abstraksi: Ekstraksi hanya angka yang memenuhi aturan kunci: ratusan dari tegangan 220 (2), kunci matriks (9), pembagian tangki 15/3 (5), dan digit penutup (3)."
+			"hint": "Petunjuk: Ekstraksi hanya angka yang memenuhi aturan kunci: ratusan dari tegangan 220 (2), kunci matriks (9), pembagian tangki 15/3 (5), dan digit penutup (3)."
 		},
 		{
 			"id": "medium_3",
@@ -120,7 +120,7 @@
 				"judul": "TERMINAL KONSOL // SUBSISTEM C",
 				"isi": "[DAFTAR TUGAS PROSESOR]\nPenggunaan CPU 72% pada thread 8. Otorisasi darurat mengonfirmasi digit keempat adalah angka 4 untuk menyelesaikan kombinasi. Abaikan status port 80."
 			},
-			"hint": "Petunjuk Abstraksi: Fokus pada abstraksi aturan: puluhan frekuensi 480 (8), kode otorisasi audit (1), selisih prioritas 8-2 (6), dan digit keempat (4)."
+			"hint": "Petunjuk: Fokus pada aturan kunci: puluhan frekuensi 480 (8), kode otorisasi audit (1), selisih prioritas 8-2 (6), dan digit keempat (4)."
 		}
 	],
 	"hard": [
@@ -142,7 +142,7 @@
 				"judul": "MAINFRAME KONSOL // ROOT COMMAND",
 				"isi": "[DAFTAR TUGAS SERVER KORIDOR]\nKoneksi port 8080 aktif, beban thread 94%, packet loss 0%. Digit keempat (penutup) dihitung dari setengah nilai kode verifikasi 12. Harap lewati kode status HTTP 200."
 			},
-			"hint": "Petunjuk Abstraksi: Saring angka pengalih dan selesaikan operasi matematis: modulus 35%8 (3), akar kuadrat dari 49 (7), nilai maksimum dari [2,8,4] (8), dan setengah dari 12 (6)."
+			"hint": "Petunjuk: Saring angka pengalih dan selesaikan operasi matematis: modulus 35%8 (3), akar kuadrat dari 49 (7), nilai maksimum dari [2,8,4] (8), dan setengah dari 12 (6)."
 		},
 		{
 			"id": "hard_2",
@@ -162,7 +162,7 @@
 				"judul": "TERMINAL SENTRAL // SUBSISTEM ARSIP",
 				"isi": "[AUDIT KEAMANAN KORIDOR UTAMA]\nAlokasi memori 256 KB dengan 8 proses latar belakang. Digit keempat adalah sisa pembagian (modulus) nilai indeks 28 dengan 6. Abaikan nomor seri prosesor #704."
 			},
-			"hint": "Petunjuk Abstraksi: Fokus pada aturan abstraksi numerik: selisih 14-9 (5), kuadrat 3 (9), pembagian 18/9 (2), dan modulus 28%6 (4)."
+			"hint": "Petunjuk: Fokus pada aturan numerik: selisih 14-9 (5), kuadrat 3 (9), pembagian 18/9 (2), dan modulus 28%6 (4)."
 		},
 		{
 			"id": "hard_3",
@@ -182,7 +182,7 @@
 				"judul": "KONSOL UTAMA // MAINFRAME TERMINAL",
 				"isi": "[STATUS KONTROL AKSES LIFT]\nWaktu aktif server 720 jam. Digit keempat (penutup) adalah nilai angka puluhan dari nomor lisensi terminal 482. Harap lewati kode status 200 OK."
 			},
-			"hint": "Petunjuk Abstraksi: Jangan pedulikan teks pengalih. Lakukan kalkulasi: pembagian 21/3 (7), akar kuadrat 16 (4), selisih 8-7 (1), dan puluhan dari 482 (8)."
+			"hint": "Petunjuk: Jangan pedulikan teks pengalih. Lakukan kalkulasi: pembagian 21/3 (7), akar kuadrat 16 (4), selisih 8-7 (1), dan puluhan dari 482 (8)."
 		}
 	]
 }

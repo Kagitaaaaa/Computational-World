@@ -1,28 +1,34 @@
-[gd_scene format=3 uid="uid://c3securitydoor"]
+[gd_scene format=3 uid="uid://d1lgpfgsfioif"]
 
 [ext_resource type="Script" path="res://scripts/SecurityDoor.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/door_frame.png" id="2_frame"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/door_panel_left.png" id="3_left"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/door_panel_right.png" id="4_right"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/door_lamp_red.png" id="5_lamp"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/door_interior.png" id="6_interior"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
-size = Vector2(110, 32)
+size = Vector2(112, 26)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
-size = Vector2(80, 44)
+size = Vector2(116, 86)
 
 [node name="SecurityDoor" type="Node2D"]
 script = ExtResource("1_script")
 
+[node name="Interior" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 12)
+texture = ExtResource("6_interior")
+
 [node name="DoorLeft" type="Sprite2D" parent="."]
 texture_filter = 1
-position = Vector2(-26, 8)
+position = Vector2(-27, 12)
 texture = ExtResource("3_left")
 
 [node name="DoorRight" type="Sprite2D" parent="."]
 texture_filter = 1
-position = Vector2(26, 8)
+position = Vector2(27, 12)
 texture = ExtResource("4_right")
 
 [node name="DoorFrame" type="Sprite2D" parent="."]
@@ -31,17 +37,17 @@ texture = ExtResource("2_frame")
 
 [node name="IndicatorLamp" type="Sprite2D" parent="."]
 texture_filter = 1
-position = Vector2(0, -66)
+position = Vector2(0, -67.5)
 texture = ExtResource("5_lamp")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(0, 52)
+position = Vector2(0, 66)
 shape = SubResource("RectangleShape2D_solid")
 
 [node name="ExitArea" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitArea"]
-position = Vector2(0, 35)
+position = Vector2(0, 88)
 shape = SubResource("RectangleShape2D_exit")

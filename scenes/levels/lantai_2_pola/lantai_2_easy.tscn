@@ -28,7 +28,7 @@ size = Vector2(30, 810)
 size = Vector2(173, 5.25)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_eeiqy"]
-size = Vector2(22.0, 47.0)
+size = Vector2(22, 47)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0wrne"]
 size = Vector2(114, 48)
@@ -109,14 +109,14 @@ shape = SubResource("RectangleShape2D_ua4se")
 position = Vector2(565, 663)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D7" unique_id=877937147]
-position = Vector2(367.0, 91.5)
+position = Vector2(367, 91.5)
 shape = SubResource("RectangleShape2D_eeiqy")
 
 [node name="StaticBody2D8" type="StaticBody2D" parent="." unique_id=1954187229]
 position = Vector2(531, 650)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D8" unique_id=1684190276]
-position = Vector2(602.0, 104.5)
+position = Vector2(602, 104.5)
 shape = SubResource("RectangleShape2D_eeiqy")
 
 [node name="Hologram" parent="." unique_id=2058707735 instance=ExtResource("3_co5ax")]
@@ -127,21 +127,22 @@ position = Vector2(156, -123)
 script = ExtResource("4_co5ax")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_1" unique_id=1361794796]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_21vs4")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_1" unique_id=449205800]
 position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_0wrne")
 
 [node name="Label" type="Label" parent="Pintu_1" unique_id=1807391495]
-offset_left = 335.3
-offset_top = 139.0
-offset_right = 449.3
-offset_bottom = 303.0
+offset_left = 337.0
+offset_top = 140.0
+offset_right = 451.0
+offset_bottom = 304.0
 theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
 theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
 theme_override_colors/font_outline_color = Color(0.04, 0.38, 0.58, 1)
@@ -159,20 +160,21 @@ position = Vector2(476, -123)
 script = ExtResource("4_co5ax")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_2" unique_id=1421988871]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_21vs4")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_2" unique_id=591109262]
 position = Vector2(392.3, 303)
 shape = SubResource("RectangleShape2D_0wrne")
 
 [node name="Label" type="Label" parent="Pintu_2" unique_id=404505023]
-offset_left = 335.3
+offset_left = 336.0
 offset_top = 139.0
-offset_right = 449.3
+offset_right = 450.0
 offset_bottom = 303.0
 theme_override_colors/font_color = Color(0.78, 0.98, 1, 1)
 theme_override_colors/font_shadow_color = Color(0.1, 0.85, 1, 0.75)
@@ -191,11 +193,12 @@ position = Vector2(796, -123)
 script = ExtResource("4_co5ax")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_3" unique_id=496090430]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_21vs4")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_3" unique_id=1749299962]
 position = Vector2(392.3, 303)
@@ -223,11 +226,12 @@ position = Vector2(1116, -123)
 script = ExtResource("4_co5ax")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pintu_4" unique_id=217902738]
+texture_filter = 1
 position = Vector2(405, 222.5)
-scale = Vector2(1.2112677, 1.0914285)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_21vs4")
 region_enabled = true
-region_rect = Rect2(0, 189.04803, 142.51471, 175.0423)
+region_rect = Rect2(0, 420, 346, 378)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pintu_4" unique_id=2040577860]
 position = Vector2(392.3, 303)

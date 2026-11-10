@@ -1,11 +1,4 @@
 extends CanvasLayer
-## Controller Pop-up UI Bagan Pohon Dekomposisi (Monitor Diagnosis di samping Lift).
-##
-## Menampilkan pemecahan masalah utama [LIFT MATI TOTAL] menjadi 3 cabang sub-masalah:
-## - Cabang 1: Pusat Listrik Mati
-## - Cabang 2: Roda Gigi Katrol Rusak
-## - Cabang 3: Otorisasi Kartu Akses Terkunci
-## Lengkap dengan indikator lampu dan kotak status Merah (Belum Selesai) / Hijau (Selesai).
 
 signal ui_closed
 
@@ -49,6 +42,7 @@ const COLOR_RED_TEXT := Color(1.0, 0.48, 0.45, 1.0)
 const COLOR_GREEN_TEXT := Color(0.45, 1.0, 0.62, 1.0)
 
 func _ready() -> void:
+	add_to_group("ui_popup_interaksi")
 	if btn_close and not btn_close.pressed.is_connected(close_ui):
 		btn_close.pressed.connect(close_ui)
 	var mgr := ElevatorManager.get_manager(self)
@@ -77,8 +71,7 @@ func refresh_status(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 	if not is_node_ready():
 		return
 	var all_ok: bool = power_ok and gear_ok and card_ok
-	
-	# Root Node [LIFT MATI TOTAL]
+
 	if root_box:
 		root_box.texture = TEX_ROOT_GREEN if all_ok else TEX_ROOT_RED
 	if root_lamp:
@@ -88,13 +81,12 @@ func refresh_status(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 		root_title.modulate = COLOR_GREEN_TEXT if all_ok else Color(1.0, 0.92, 0.75)
 	if root_sub:
 		var selesai_count: int = int(power_ok) + int(gear_ok) + int(card_ok)
-		root_sub.text = "Dekomposisi Masalah: %d / 3 Tugas Selesai" % selesai_count
+		root_sub.text = "Status Perbaikan: %d / 3 Tugas Selesai" % selesai_count
 	if line_stem_root:
 		line_stem_root.color = COLOR_GREEN_LINE if all_ok else Color(0.23, 0.82, 0.94, 0.9)
 	if line_horiz:
 		line_horiz.color = COLOR_GREEN_LINE if all_ok else Color(0.23, 0.82, 0.94, 0.85)
-	
-	# Cabang 1: Pusat Listrik
+
 	_atur_cabang(
 		branch1_box, branch1_lamp, branch1_title, branch1_status, line_branch1,
 		power_ok,
@@ -103,8 +95,7 @@ func refresh_status(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 		"STATUS: SELESAI [HIJAU]\nKabel tersambung & Breaker ON",
 		"STATUS: BELUM SELESAI [MERAH]\nPerbaiki Panel Listrik di dinding"
 	)
-	
-	# Cabang 2: Roda Gigi Katrol
+
 	_atur_cabang(
 		branch2_box, branch2_lamp, branch2_title, branch2_status, line_branch2,
 		gear_ok,
@@ -113,8 +104,7 @@ func refresh_status(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 		"STATUS: SELESAI [HIJAU]\nRoda gigi baru telah berputar",
 		"STATUS: BELUM SELESAI [MERAH]\nGanti roda gigi berkarat di Mesin"
 	)
-	
-	# Cabang 3: Otorisasi Kartu Akses
+
 	_atur_cabang(
 		branch3_box, branch3_lamp, branch3_title, branch3_status, line_branch3,
 		card_ok,

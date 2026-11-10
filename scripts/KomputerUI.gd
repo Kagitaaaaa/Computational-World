@@ -9,6 +9,7 @@ signal ui_closed
 var _is_open: bool = false
 
 func _ready() -> void:
+	add_to_group("ui_popup_interaksi")
 	visible = false
 	if btn_close and not btn_close.pressed.is_connected(close_ui):
 		btn_close.pressed.connect(close_ui)

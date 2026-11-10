@@ -20,7 +20,7 @@ func _ready() -> void:
 		body_entered.connect(_on_body_entered)
 	if not body_exited.is_connected(_on_body_exited):
 		body_exited.connect(_on_body_exited)
-	
+
 	_posisikan_label_di_tengah_sprite()
 	_terapkan_teks_label()
 	_buat_prompt_ui()
@@ -32,26 +32,26 @@ func _buat_prompt_ui() -> void:
 		var col := get_node_or_null("CollisionShape2D") as Node2D
 		if col:
 			_anchor_pos = col.position + Vector2(0, -64)
-	
+
 	_prompt_holder = Node2D.new()
 	_prompt_holder.name = "PromptPintuJawaban"
 	_prompt_holder.position = _anchor_pos
 	_prompt_holder.z_index = 25
 	_prompt_holder.visible = false
 	add_child(_prompt_holder)
-	
+
 	var badge := Sprite2D.new()
 	badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	badge.texture = TEX_BUBBLE
 	badge.position = Vector2(0, -10)
 	_prompt_holder.add_child(badge)
-	
+
 	var arrow := Sprite2D.new()
 	arrow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	arrow.texture = TEX_ARROW
 	arrow.position = Vector2(0, 8)
 	_prompt_holder.add_child(arrow)
-	
+
 	var lbl := Label.new()
 	lbl.text = "[Tekan F]"
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -75,12 +75,13 @@ func _posisikan_label_di_tengah_sprite() -> void:
 	if sprite_pintu == null:
 		sprite_pintu = get_node_or_null("Sprite2D")
 	if label_jawaban and sprite_pintu:
-		var ukuran_dasar = sprite_pintu.region_rect.size if sprite_pintu.region_enabled else Vector2(142.0, 175.0)
+		var ukuran_dasar = sprite_pintu.region_rect.size if sprite_pintu.region_enabled else (sprite_pintu.texture.get_size() if sprite_pintu.texture else Vector2(142.0, 175.0))
 		var ukuran_akhir = ukuran_dasar * sprite_pintu.scale
 		var setengah = ukuran_akhir * 0.5
-		label_jawaban.offset_left = sprite_pintu.position.x - setengah.x
+		var offset_x_panel := -10.0 if ukuran_dasar.x >= 300.0 else 0.0
+		label_jawaban.offset_left = sprite_pintu.position.x + offset_x_panel - setengah.x
 		label_jawaban.offset_top = sprite_pintu.position.y - setengah.y
-		label_jawaban.offset_right = sprite_pintu.position.x + setengah.x
+		label_jawaban.offset_right = sprite_pintu.position.x + offset_x_panel + setengah.x
 		label_jawaban.offset_bottom = sprite_pintu.position.y + setengah.y
 		label_jawaban.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label_jawaban.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -109,7 +110,7 @@ func _process(delta: float) -> void:
 	if _prompt_holder and _prompt_holder.visible:
 		_bob_time += delta * 5.0
 		_prompt_holder.position = _anchor_pos + Vector2(0, sin(_bob_time) * 3.0)
-	
+
 	if player_di_dekat != null and not sedang_dipilih:
 		if Input.is_action_just_pressed("action"):
 			_pilih_pintu_ini()
@@ -120,15 +121,15 @@ func _pilih_pintu_ini() -> void:
 	sedang_dipilih = true
 	if _prompt_holder:
 		_prompt_holder.visible = false
-	
+
 	if player_di_dekat:
 		player_di_dekat.velocity = Vector2.ZERO
 		player_di_dekat.set_physics_process(false)
 		if player_di_dekat.has_node("AnimatedSprite2D"):
 			player_di_dekat.get_node("AnimatedSprite2D").play("action_" + player_di_dekat.arah_terakhir)
-	
+
 	await get_tree().create_timer(0.4).timeout
-	
+
 	if manager_ruangan and manager_ruangan.has_method("periksa_jawaban"):
 		manager_ruangan.periksa_jawaban(nilai_jawaban, self)
 	else:
