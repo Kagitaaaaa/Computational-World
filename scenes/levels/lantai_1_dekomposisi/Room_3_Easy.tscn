@@ -79,7 +79,7 @@ position = Vector2(298, 580)
 position = Vector2(745, 580)
 
 [node name="KursiDirektur" parent="." instance=ExtResource("9_chair")]
-position = Vector2(525, 312)
+position = Vector2(525, 318)
 scale = Vector2(1.12, 1.12)
 
 [node name="MejaKeycard" parent="." instance=ExtResource("5_action")]

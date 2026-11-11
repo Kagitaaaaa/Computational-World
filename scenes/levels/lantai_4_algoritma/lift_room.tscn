@@ -1,0 +1,168 @@
+[gd_scene format=3 uid="uid://c4liftrm4"]
+
+[ext_resource type="Texture2D" path="res://assets/puzzle/lift_room/lift_room_bg.png" id="1_bwxri"]
+[ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="2_plyr"]
+[ext_resource type="Script" uid="uid://bxr1ahuhjwj0g" path="res://scripts/Pintu_Manager.gd" id="3_pmgr"]
+[ext_resource type="PackedScene" uid="uid://c6liftobj1" path="res://scenes/objects/Lift.tscn" id="4_lift"]
+[ext_resource type="Texture2D" uid="uid://baoe36qn8y18e" path="res://assets/tileset/Tile Set Hiasan.png" id="5_hiasan"]
+[ext_resource type="Texture2D" uid="uid://dlm1jtft35mpy" path="res://assets/puzzle/puzzle_lantai_1/decor/karpet_lift.png" id="6_karpet"]
+[ext_resource type="PackedScene" uid="uid://b2hq387l80doh" path="res://scenes/objects/TanamanSudut.tscn" id="7_plant"]
+[ext_resource type="Script" path="res://scripts/DarkOverlay.gd" id="99_dark"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bwxri"]
+size = Vector2(600, 196)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tnn8t"]
+size = Vector2(230, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o7b4n"]
+size = Vector2(230, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qtnt2"]
+size = Vector2(30, 600)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vfg2m"]
+size = Vector2(30, 600)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xu1pv"]
+size = Vector2(146, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lorong"]
+size = Vector2(16, 48)
+
+[node name="Lantai4Lift" type="Node2D"]
+script = ExtResource("3_pmgr")
+
+[node name="BackgroundHitam" type="ColorRect" parent="."]
+z_index = -5
+offset_left = -3000.0
+offset_top = -3000.0
+offset_right = 5000.0
+offset_bottom = 4000.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+metadata/_edit_lock_ = true
+
+[node name="TextureRect" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(527, 350)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("1_bwxri")
+metadata/_edit_lock_ = true
+
+[node name="DarkOverlay" type="Sprite2D" parent="TextureRect"]
+script = ExtResource("99_dark")
+radius_deteksi_luar = 12.0
+radius_fade = 28.0
+
+[node name="KarpetMerah" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(527, 433.52)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("6_karpet")
+
+[node name="LampuDindingKiri" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(330.38, 104.08)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("5_hiasan")
+region_enabled = true
+region_rect = Rect2(380, 430, 166, 44)
+
+[node name="LampuDindingKanan" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(723.62, 104.08)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("5_hiasan")
+region_enabled = true
+region_rect = Rect2(380, 480, 166, 44)
+
+[node name="TombolPanggilLift" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(401.72, 185.28)
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("5_hiasan")
+region_enabled = true
+region_rect = Rect2(380, 530, 52, 88)
+
+[node name="Lift" parent="." instance=ExtResource("4_lift")]
+position = Vector2(527, 165.56)
+scale = Vector2(0.58, 0.58)
+always_unlocked = true
+custom_target_scene = "res://scenes/ui/main_menu.tscn"
+custom_target_door = "Spawn_Masuk"
+
+[node name="TanamanKiriAtas" parent="." instance=ExtResource("7_plant")]
+position = Vector2(289.78, 227.62)
+
+[node name="TanamanKananAtas" parent="." instance=ExtResource("7_plant")]
+position = Vector2(765.38, 228.2)
+
+[node name="TanamanKiriTengah" parent="." instance=ExtResource("7_plant")]
+position = Vector2(289.78, 382.48)
+
+[node name="TanamanKananTengah" parent="." instance=ExtResource("7_plant")]
+position = Vector2(765.38, 382.48)
+
+[node name="TanamanKiriBawah" parent="." instance=ExtResource("7_plant")]
+position = Vector2(289.78, 540.24)
+
+[node name="TanamanKananBawah" parent="." instance=ExtResource("7_plant")]
+position = Vector2(765.38, 540.24)
+
+[node name="Player" parent="." instance=ExtResource("2_plyr")]
+z_index = 1
+position = Vector2(527, 545)
+scale = Vector2(0.5, 0.5)
+
+[node name="Spawn_Masuk" type="Marker2D" parent="."]
+position = Vector2(527, 545)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+position = Vector2(527, 160)
+shape = SubResource("RectangleShape2D_bwxri")
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2"]
+position = Vector2(705, 608)
+shape = SubResource("RectangleShape2D_tnn8t")
+
+[node name="StaticBody2D3" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D3"]
+position = Vector2(349, 608)
+shape = SubResource("RectangleShape2D_o7b4n")
+
+[node name="StaticBody2D4" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D4"]
+position = Vector2(806, 355)
+shape = SubResource("RectangleShape2D_qtnt2")
+
+[node name="StaticBody2D5" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D5"]
+position = Vector2(248, 355)
+shape = SubResource("RectangleShape2D_vfg2m")
+
+[node name="StaticBody2D6" type="StaticBody2D" parent="."]
+position = Vector2(527, 646)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D6"]
+shape = SubResource("RectangleShape2D_xu1pv")
+
+[node name="Dinding_Lorong_Kiri" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dinding_Lorong_Kiri"]
+position = Vector2(450, 632)
+shape = SubResource("RectangleShape2D_lorong")
+
+[node name="Dinding_Lorong_Kanan" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dinding_Lorong_Kanan"]
+position = Vector2(604, 632)
+shape = SubResource("RectangleShape2D_lorong")
+

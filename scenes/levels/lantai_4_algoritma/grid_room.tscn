@@ -1,3 +1,224 @@
-[gd_scene format=2]
+[gd_scene format=3 uid="uid://c4gridroom4"]
+
+[ext_resource type="Script" path="res://scripts/Lantai4_Manager.gd" id="1_mgr"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/world/map_ruang_arcade.png" id="2_map"]
+[ext_resource type="PackedScene" uid="uid://nkkixe048sdf" path="res://scenes/objects/ArcadeCabinet.tscn" id="4_arc"]
+[ext_resource type="PackedScene" uid="uid://ohl71uynbrq7" path="res://scenes/objects/BodyguardNPC.tscn" id="5_bg"]
+[ext_resource type="PackedScene" uid="uid://3bv3gkyussdf" path="res://scenes/objects/PintuKayu.tscn" id="6_door"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/world/perabot_hiasan.png" id="7_prb"]
+[ext_resource type="Script" path="res://scripts/PerabotArcade.gd" id="8_prbs"]
+[ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="9_plyr"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_top_main"]
+size = Vector2(520, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_left_main"]
+size = Vector2(32, 340)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_right_upper"]
+size = Vector2(32, 140)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_right_lower"]
+size = Vector2(32, 130)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_alcove_top"]
+size = Vector2(190, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_alcove_bot"]
+size = Vector2(190, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_alcove_end"]
+size = Vector2(30, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bot_left"]
+size = Vector2(210, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bot_right"]
+size = Vector2(200, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ent_side"]
+size = Vector2(20, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ent_bot"]
+size = Vector2(140, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gacha"]
+size = Vector2(46, 92)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kiosk"]
+size = Vector2(56, 62)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trash"]
+size = Vector2(34, 32)
 
 [node name="GridRoom" type="Node2D"]
+script = ExtResource("1_mgr")
+tingkat_kesulitan = "easy"
+scene_berikutnya = "res://scenes/levels/lantai_4_algoritma/lantai_4_medium.tscn"
+
+[node name="BackgroundHitam" type="ColorRect" parent="."]
+z_index = -5
+offset_left = -3000.0
+offset_top = -3000.0
+offset_right = 5000.0
+offset_bottom = 4000.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+metadata/_edit_lock_ = true
+
+[node name="Map_Lantai4" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(568, 372.5)
+texture = ExtResource("2_map")
+metadata/_edit_lock_ = true
+
+[node name="MaskKoridorBawah" type="ColorRect" parent="."]
+z_index = 10
+offset_left = 460.0
+offset_top = 642.0
+offset_right = 680.0
+offset_bottom = 920.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="PintuKayu" parent="." instance=ExtResource("6_door")]
+position = Vector2(877, 370)
+custom_target_scene = "res://scenes/levels/lantai_4_algoritma/lantai_4_medium.tscn"
+
+[node name="MesinGachapon" type="Node2D" parent="."]
+position = Vector2(349.5, 321)
+script = ExtResource("8_prbs")
+auto_y_sort = false
+y_sort_baseline_offset = 46.0
+
+[node name="Sprite2D" type="Sprite2D" parent="MesinGachapon"]
+texture_filter = 1
+texture = ExtResource("7_prb")
+region_enabled = true
+region_rect = Rect2(0, 0, 96, 160)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="MesinGachapon"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MesinGachapon/StaticBody2D"]
+position = Vector2(0, 6)
+shape = SubResource("RectangleShape2D_gacha")
+
+[node name="KioskTiket" type="Node2D" parent="."]
+position = Vector2(477, 430.5)
+script = ExtResource("8_prbs")
+y_sort_baseline_offset = -18.0
+
+[node name="Sprite2D" type="Sprite2D" parent="KioskTiket"]
+texture_filter = 1
+texture = ExtResource("7_prb")
+region_enabled = true
+region_rect = Rect2(96, 0, 96, 180)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="KioskTiket"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KioskTiket/StaticBody2D"]
+position = Vector2(0, 26)
+shape = SubResource("RectangleShape2D_kiosk")
+
+[node name="ArcadeCabinet" parent="." instance=ExtResource("4_arc")]
+position = Vector2(563, 390)
+
+[node name="TempatSampah" type="Node2D" parent="."]
+position = Vector2(348, 586)
+script = ExtResource("8_prbs")
+y_sort_baseline_offset = -21.0
+
+[node name="Sprite2D" type="Sprite2D" parent="TempatSampah"]
+texture_filter = 1
+texture = ExtResource("7_prb")
+region_enabled = true
+region_rect = Rect2(288, 0, 96, 96)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="TempatSampah"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TempatSampah/StaticBody2D"]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_trash")
+
+[node name="BodyguardNPC" parent="." instance=ExtResource("5_bg")]
+position = Vector2(895, 432)
+
+[node name="Spawn_Masuk" type="Marker2D" parent="."]
+position = Vector2(566, 585)
+
+[node name="Player" parent="." instance=ExtResource("9_plyr")]
+z_index = 1
+position = Vector2(566, 585)
+scale = Vector2(0.5, 0.5)
+
+[node name="Wall_TopMain" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_TopMain"]
+position = Vector2(560, 298)
+shape = SubResource("RectangleShape2D_top_main")
+
+[node name="Wall_LeftMain" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_LeftMain"]
+position = Vector2(304, 480)
+shape = SubResource("RectangleShape2D_left_main")
+
+[node name="Wall_RightUpper" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_RightUpper"]
+position = Vector2(812, 370)
+shape = SubResource("RectangleShape2D_right_upper")
+
+[node name="Wall_RightLower" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_RightLower"]
+position = Vector2(812, 575)
+shape = SubResource("RectangleShape2D_right_lower")
+
+[node name="Wall_AlcoveTop" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_AlcoveTop"]
+position = Vector2(885, 425)
+shape = SubResource("RectangleShape2D_alcove_top")
+
+[node name="Wall_AlcoveBottom" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_AlcoveBottom"]
+position = Vector2(885, 525)
+shape = SubResource("RectangleShape2D_alcove_bot")
+
+[node name="Wall_AlcoveEnd" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_AlcoveEnd"]
+position = Vector2(974, 475)
+shape = SubResource("RectangleShape2D_alcove_end")
+
+[node name="Wall_BottomLeft" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_BottomLeft"]
+position = Vector2(408, 636)
+shape = SubResource("RectangleShape2D_bot_left")
+
+[node name="Wall_BottomRight" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_BottomRight"]
+position = Vector2(720, 636)
+shape = SubResource("RectangleShape2D_bot_right")
+
+[node name="Wall_EntLeft" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_EntLeft"]
+position = Vector2(502, 646)
+shape = SubResource("RectangleShape2D_ent_side")
+
+[node name="Wall_EntRight" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_EntRight"]
+position = Vector2(630, 646)
+shape = SubResource("RectangleShape2D_ent_side")
+
+[node name="Wall_EntBottom" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_EntBottom"]
+position = Vector2(566, 666)
+shape = SubResource("RectangleShape2D_ent_bot")

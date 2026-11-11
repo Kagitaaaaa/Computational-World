@@ -89,7 +89,7 @@ region_rect = Rect2(380, 530, 52, 88)
 position = Vector2(527, 165.56)
 scale = Vector2(0.58, 0.58)
 always_unlocked = true
-custom_target_scene = "res://scenes/ui/main_menu.tscn"
+custom_target_scene = "res://scenes/levels/lantai_4_algoritma/lantai_4_easy.tscn"
 custom_target_door = "Spawn_Masuk"
 
 [node name="TanamanKiriAtas" parent="." instance=ExtResource("7_plant")]

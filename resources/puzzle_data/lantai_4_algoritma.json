@@ -1,0 +1,56 @@
+{
+	"easy": [
+		{
+			"id": "algo_easy_1",
+			"judul": "Rute Dasar Menuju Kunci",
+			"grid_size": [5, 5],
+			"start_pos": [2, 2],
+			"start_dir": "right",
+			"goal_pos": [4, 0],
+			"obstacles": [
+				[2, 0],
+				[0, 2],
+				[3, 3]
+			],
+			"max_steps": 10
+		}
+	],
+	"medium": [
+		{
+			"id": "algo_medium_1",
+			"judul": "Menghindari Barikade Tengah",
+			"grid_size": [5, 5],
+			"start_pos": [0, 3],
+			"start_dir": "right",
+			"goal_pos": [4, 0],
+			"obstacles": [
+				[2, 0],
+				[1, 1],
+				[2, 2],
+				[1, 3],
+				[3, 3]
+			],
+			"max_steps": 12
+		}
+	],
+	"hard": [
+		{
+			"id": "algo_hard_1",
+			"judul": "Labirin Zig-Zag Algoritma",
+			"grid_size": [5, 5],
+			"start_pos": [0, 3],
+			"start_dir": "up",
+			"goal_pos": [4, 0],
+			"obstacles": [
+				[1, 0],
+				[1, 2],
+				[1, 3],
+				[3, 1],
+				[3, 2],
+				[3, 3]
+			],
+			"max_steps": 14
+		}
+	]
+}
+

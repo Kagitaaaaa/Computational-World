@@ -1,11 +1,13 @@
 [gd_scene format=3 uid="uid://b2hq387l80doh"]
 
 [ext_resource type="Texture2D" uid="uid://18mq3cdqjg4s" path="res://assets/puzzle/puzzle_lantai_1/decor/tanaman_sudut.png" id="1_tex"]
+[ext_resource type="Script" path="res://scripts/TanamanSudut.gd" id="2_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
-size = Vector2(54, 44)
+size = Vector2(52, 48)
 
 [node name="TanamanSudut" type="Node2D"]
+script = ExtResource("2_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1
@@ -15,5 +17,5 @@ texture = ExtResource("1_tex")
 [node name="StaticBody2D" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(0, 22)
+position = Vector2(0, 16)
 shape = SubResource("RectangleShape2D_solid")

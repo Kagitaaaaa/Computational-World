@@ -54,7 +54,7 @@ func _apakah_ada_ui_interaksi_terbuka() -> bool:
 	if cs:
 		for nama_ui in [
 			"FuseboxUI", "KatrolUI", "DecompositionTreeUI",
-			"hologram_detail", "BukuUI", "KomputerUI", "KeypadUI", "WhiteboardUI"
+			"hologram_detail", "BukuUI", "KomputerUI", "KeypadUI", "WhiteboardUI", "ArcadeUI"
 		]:
 			var found := cs.find_child(nama_ui, true, false)
 			if found and "visible" in found and found.visible:
