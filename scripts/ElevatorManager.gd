@@ -41,7 +41,7 @@ signal notification_requested(message: String, is_alert: bool)
 
 @export_group("Konfigurasi Level")
 @export_enum("easy", "medium", "hard") var tingkat_kesulitan: String = "easy"
-@export_file("*.tscn") var scene_berikutnya: String = "res://scenes/levels/lantai_1_dekomposisi/lantai_1_medium.tscn"
+@export_file("*.tscn") var scene_berikutnya: String = "res://scenes/levels/lantai_1_easy/pola_room.tscn"
 @export var target_door_berikutnya: String = "Spawn_Masuk"
 @export var node_lift_path: NodePath = NodePath("Lift")
 

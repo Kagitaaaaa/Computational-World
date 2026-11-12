@@ -1,8 +1,0 @@
-res://scripts/Global.gd
-res://scripts/ui/pause_menu.gd
-res://scripts/ArcadeCabinet.gd
-res://scripts/ArcadeUI.gd
-res://scripts/BodyguardNPC.gd
-res://scripts/Lantai4_Manager.gd
-res://scripts/PerabotArcade.gd
-res://scripts/PintuKayu.gd

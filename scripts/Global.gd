@@ -292,46 +292,30 @@ func _dapatkan_info_judul_scene(scene_path: String) -> Dictionary:
 	var sp_lower := scene_path.to_lower()
 	var fname := sp_lower.get_file()
 
-	if fname == "lantai_1_easy.tscn":
-		return {"title": "LANTAI 1 EASY", "subtitle": "Main Room"}
-	elif fname == "lantai_1_medium.tscn":
-		return {"title": "LANTAI 1 MEDIUM", "subtitle": "Main Room"}
-	elif fname == "lantai_1_hard.tscn":
-		return {"title": "LANTAI 1 HARD", "subtitle": "Main Room"}
-	elif fname == "lift_room.tscn" and "lantai_1" in sp_lower:
-		return {"title": "LANTAI 1", "subtitle": "Ruang Lift"}
-	elif fname.begins_with("room_1_"):
-		var diff_str := fname.replace("room_1_", "").replace(".tscn", "").to_upper()
-		return {"title": "LANTAI 1 " + diff_str, "subtitle": "Ruang Pusat Listrik"}
-	elif fname.begins_with("room_2_"):
-		var diff_str := fname.replace("room_2_", "").replace(".tscn", "").to_upper()
-		return {"title": "LANTAI 1 " + diff_str, "subtitle": "Ruang Mesin Katrol"}
-	elif fname.begins_with("room_3_"):
-		var diff_str := fname.replace("room_3_", "").replace(".tscn", "").to_upper()
-		return {"title": "LANTAI 1 " + diff_str, "subtitle": "Ruang Otorisasi Akses"}
-	elif fname == "lantai_2_easy.tscn":
-		return {"title": "LANTAI 2 EASY", "subtitle": "Ruang Deret Hologram"}
-	elif fname == "lantai_2_medium.tscn":
-		return {"title": "LANTAI 2 MEDIUM", "subtitle": "Ruang Deret Hologram"}
-	elif fname == "lantai_2_hard.tscn":
-		return {"title": "LANTAI 2 HARD", "subtitle": "Ruang Deret Hologram"}
-	elif fname == "lift_room.tscn" and "lantai_2" in sp_lower:
-		return {"title": "LANTAI 2", "subtitle": "Ruang Lift"}
-	elif fname == "lantai_3_easy.tscn":
-		return {"title": "LANTAI 3 EASY", "subtitle": "Ruang Arsip Data"}
-	elif fname == "lantai_3_medium.tscn":
-		return {"title": "LANTAI 3 MEDIUM", "subtitle": "Ruang Arsip Data"}
-	elif fname == "lantai_3_hard.tscn":
-		return {"title": "LANTAI 3 HARD", "subtitle": "Ruang Arsip Data"}
-	elif fname == "lift_room.tscn" and "lantai_3" in sp_lower:
-		return {"title": "LANTAI 3", "subtitle": "Ruang Lift"}
-	elif fname == "lantai_4_easy.tscn" or fname == "grid_room.tscn":
-		return {"title": "LANTAI 4 EASY", "subtitle": "Ruang Mesin Arcade"}
-	elif fname == "lantai_4_medium.tscn":
-		return {"title": "LANTAI 4 MEDIUM", "subtitle": "Ruang Mesin Arcade"}
-	elif fname == "lantai_4_hard.tscn":
-		return {"title": "LANTAI 4 HARD", "subtitle": "Ruang Mesin Arcade"}
-	elif fname == "lift_room.tscn" and "lantai_4" in sp_lower:
-		return {"title": "LANTAI 4", "subtitle": "Ruang Lift"}
+	var floor_title := "LANTAI 1 EASY"
+	if "lantai_2_medium" in sp_lower:
+		floor_title = "LANTAI 2 MEDIUM"
+	elif "lantai_3_hard" in sp_lower:
+		floor_title = "LANTAI 3 HARD"
+	elif "lantai_1_easy" in sp_lower:
+		floor_title = "LANTAI 1 EASY"
+
+	if fname == "main_room.tscn":
+		return {"title": floor_title, "subtitle": "Main Room (Dekomposisi)"}
+	elif fname == "room_1_listrik.tscn" or fname.begins_with("room_1_"):
+		return {"title": floor_title, "subtitle": "Ruang Pusat Listrik"}
+	elif fname == "room_2_katrol.tscn" or fname.begins_with("room_2_"):
+		return {"title": floor_title, "subtitle": "Ruang Mesin Katrol"}
+	elif fname == "room_3_akses.tscn" or fname.begins_with("room_3_"):
+		return {"title": floor_title, "subtitle": "Ruang Otorisasi Akses"}
+	elif fname == "pola_room.tscn":
+		return {"title": floor_title, "subtitle": "Ruang Deret Hologram (Pola)"}
+	elif fname == "abstraksi_room.tscn":
+		return {"title": floor_title, "subtitle": "Ruang Arsip Data (Abstraksi)"}
+	elif fname == "algoritma_room.tscn":
+		return {"title": floor_title, "subtitle": "Ruang Mesin Arcade (Algoritma)"}
+	elif fname == "lift_room.tscn":
+		var base_floor := floor_title.split(" ")[0] + " " + floor_title.split(" ")[1]
+		return {"title": base_floor, "subtitle": "Ruang Lift"}
 
 	return {"title": "", "subtitle": ""}
