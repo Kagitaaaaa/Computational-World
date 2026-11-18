@@ -1,6 +1,7 @@
 extends Node2D
 
 const PATH_DATA_PUZZLE = "res://resources/puzzle_data/lantai_2_pola.json"
+const DATA_PUZZLE_RES: JSON = preload(PATH_DATA_PUZZLE)
 
 @export_enum("tutorial", "easy", "medium", "hard") var tingkat_kesulitan: String = "easy"
 @export_file("*.tscn") var scene_berikutnya: String = ""
@@ -118,17 +119,7 @@ func _ambil_semua_pintu() -> Array[Node]:
 	return hasil
 
 func _baca_json_kesulitan(kesulitan: String) -> Array:
-	if not FileAccess.file_exists(PATH_DATA_PUZZLE):
-		push_error("File puzzle tidak ditemukan: " + PATH_DATA_PUZZLE)
-		return []
-	var file = FileAccess.open(PATH_DATA_PUZZLE, FileAccess.READ)
-	var isi_teks = file.get_as_text()
-	file.close()
-
-	var data = JSON.parse_string(isi_teks)
-	if typeof(data) == TYPE_DICTIONARY and data.has(kesulitan):
-		return data[kesulitan]
-	return []
+	return Global.muat_data_json_kesulitan(PATH_DATA_PUZZLE, DATA_PUZZLE_RES, kesulitan)
 
 func periksa_jawaban(jawaban_dipilih: String, pintu_node: Area2D) -> void:
 	var jawaban_benar = str(soal_aktif.get("jawaban", ""))

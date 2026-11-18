@@ -11,24 +11,52 @@
 [ext_resource type="PackedScene" uid="uid://c8popupconfirm" path="res://scenes/ui/popup_confirm.tscn" id="9_pconfirm"]
 [ext_resource type="PackedScene" uid="uid://crp465ngufl2m" path="res://scenes/ui/settings_panel.tscn" id="10_psetting"]
 [ext_resource type="PackedScene" uid="uid://c8infopanel" path="res://scenes/ui/info_panel.tscn" id="11_pinfo"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Certificate.png" id="12_certbtn"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/credits/sky_transition_bg.png" id="13_skybg"]
+[ext_resource type="PackedScene" uid="uid://c5certui00001" path="res://scenes/ui/certificate_ui.tscn" id="14_certui"]
+
+[sub_resource type="StyleBoxEmpty" id="sb_kosong"]
 
 [node name="Main_Menu" type="Control" unique_id=1277742784]
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_btxxm")
 
-[node name="BgMenu" type="TextureRect" parent="." unique_id=459557246]
+[node name="BackdropPan" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SkyTransitionBG" type="TextureRect" parent="BackdropPan"]
+texture_filter = 1
+layout_mode = 0
+offset_top = -1296.0
+offset_right = 1152.0
+offset_bottom = 0.0
+mouse_filter = 2
+texture = ExtResource("13_skybg")
+
+[node name="BgMenu" type="TextureRect" parent="BackdropPan" unique_id=459557246]
 layout_mode = 0
 offset_right = 2880.0
 offset_bottom = 1652.0
 scale = Vector2(0.4, 0.4)
+mouse_filter = 2
 texture = ExtResource("2_wb0q5")
 
 [node name="TombolMenu" type="MarginContainer" parent="." unique_id=1147864728]
 layout_mode = 0
 offset_left = 10.0
 offset_top = -8.0
-offset_right = 953.0
+offset_right = 1264.0
 offset_bottom = 294.0
 scale = Vector2(0.25, 0.25)
 pivot_offset = Vector2(36, 52)
@@ -38,22 +66,38 @@ layout_mode = 2
 
 [node name="BtnExit" type="Button" parent="TombolMenu/HBoxContainer" unique_id=529549590]
 layout_mode = 2
-focus_mode = 0
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/focus = SubResource("sb_kosong")
 icon = ExtResource("3_q85j6")
 flat = true
 script = ExtResource("8_anbtn")
 
 [node name="BtnSetting" type="Button" parent="TombolMenu/HBoxContainer" unique_id=729067482]
 layout_mode = 2
-focus_mode = 0
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/focus = SubResource("sb_kosong")
 icon = ExtResource("4_8g5eo")
 flat = true
 script = ExtResource("8_anbtn")
 
 [node name="BtnAbout" type="Button" parent="TombolMenu/HBoxContainer" unique_id=1194363765]
 layout_mode = 2
-focus_mode = 0
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/focus = SubResource("sb_kosong")
 icon = ExtResource("5_7suek")
+flat = true
+script = ExtResource("8_anbtn")
+
+[node name="BtnCertificate" type="Button" parent="TombolMenu/HBoxContainer" unique_id=1882461091]
+texture_filter = 1
+layout_mode = 2
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/focus = SubResource("sb_kosong")
+icon = ExtResource("12_certbtn")
 flat = true
 script = ExtResource("8_anbtn")
 
@@ -69,11 +113,13 @@ texture = ExtResource("6_otr3d")
 [node name="Start" type="LinkButton" parent="." unique_id=799992680]
 layout_mode = 0
 offset_left = 422.00003
-offset_top = 585.0
+offset_top = 576.0
 offset_right = 538.0
-offset_bottom = 608.0
+offset_bottom = 599.0
 scale = Vector2(3, 3)
+focus_mode = 2
 theme_override_fonts/font = ExtResource("7_8ekit")
+theme_override_styles/focus = SubResource("sb_kosong")
 text = " - TEKAN UNTUK MASUK -  "
 underline = 2
 
@@ -89,7 +135,14 @@ visible = false
 [node name="PopupTentang" parent="Popups" instance=ExtResource("11_pinfo")]
 visible = false
 
+[node name="PopupKonfirmasiTimpa" parent="Popups" instance=ExtResource("9_pconfirm")]
+visible = false
+
+[node name="CertificateUI" parent="." instance=ExtResource("14_certui")]
+visible = false
+
 [connection signal="pressed" from="TombolMenu/HBoxContainer/BtnExit" to="." method="_on_btn_exit_pressed"]
 [connection signal="pressed" from="TombolMenu/HBoxContainer/BtnSetting" to="." method="_on_btn_setting_pressed"]
 [connection signal="pressed" from="TombolMenu/HBoxContainer/BtnAbout" to="." method="_on_btn_about_pressed"]
+[connection signal="pressed" from="TombolMenu/HBoxContainer/BtnCertificate" to="." method="_on_btn_certificate_pressed"]
 [connection signal="pressed" from="Start" to="." method="_on_start_pressed"]

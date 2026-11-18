@@ -1,0 +1,228 @@
+[gd_scene format=3 uid="uid://c5certui00001"]
+
+[ext_resource type="Script" uid="uid://3yxjpx55e5sj" path="res://scripts/ui/certificate_ui.gd" id="1_cert_script"]
+[ext_resource type="Texture2D" uid="uid://bqa814bpiq67l" path="res://assets/lantai_5/ui/sertifikat_bg.png" id="2_cert_bg"]
+[ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="3_font"]
+[ext_resource type="Texture2D" uid="uid://c5bardekom001" path="res://assets/lantai_5/ui/bar_dekomposisi.png" id="5_bar_dekom"]
+[ext_resource type="Texture2D" uid="uid://c5barpola0002" path="res://assets/lantai_5/ui/bar_pola.png" id="6_bar_pola"]
+[ext_resource type="Texture2D" uid="uid://c5barabstr003" path="res://assets/lantai_5/ui/bar_abstraksi.png" id="7_bar_abstraksi"]
+[ext_resource type="Texture2D" uid="uid://c5baralgo0004" path="res://assets/lantai_5/ui/bar_algoritma.png" id="8_bar_algo"]
+
+[node name="CertificateUI" type="CanvasLayer"]
+layer = 92
+script = ExtResource("1_cert_script")
+
+[node name="DimOverlay" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.76)
+
+[node name="CenterContainer" type="CenterContainer" parent="DimOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CardRoot" type="TextureRect" parent="DimOverlay/CenterContainer"]
+texture_filter = 1
+custom_minimum_size = Vector2(1024, 572)
+layout_mode = 2
+texture = ExtResource("2_cert_bg")
+stretch_mode = 2
+
+[node name="Row_dekomposisi" type="Control" parent="DimOverlay/CenterContainer/CardRoot"]
+anchors_preset = 0
+offset_right = 1024.0
+offset_bottom = 572.0
+mouse_filter = 2
+
+[node name="LabelNilai" type="Label" parent="DimOverlay/CenterContainer/CardRoot/Row_dekomposisi"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 420.0
+offset_top = 186.0
+offset_right = 668.0
+offset_bottom = 216.0
+theme_override_colors/font_color = Color(0.05, 0.07, 0.13, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.13, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 34
+text = "100/100 POIN"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BarClip" type="Control" parent="DimOverlay/CenterContainer/CardRoot/Row_dekomposisi"]
+clip_contents = true
+anchors_preset = 0
+offset_left = 93.0
+offset_top = 216.0
+offset_right = 577.0
+offset_bottom = 244.0
+mouse_filter = 2
+
+[node name="BarFill" type="TextureRect" parent="DimOverlay/CenterContainer/CardRoot/Row_dekomposisi/BarClip"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 484.0
+offset_bottom = 28.0
+texture = ExtResource("5_bar_dekom")
+stretch_mode = 2
+mouse_filter = 2
+
+[node name="Row_pola" type="Control" parent="DimOverlay/CenterContainer/CardRoot"]
+anchors_preset = 0
+offset_right = 1024.0
+offset_bottom = 572.0
+mouse_filter = 2
+
+[node name="LabelNilai" type="Label" parent="DimOverlay/CenterContainer/CardRoot/Row_pola"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 420.0
+offset_top = 253.0
+offset_right = 668.0
+offset_bottom = 283.0
+theme_override_colors/font_color = Color(0.05, 0.07, 0.13, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.13, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 34
+text = "100/100 POIN"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BarClip" type="Control" parent="DimOverlay/CenterContainer/CardRoot/Row_pola"]
+clip_contents = true
+anchors_preset = 0
+offset_left = 93.0
+offset_top = 283.0
+offset_right = 577.0
+offset_bottom = 311.0
+mouse_filter = 2
+
+[node name="BarFill" type="TextureRect" parent="DimOverlay/CenterContainer/CardRoot/Row_pola/BarClip"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 484.0
+offset_bottom = 28.0
+texture = ExtResource("6_bar_pola")
+stretch_mode = 2
+mouse_filter = 2
+
+[node name="Row_abstraksi" type="Control" parent="DimOverlay/CenterContainer/CardRoot"]
+anchors_preset = 0
+offset_right = 1024.0
+offset_bottom = 572.0
+mouse_filter = 2
+
+[node name="LabelNilai" type="Label" parent="DimOverlay/CenterContainer/CardRoot/Row_abstraksi"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 420.0
+offset_top = 320.0
+offset_right = 668.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.05, 0.07, 0.13, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.13, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 34
+text = "100/100 POIN"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BarClip" type="Control" parent="DimOverlay/CenterContainer/CardRoot/Row_abstraksi"]
+clip_contents = true
+anchors_preset = 0
+offset_left = 93.0
+offset_top = 350.0
+offset_right = 577.0
+offset_bottom = 378.0
+mouse_filter = 2
+
+[node name="BarFill" type="TextureRect" parent="DimOverlay/CenterContainer/CardRoot/Row_abstraksi/BarClip"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 484.0
+offset_bottom = 28.0
+texture = ExtResource("7_bar_abstraksi")
+stretch_mode = 2
+mouse_filter = 2
+
+[node name="Row_algoritma" type="Control" parent="DimOverlay/CenterContainer/CardRoot"]
+anchors_preset = 0
+offset_right = 1024.0
+offset_bottom = 572.0
+mouse_filter = 2
+
+[node name="LabelNilai" type="Label" parent="DimOverlay/CenterContainer/CardRoot/Row_algoritma"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 420.0
+offset_top = 388.0
+offset_right = 668.0
+offset_bottom = 418.0
+theme_override_colors/font_color = Color(0.05, 0.07, 0.13, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.13, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 34
+text = "100/100 POIN"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BarClip" type="Control" parent="DimOverlay/CenterContainer/CardRoot/Row_algoritma"]
+clip_contents = true
+anchors_preset = 0
+offset_left = 93.0
+offset_top = 417.0
+offset_right = 577.0
+offset_bottom = 445.0
+mouse_filter = 2
+
+[node name="BarFill" type="TextureRect" parent="DimOverlay/CenterContainer/CardRoot/Row_algoritma/BarClip"]
+texture_filter = 1
+layout_mode = 0
+offset_right = 484.0
+offset_bottom = 28.0
+texture = ExtResource("8_bar_algo")
+stretch_mode = 2
+mouse_filter = 2
+
+[node name="LabelTanggal" type="Label" parent="DimOverlay/CenterContainer/CardRoot"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 656.0
+offset_top = 411.0
+offset_right = 958.0
+offset_bottom = 439.0
+theme_override_colors/font_color = Color(0.06, 0.08, 0.14, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.08, 0.14, 1)
+theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 28
+text = "Pabelan, 18 November 2026"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LabelTTD" type="Label" parent="DimOverlay/CenterContainer/CardRoot"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 706.0
+offset_top = 503.0
+offset_right = 932.0
+offset_bottom = 531.0
+theme_override_colors/font_color = Color(0.06, 0.08, 0.14, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.08, 0.14, 1)
+theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 28
+text = "Prof. Reza Auditzy"
+horizontal_alignment = 1
+vertical_alignment = 1

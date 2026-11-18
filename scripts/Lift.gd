@@ -168,6 +168,7 @@ func _on_interact() -> void:
 func _jalankan_sekuens_masuk_lift(mgr: ElevatorManager) -> void:
 	_sedang_animasi_masuk = true
 	interaction_enabled = false
+	ScoreManager.set_jeda_transisi(true)
 	var p: CharacterBody2D = player_di_dekat
 	if p == null and get_parent():
 		p = get_parent().get_node_or_null("Player") as CharacterBody2D

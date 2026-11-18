@@ -381,52 +381,50 @@ def midi_to_hz(midi: float) -> float:
 
 
 def synth_indoor_sneaker_footsteps() -> None:
-    """Synthesize 4 soft, natural indoor-sneaker footsteps on tile floor.
+    """Slice 4 real footstep clips from assets/audio/sfx/player/footstep_source.wav."""
+    src_path = os.path.join(SFX_PLAYER_DIR, "footstep_source.wav")
+    if os.path.isfile(src_path):
+        with wave.open(src_path, "rb") as wf:
+            sr_f = wf.getframerate()
+            nf_f = wf.getnframes()
+            sw_f = wf.getsampwidth()
+            raw_f = wf.readframes(nf_f)
+        if sw_f == 3:
+            samples = [int.from_bytes(raw_f[i * 3:i * 3 + 3], "little", signed=True) / 8388608.0 for i in range(nf_f)]
+        else:
+            samples = [struct.unpack_from("<h", raw_f, i * 2)[0] / 32768.0 for i in range(nf_f)]
+        idx1 = next(i for i in range(int(0.60 * sr_f), int(0.75 * sr_f)) if abs(samples[i]) > 0.008) - int(0.0025 * sr_f)
+        idx2 = next(i for i in range(int(2.10 * sr_f), int(2.25 * sr_f)) if abs(samples[i]) > 0.008) - int(0.0025 * sr_f)
 
-    Combines a cushioned low-mid sole thud (heel impact + sole roll) with
-    band-passed soft rubber/fabric contact noise (zero harsh high hiss or room ring).
-    """
-    specs = [
-        # (filename, seed, f_heel, f_floor, roll_delay, lp_alpha, dur)
-        ("sfx_footstep_01.wav", 9101, 142.0, 58.0, 0.018, 0.14, 0.095),
-        ("sfx_footstep_02.wav", 9102, 150.0, 62.0, 0.016, 0.16, 0.090),
-        ("sfx_footstep_03.wav", 9103, 136.0, 55.0, 0.020, 0.13, 0.098),
-        ("sfx_footstep_04.wav", 9104, 156.0, 64.0, 0.015, 0.17, 0.088),
-    ]
-    for fname, seed, f_start, f_end, roll_dt, alpha, dur in specs:
-        rng = random.Random(seed)
-        n = int(dur * SR)
-        buf = [0.0] * n
-        lp1 = 0.0
-        lp2 = 0.0
-        hp_prev = 0.0
-        phase = 0.0
-        for i in range(n):
-            t = i / SR
-            # 1. Cushioned sneaker heel thud + sole weight
-            freq = f_end + (f_start - f_end) * math.exp(-t * 52.0)
-            phase += freq / SR
-            thud_env = min(1.0, t / 0.003) * math.exp(-t * 42.0)
-            thud = (0.78 * math.sin(2.0 * math.pi * phase) + 0.22 * math.sin(4.0 * math.pi * phase) * math.exp(-t * 75.0)) * thud_env
+        def _make_clip(start_idx: int, dur_s: float, pitch_factor: float, target_peak: float):
+            n_out = int(dur_s * sr_f)
+            clip = []
+            for i in range(n_out):
+                src_pos = start_idx + i * pitch_factor
+                i0 = int(src_pos)
+                frac = src_pos - i0
+                v = (samples[i0] * (1.0 - frac) + samples[i0 + 1] * frac) if (i0 + 1 < nf_f) else 0.0
+                t = i / sr_f
+                env = min(1.0, t / 0.002) * min(1.0, (dur_s - t) / 0.030)
+                clip.append(v * env)
+            pk = max(abs(x) for x in clip) or 1.0
+            scale = target_peak / pk
+            return [max(-1.0, min(1.0, x * scale)) for x in clip]
 
-            # 2. Soft rubber-on-tile contact (band-passed noise: heel touch + sole roll, no harsh highs)
-            raw_n = rng.uniform(-1.0, 1.0)
-            lp1 = (1.0 - alpha) * lp1 + alpha * raw_n
-            lp2 = (1.0 - alpha) * lp2 + alpha * lp1
-            bp = lp2 - 0.88 * hp_prev
-            hp_prev = lp2
-
-            heel_tap = min(1.0, t / 0.0025) * math.exp(-t * 68.0)
-            t_roll = max(0.0, t - roll_dt)
-            sole_roll = (min(1.0, t_roll / 0.006) * math.exp(-t_roll * 55.0)) if t >= roll_dt else 0.0
-            rubber = bp * (0.65 * heel_tap + 0.45 * sole_roll)
-
-            # Smooth tail window
-            tail_w = min(1.0, (dur - t) / 0.015)
-            buf[i] = (0.58 * thud + 0.42 * rubber) * tail_w
-
-        dst = os.path.join(SFX_PLAYER_DIR, fname)
-        save_synth_wav(buf, None, dst, rms_db=-22.5, peak_db=-8.5)
+        for fname, st, dur_s, pf, pk_t in [
+            ("sfx_footstep_01.wav", idx1, 0.21, 1.00, 0.50),
+            ("sfx_footstep_02.wav", idx2, 0.22, 1.00, 0.50),
+            ("sfx_footstep_03.wav", idx1, 0.21, 0.98, 0.47),
+            ("sfx_footstep_04.wav", idx2, 0.22, 1.02, 0.48),
+        ]:
+            c = _make_clip(st, dur_s, pf, pk_t)
+            out_p = os.path.join(SFX_PLAYER_DIR, fname)
+            with wave.open(out_p, "wb") as wf_out:
+                wf_out.setnchannels(1)
+                wf_out.setsampwidth(2)
+                wf_out.setframerate(sr_f)
+                wf_out.writeframes(b"".join(struct.pack("<h", int(round(x * 32767.0))) for x in c))
+        return
 
 
 def warm_pluck(t: float, freq: float, dur: float, bright: float = 0.6) -> float:
@@ -756,6 +754,86 @@ def synth_bgm_algoritma(ffmpeg_exe: str) -> None:
     save_synth_ogg(ffmpeg_exe, buf_l, buf_r, os.path.join(BGM_DIR, "bgm_lantai_algoritma.ogg"), -19.5)
 
 
+def synth_bgm_hasil(ffmpeg_exe: str) -> None:
+    """76 BPM, 8 bars (~25.26s): warm, peaceful, reflective executive-room evaluation BGM."""
+    bpm = 76.0
+    beat = 60.0 / bpm
+    n = int(round(32 * beat * SR))
+    buf_l = [0.0] * n
+    buf_r = [0.0] * n
+
+    # Warm, soothing major-7th / add9 progression: Fmaj7 -> Em7 -> Dm9 -> Cmaj7 (then Fmaj7 -> G6 -> Em7 -> Am9)
+    chords = [
+        (53, 57, 60, 64, 67),  # Fmaj9
+        (52, 55, 59, 62, 67),  # Em7
+        (50, 53, 57, 60, 64),  # Dm9
+        (48, 52, 55, 59, 62),  # Cmaj9
+        (53, 57, 60, 64, 69),  # Fmaj7(13)
+        (55, 59, 62, 64, 67),  # G6
+        (52, 55, 59, 62, 64),  # Em7(add11)
+        (57, 60, 64, 67, 71),  # Am9
+    ]
+    bass_roots = [41, 40, 38, 36, 41, 43, 40, 45]
+    bell_melody = [
+        72, 76, 79, 76, 74, 71, 67, 71,
+        69, 72, 76, 74, 72, 67, 64, 67,
+        69, 72, 77, 76, 74, 71, 67, 74,
+        76, 74, 72, 71, 69, 72, 76, 72,
+    ]
+
+    for bar in range(8):
+        c = chords[bar]
+        root = bass_roots[bar]
+        bar_t = bar * 4.0 * beat
+        bar_i0 = int(bar_t * SR)
+        bar_dur = 4.0 * beat
+
+        # Lush warm stereo pad
+        for k in range(int(bar_dur * SR)):
+            t = k / SR
+            idx = (bar_i0 + k) % n
+            for note in c:
+                pl, pr = soft_pad_tone(t, midi_to_hz(note), bar_dur)
+                buf_l[idx] += pl * 0.062
+                buf_r[idx] += pr * 0.062
+
+        # Gentle Rhodes/celesta arpeggio & peaceful melody (8 eighth-notes per bar)
+        for step in range(8):
+            st = bar_t + step * 0.5 * beat
+            i0 = int(st * SR)
+            arp_note = c[step % len(c)]
+            arp_dur = 0.65 * beat
+            pan = 0.36 if step % 2 == 0 else 0.64
+            for k in range(int(arp_dur * SR)):
+                v = warm_pluck(k / SR, midi_to_hz(arp_note), arp_dur, bright=0.25) * 0.10
+                idx = (i0 + k) % n
+                buf_l[idx] += v * (1.0 - pan)
+                buf_r[idx] += v * pan
+
+            # Expressive slow bell melody on beats 0, 1.5, 2, 3
+            if step in (0, 3, 4, 6):
+                m_note = bell_melody[(bar * 4 + (step // 2)) % len(bell_melody)]
+                mdur = 0.95 * beat
+                for k in range(int(mdur * SR)):
+                    v = warm_pluck(k / SR, midi_to_hz(m_note), mdur, bright=0.38) * 0.12
+                    idx = (i0 + k) % n
+                    buf_l[idx] += v * 0.52
+                    buf_r[idx] += v * 0.48
+
+            # Warm sustained bass on beat 0 and beat 2
+            if step in (0, 4):
+                b_note = root if step == 0 else root + 7
+                bdur = 1.8 * beat
+                for k in range(int(bdur * SR)):
+                    v = soft_bass(k / SR, midi_to_hz(b_note), bdur) * 0.19
+                    idx = (i0 + k) % n
+                    buf_l[idx] += v
+                    buf_r[idx] += v
+
+    apply_loop_delay_stereo(buf_l, buf_r, 0.5 * beat, feedback=0.26)
+    save_synth_ogg(ffmpeg_exe, buf_l, buf_r, os.path.join(BGM_DIR, "bgm_lantai_hasil.ogg"), -20.5)
+
+
 def synth_ambience(ffmpeg_exe: str) -> None:
     dur = 8.0
     n = int(dur * SR)
@@ -920,6 +998,46 @@ def synth_missing_sfx() -> None:
         bv_r[i] = (lp * 0.4 - shimmer * 0.85) * env
     save_synth_wav(bv_l, bv_r, os.path.join(SFX_WORLD_DIR, "sfx_bodyguard_vanish.wav"), rms_db=-18.5, peak_db=-2.0)
 
+    # sfx_cert_throw: crisp paper flutter + airy whoosh arc across the desk
+    n_ct = int(0.36 * SR)
+    ct_l = [0.0] * n_ct
+    ct_r = [0.0] * n_ct
+    lp_c = 0.0
+    prev_c = 0.0
+    for i in range(n_ct):
+        t = i / SR
+        u = t / 0.36
+        w_n = rng.uniform(-1.0, 1.0)
+        lp_c = 0.74 * lp_c + 0.26 * w_n
+        bp_c = lp_c - 0.86 * prev_c
+        prev_c = lp_c
+        flutter = 0.65 + 0.35 * math.sin(2.0 * math.pi * 24.0 * t)
+        env = math.sin(u * math.pi) ** 1.15
+        glide = math.sin(2.0 * math.pi * (340.0 + 280.0 * math.sin(u * math.pi)) * t) * 0.18
+        val = (bp_c * flutter * 0.65 + glide) * env
+        ct_l[i] = val * (0.65 - 0.25 * u)
+        ct_r[i] = val * (0.35 + 0.25 * u)
+    save_synth_wav(ct_l, ct_r, os.path.join(SFX_WORLD_DIR, "sfx_cert_throw.wav"), rms_db=-18.0, peak_db=-2.0)
+
+    # sfx_cert_land: crisp paper settle tap + warm golden chord shimmer
+    n_cl = int(0.52 * SR)
+    cl_l = [0.0] * n_cl
+    cl_r = [0.0] * n_cl
+    lp_l = 0.0
+    for i in range(n_cl):
+        t = i / SR
+        lp_l = 0.82 * lp_l + 0.18 * rng.uniform(-1.0, 1.0)
+        tap = lp_l * math.exp(-t * 48.0) * 0.55 + soft_kick(t) * 0.35
+        chime = (
+            warm_pluck(t, 523.25, 0.45, 0.4) * 0.32
+            + (warm_pluck(t - 0.04, 659.25, 0.44, 0.4) * 0.32 if t >= 0.04 else 0.0)
+            + (warm_pluck(t - 0.08, 783.99, 0.42, 0.45) * 0.36 if t >= 0.08 else 0.0)
+            + (warm_pluck(t - 0.12, 1046.50, 0.38, 0.5) * 0.40 if t >= 0.12 else 0.0)
+        )
+        cl_l[i] = tap + chime * 0.95
+        cl_r[i] = tap * 0.92 + chime
+    save_synth_wav(cl_l, cl_r, os.path.join(SFX_WORLD_DIR, "sfx_cert_land.wav"), rms_db=-17.5, peak_db=-1.8)
+
     # Puzzle SFX
     # sfx_wire_grab: light terminal plug pick
     s = make_mono_tone(0.11, lambda t, d: warm_pluck(t, 420.0 + 220.0 * (t / d), d, 0.6))
@@ -1050,6 +1168,7 @@ def generate_missing_assets(ffmpeg_exe: str) -> None:
     synth_bgm_pola(ffmpeg_exe)
     synth_bgm_abstraksi(ffmpeg_exe)
     synth_bgm_algoritma(ffmpeg_exe)
+    synth_bgm_hasil(ffmpeg_exe)
     synth_ambience(ffmpeg_exe)
     synth_missing_sfx()
 

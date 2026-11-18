@@ -80,7 +80,7 @@ func _apakah_ada_ui_interaksi_terbuka() -> bool:
 	if cs:
 		for nama_ui in [
 			"FuseboxUI", "KatrolUI", "DecompositionTreeUI",
-			"hologram_detail", "BukuUI", "KomputerUI", "KeypadUI", "WhiteboardUI", "ArcadeUI"
+			"hologram_detail", "BukuUI", "KomputerUI", "KeypadUI", "WhiteboardUI", "ArcadeUI", "CertificateUI"
 		]:
 			var found := cs.find_child(nama_ui, true, false)
 			if found and "visible" in found and found.visible:
@@ -185,7 +185,7 @@ func _process(delta: float) -> void:
 	var cs := get_tree().current_scene
 	var sp := cs.scene_file_path if cs else ""
 	var sp_lower := sp.to_lower()
-	var di_main_menu := sp == "" or sp_lower.ends_with("main_menu.tscn") or sp_lower.ends_with("prolog_scene.tscn")
+	var di_main_menu := sp == "" or sp_lower.ends_with("main_menu.tscn") or sp_lower.ends_with("prolog_scene.tscn") or sp_lower.ends_with("credit_scene.tscn")
 
 	# Jika di main menu atau sedang pause, sembunyikan hint
 	if di_main_menu or _sedang_pause:
@@ -304,25 +304,34 @@ func _on_btn_hint_pressed() -> void:
 	var kunci := str(info.get("kunci", "umum"))
 	var teks := str(info.get("teks", ""))
 
-	# Mekanik hint: sekali dibuka di stage/stasiun yang sama, klik lagi tidak mengurangi poin
-	if ScoreManager.has_method("gunakan_hint_berkunci"):
+	# Mekanik hint: hint umum/navigasi gratis; hint spesifik puzzle hanya dipotong sekali per stasiun
+	var gratis: bool = ScoreManager.has_method("apakah_hint_gratis") and ScoreManager.apakah_hint_gratis(kunci)
+	if not gratis:
+		if ScoreManager.has_method("gunakan_hint_berkunci"):
+			ScoreManager.gunakan_hint_berkunci(kunci)
+		elif ScoreManager.has_method("gunakan_clue"):
+			ScoreManager.gunakan_clue()
+	elif ScoreManager.has_method("gunakan_hint_berkunci"):
 		ScoreManager.gunakan_hint_berkunci(kunci)
-	elif ScoreManager.has_method("gunakan_clue"):
-		ScoreManager.gunakan_clue()
 
 	_bekukan_player(true)
 	_sedang_dialog_hint = true
+	ScoreManager.set_jeda_cutscene(true)
 
 	if dialogue_box and dialogue_box.has_method("tampilkan_dialog"):
 		dialogue_box.tampilkan_dialog("Prof Reza Auditzy", teks, _on_dialog_hint_ditutup)
 	else:
 		_sedang_dialog_hint = false
+		if not Global.sedang_cutscene:
+			ScoreManager.set_jeda_cutscene(false)
 		_bekukan_player(false)
 
 func _on_dialog_hint_ditutup() -> void:
 	if not _sedang_dialog_hint:
 		return
 	_sedang_dialog_hint = false
+	if not Global.sedang_cutscene:
+		ScoreManager.set_jeda_cutscene(false)
 	_bekukan_player(false)
 
 func _bekukan_player(bekukan: bool) -> void:
@@ -456,7 +465,7 @@ func perbarui_visibilitas_scene(scene_path: String = "") -> void:
 	if sp == "" and get_tree().current_scene:
 		sp = get_tree().current_scene.scene_file_path
 	var sp_lower := sp.to_lower()
-	var non_gameplay := sp == "" or sp_lower.ends_with("main_menu.tscn") or sp_lower.ends_with("prolog_scene.tscn")
+	var non_gameplay := sp == "" or sp_lower.ends_with("main_menu.tscn") or sp_lower.ends_with("prolog_scene.tscn") or sp_lower.ends_with("credit_scene.tscn")
 	atur_hud_aktif(not non_gameplay)
 
 func _apakah_tombol_pause_ditekan(event: InputEvent) -> bool:

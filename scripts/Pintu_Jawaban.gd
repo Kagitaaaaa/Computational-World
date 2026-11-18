@@ -130,11 +130,14 @@ func _pilih_pintu_ini() -> void:
 		if player_di_dekat.has_node("AnimatedSprite2D"):
 			player_di_dekat.get_node("AnimatedSprite2D").play("move_up")
 
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.01).timeout
+	ScoreManager.set_jeda_transisi(true)
+	await get_tree().create_timer(0.39).timeout
 
 	if manager_ruangan and manager_ruangan.has_method("periksa_jawaban"):
 		manager_ruangan.periksa_jawaban(nilai_jawaban, self)
 	else:
+		ScoreManager.set_jeda_transisi(false)
 		push_warning("Manager ruangan tidak ditemukan untuk memeriksa jawaban pada " + name)
 		if player_di_dekat:
 			player_di_dekat.set_physics_process(true)

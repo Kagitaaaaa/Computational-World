@@ -17,6 +17,7 @@ const BGM_LANTAI_DEKOMPOSISI: AudioStream = preload("res://assets/audio/bgm/bgm_
 const BGM_LANTAI_POLA: AudioStream = preload("res://assets/audio/bgm/bgm_lantai_pola.ogg")
 const BGM_LANTAI_ABSTRAKSI: AudioStream = preload("res://assets/audio/bgm/bgm_lantai_abstraksi.ogg")
 const BGM_LANTAI_ALGORITMA: AudioStream = preload("res://assets/audio/bgm/bgm_lantai_algoritma.ogg")
+const BGM_LANTAI_HASIL: AudioStream = preload("res://assets/audio/bgm/bgm_lantai_hasil.ogg")
 
 const AMB_LOBBY_ROOM: AudioStream = preload("res://assets/audio/ambience/amb_lobby_room.ogg")
 const AMB_TECH_HUM: AudioStream = preload("res://assets/audio/ambience/amb_tech_hum.ogg")
@@ -40,6 +41,11 @@ const SFX_STREAMS: Dictionary = {
 	"elevator_move": preload("res://assets/audio/sfx/world/sfx_elevator_move.wav"),
 	"sofa_sit": preload("res://assets/audio/sfx/world/sfx_sofa_sit.wav"),
 	"bodyguard_vanish": preload("res://assets/audio/sfx/world/sfx_bodyguard_vanish.wav"),
+	"cert_throw": preload("res://assets/audio/sfx/world/sfx_cert_throw.wav"),
+	"cert_land": preload("res://assets/audio/sfx/world/sfx_cert_land.wav"),
+	"comic_shock": preload("res://assets/audio/sfx/world/sfx_comic_shock.wav"),
+	"dramatic_dun": preload("res://assets/audio/sfx/world/sfx_dramatic_dun.wav"),
+	"comic_prank": preload("res://assets/audio/sfx/world/sfx_comic_prank.wav"),
 	"wire_grab": preload("res://assets/audio/sfx/puzzle/sfx_wire_grab.wav"),
 	"wire_connect": preload("res://assets/audio/sfx/puzzle/sfx_wire_connect.wav"),
 	"power_on": preload("res://assets/audio/sfx/puzzle/sfx_power_on.wav"),
@@ -82,6 +88,7 @@ var lantai1_lift_opened: bool = false
 
 var sedang_cutscene: bool = false
 var _frame_tutup_dialog: int = -10
+var main_menu_intro_dari_credits: bool = false
 
 # Tutorial & Cutscene progress flags
 var tutorial_lorong_awal_done: bool = false
@@ -148,6 +155,40 @@ func _ready() -> void:
 	_bangun_transition_ui()
 	_bangun_pause_ui()
 	_hubungkan_ducking_dialog()
+
+func _exit_tree() -> void:
+	for tw in [_tween_bgm, _tween_amb, _tween_duck, _tween_shake, _tween_fade, _tween_banner]:
+		if tw and tw.is_running():
+			tw.kill()
+	for p: AudioStreamPlayer in [_bgm_a, _bgm_b, _amb_a, _amb_b] + _sfx_pool + _ui_pool:
+		if p and is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	for k in _loop_players.keys():
+		var lp := _loop_players.get(k) as AudioStreamPlayer
+		if lp and is_instance_valid(lp):
+			lp.stop()
+			lp.stream = null
+	_loop_players.clear()
+
+func muat_data_json_kesulitan(path_json: String, fallback_res: JSON, kesulitan: String) -> Array:
+	var data: Variant = null
+	if FileAccess.file_exists(path_json):
+		var file := FileAccess.open(path_json, FileAccess.READ)
+		if file != null:
+			var parsed: Variant = JSON.parse_string(file.get_as_text())
+			file.close()
+			if typeof(parsed) == TYPE_DICTIONARY:
+				data = parsed
+	if typeof(data) != TYPE_DICTIONARY and fallback_res != null and typeof(fallback_res.data) == TYPE_DICTIONARY:
+		data = (fallback_res.data as Dictionary).duplicate(true)
+	if typeof(data) == TYPE_DICTIONARY and (data as Dictionary).has(kesulitan):
+		var arr: Variant = (data as Dictionary).get(kesulitan, [])
+		if arr is Array:
+			return (arr as Array).duplicate(true)
+	if typeof(data) != TYPE_DICTIONARY:
+		push_error("File/resource puzzle tidak valid atau tidak ditemukan: " + path_json)
+	return []
 
 func _siapkan_audio_players() -> void:
 	if _bgm_a == null:
@@ -512,6 +553,12 @@ func _perbarui_audio_untuk_scene(scene_path: String) -> void:
 	elif "algoritma_room.tscn" in sp:
 		mainkan_bgm(BGM_LANTAI_ALGORITMA, -4.0, 1.1)
 		mainkan_ambience(AMB_TECH_HUM, -6.0, 1.1)
+	elif "hasil_room.tscn" in sp or "lantai_5" in sp:
+		mainkan_bgm(BGM_LANTAI_HASIL, -3.0, 1.1)
+		mainkan_ambience(AMB_LOBBY_ROOM, -7.0, 1.1)
+	elif "credit_scene.tscn" in sp:
+		mainkan_bgm(BGM_LANTAI_HASIL, -3.5, 0.9)
+		hentikan_ambience(0.6)
 	elif "lift_room.tscn" in sp:
 		mainkan_ambience(AMB_LOBBY_ROOM, -6.0, 1.0)
 		var aktif := _bgm_aktif()
@@ -546,7 +593,7 @@ func _process(_delta: float) -> void:
 		_perbarui_audio_untuk_scene(sp)
 		if _pause_menu_layer and _pause_menu_layer.has_method("perbarui_visibilitas_scene"):
 			_pause_menu_layer.perbarui_visibilitas_scene(sp)
-		if not _sedang_transisi_manual and sp != "" and not sp.ends_with("main_menu.tscn") and not sp.ends_with("prolog_scene.tscn"):
+		if not _sedang_transisi_manual and sp != "" and not sp.ends_with("main_menu.tscn") and not sp.ends_with("prolog_scene.tscn") and not sp.ends_with("credit_scene.tscn"):
 			_mainkan_fade_masuk_dan_judul(sp)
 
 func get_player_name() -> String:
@@ -582,7 +629,10 @@ func reset_progres_baru() -> void:
 	tutorial_ui_buku_done = false
 	tutorial_ui_komputer_done = false
 	tutorial_ui_keypad_done = false
-	ScoreManager.batalkan_stage()
+	if ScoreManager.has_method("reset_semua_skor"):
+		ScoreManager.reset_semua_skor()
+	else:
+		ScoreManager.batalkan_stage()
 
 
 func apakah_lantai_tutorial() -> bool:
@@ -661,7 +711,7 @@ func _bangun_transition_ui() -> void:
 	_label_subtitle.add_theme_constant_override("shadow_offset_y", 2)
 	vbox.add_child(_label_subtitle)
 
-func transisi_ke_scene(scene_path: String, door_target: String = "", durasi_fade: float = 0.38) -> void:
+func transisi_ke_scene(scene_path: String, door_target: String = "", durasi_fade: float = 0.38, warna_fade: Color = Color.BLACK) -> void:
 	if scene_path == "":
 		return
 	_sedang_transisi_manual = true
@@ -676,7 +726,7 @@ func transisi_ke_scene(scene_path: String, door_target: String = "", durasi_fade
 
 	if _tween_fade and _tween_fade.is_running():
 		_tween_fade.kill()
-	_fade_rect.color.a = 0.0
+	_fade_rect.color = Color(warna_fade.r, warna_fade.g, warna_fade.b, 0.0)
 	_tween_fade = create_tween()
 	_tween_fade.tween_property(_fade_rect, "color:a", 1.0, durasi_fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await _tween_fade.finished
@@ -919,11 +969,15 @@ func _dapatkan_info_judul_scene(scene_path: String) -> Dictionary:
 		floor_title = "LANTAI 3"
 	elif "lantai_4_hard" in sp_lower:
 		floor_title = "LANTAI 4"
+	elif "lantai_5" in sp_lower:
+		floor_title = "LANTAI 5"
 
 	if fname == "prolog_scene.tscn":
 		return {"title": "", "subtitle": ""}
 	elif fname == "lobby_room.tscn":
 		return {"title": "GEDUNG PUSAT", "subtitle": "Lobby Resepsionis"}
+	elif fname == "hasil_room.tscn":
+		return {"title": "LANTAI 5", "subtitle": "Ruang Pengumuman Hasil"}
 	elif fname == "main_room.tscn":
 		var subtitle_lorong := "Lorong " + floor_title.capitalize()
 		return {"title": floor_title, "subtitle": subtitle_lorong}

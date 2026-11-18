@@ -24,6 +24,14 @@ ScoreManager="*uid://bo2b5dhjab6jt"
 
 enabled=PackedStringArray("res://addons/dialogue_manager/plugin.cfg")
 
+[display]
+
+window/size/viewport_width=1152
+window/size/viewport_height=648
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
 [input]
 
 move_up={
@@ -67,3 +75,4 @@ pause={
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)

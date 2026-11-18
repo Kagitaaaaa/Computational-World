@@ -21,7 +21,7 @@ var zoom_max: Vector2 = Vector2(1.5, 1.5)
 var zoom_speed: Vector2 = Vector2(0.1, 0.1)
 
 var _footstep_player: AudioStreamPlayer = null
-var _footstep_timer: float = 0.04
+var _footstep_timer: float = 0.02
 
 func _ready() -> void:
 	if cam:
@@ -35,13 +35,13 @@ func _siapkan_footstep_player() -> void:
 	var rnd := AudioStreamRandomizer.new()
 	for s in FOOTSTEP_CLIPS:
 		rnd.add_stream(-1, s)
-	rnd.random_pitch_semitones = 0.8
-	rnd.random_volume_offset_db = 1.5
+	rnd.random_pitch_semitones = 0.4
+	rnd.random_volume_offset_db = 0.8
 
 	_footstep_player = AudioStreamPlayer.new()
 	_footstep_player.name = "FootstepPlayer"
 	_footstep_player.bus = &"SFX"
-	_footstep_player.volume_db = -7.5
+	_footstep_player.volume_db = -5.5
 	_footstep_player.max_polyphony = 4
 	_footstep_player.stream = rnd
 	add_child(_footstep_player)
@@ -104,11 +104,25 @@ func _buat_bayangan_pixel() -> void:
 	add_child(bayangan)
 	move_child(bayangan, 0)
 
+func _process(delta: float) -> void:
+	if is_physics_processing():
+		return
+	if anim and anim.is_playing() and String(anim.animation).begins_with("move_"):
+		_footstep_timer -= delta
+		if _footstep_timer <= 0.0:
+			if _footstep_player:
+				_footstep_player.volume_db = -5.5
+				_footstep_player.pitch_scale = 1.0
+				_footstep_player.play()
+			_footstep_timer = 0.36
+	else:
+		_footstep_timer = 0.02
+
 func _physics_process(delta: float) -> void:
 	if is_sitting:
 		velocity = Vector2.ZERO
 		anim.speed_scale = 1.0
-		_footstep_timer = 0.04
+		_footstep_timer = 0.02
 		var sit_anim: String = "sit_" + arah_terakhir
 		if anim.sprite_frames and anim.sprite_frames.has_animation(sit_anim):
 			anim.play(sit_anim)
@@ -117,7 +131,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("action"):
 		velocity = Vector2.ZERO
 		anim.speed_scale = 1.0
-		_footstep_timer = 0.04
+		_footstep_timer = 0.02
 		anim.play("action_" + arah_terakhir)
 		move_and_slide()
 		return
@@ -145,13 +159,13 @@ func _physics_process(delta: float) -> void:
 		_footstep_timer -= delta
 		if _footstep_timer <= 0.0:
 			if _footstep_player:
-				_footstep_player.volume_db = -6.0 if sedang_sprint else -7.5
-				_footstep_player.pitch_scale = 1.07 if sedang_sprint else 1.0
+				_footstep_player.volume_db = -4.0 if sedang_sprint else -5.5
+				_footstep_player.pitch_scale = 1.06 if sedang_sprint else 1.0
 				_footstep_player.play()
 			_footstep_timer = 0.21 if sedang_sprint else 0.36
 	else:
 		anim.play("idle_" + arah_terakhir)
-		_footstep_timer = 0.04
+		_footstep_timer = 0.02
 	
 	move_and_slide()
 

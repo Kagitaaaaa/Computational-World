@@ -17,18 +17,13 @@ uniform float softness = 0.01;
 uniform float border_reach = 10.0;
 uniform float feather = 26.0;
 
-float luma(sampler2D tex, vec2 uv) {
-	vec3 c = texture(tex, clamp(uv, vec2(0.0), vec2(1.0))).rgb;
+float luma_rgb(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
-}
-
-float darkness(sampler2D tex, vec2 uv) {
-	return 1.0 - smoothstep(dark_threshold, dark_threshold + softness, luma(tex, uv));
 }
 
 void fragment() {
 	vec4 tex_col = texture(TEXTURE, UV);
-	float l = dot(tex_col.rgb, vec3(0.299, 0.587, 0.114));
+	float l = luma_rgb(tex_col.rgb);
 	float self_dark = 1.0 - smoothstep(dark_threshold, dark_threshold + softness, l);
 	float is_border_tone = 1.0 - smoothstep(border_threshold, border_threshold + softness, l);
 
@@ -43,7 +38,10 @@ void fragment() {
 		for (int i = 0; i < 8; i++) {
 			float a = float(i) * 0.7853982;
 			vec2 off = vec2(cos(a), sin(a)) * reach_uv * k;
-			max_dark_near = max(max_dark_near, darkness(TEXTURE, UV + off));
+			// Sample TEXTURE directly inside fragment() to stay compatible with Compatibility/GLES3.
+			vec3 near_col = texture(TEXTURE, clamp(UV + off, vec2(0.0), vec2(1.0))).rgb;
+			float near_dark = 1.0 - smoothstep(dark_threshold, dark_threshold + softness, luma_rgb(near_col));
+			max_dark_near = max(max_dark_near, near_dark);
 		}
 	}
 

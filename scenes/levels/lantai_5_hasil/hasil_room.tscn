@@ -1,0 +1,474 @@
+[gd_scene format=3 uid="uid://c5hasilroom01"]
+
+[ext_resource type="Script" path="res://scripts/Lantai5_Manager.gd" id="1_mgr"]
+[ext_resource type="Texture2D" uid="uid://b7ur0x7s8aklo" path="res://assets/lantai_5/world/map_hasil_bg.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/map_hasil_overlay.png" id="3_ovl"]
+[ext_resource type="Texture2D" uid="uid://pbytwcr2irx0" path="res://assets/lantai_5/world/prof_full_idle_sheet.png" id="4_prof"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/meja_direktur.png" id="5_desk"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/lemari_piala_kiri.png" id="6_shelf_l"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/lemari_piala_kanan.png" id="7_shelf_r"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/tanaman_kiri_atas.png" id="8_plant_tl"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/tanaman_kanan_atas.png" id="9_plant_tr"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/tanaman_kiri_bawah.png" id="10_plant_bl"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/sofa_horizontal.png" id="11_sofa_h"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/sofa_vertikal.png" id="12_sofa_v"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/meja_kopi.png" id="13_table"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/lift_interior.png" id="14_lift_int"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/lift_door_left.png" id="15_lift_dl"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/lift_door_right.png" id="16_lift_dr"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/lift_frame_overlay.png" id="17_lift_fr"]
+[ext_resource type="Texture2D" path="res://assets/lantai_5/world/sertifikat_terbang.png" id="18_cert_fly"]
+[ext_resource type="Script" path="res://scripts/LobbyInteractable.gd" id="19_interact"]
+[ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="20_player"]
+[ext_resource type="PackedScene" uid="uid://c5certui00001" path="res://scenes/ui/certificate_ui.tscn" id="21_cert_ui"]
+[ext_resource type="Texture2D" uid="uid://c5kursiprof01" path="res://assets/lantai_5/world/kursi_prof.png" id="22_kursi_prof"]
+
+[sub_resource type="AtlasTexture" id="Atlas_prof_0"]
+atlas = ExtResource("4_prof")
+region = Rect2(0, 0, 90, 138)
+
+[sub_resource type="AtlasTexture" id="Atlas_prof_1"]
+atlas = ExtResource("4_prof")
+region = Rect2(90, 0, 90, 138)
+
+[sub_resource type="AtlasTexture" id="Atlas_prof_2"]
+atlas = ExtResource("4_prof")
+region = Rect2(180, 0, 90, 138)
+
+[sub_resource type="AtlasTexture" id="Atlas_prof_3"]
+atlas = ExtResource("4_prof")
+region = Rect2(270, 0, 90, 138)
+
+[sub_resource type="AtlasTexture" id="Atlas_prof_4"]
+atlas = ExtResource("4_prof")
+region = Rect2(360, 0, 90, 138)
+
+[sub_resource type="SpriteFrames" id="SF_prof_kursi"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_prof_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_prof_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_prof_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_prof_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_prof_4")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="Shape_desk"]
+size = Vector2(450, 102)
+
+[sub_resource type="RectangleShape2D" id="Shape_kursi_prof"]
+size = Vector2(96, 90)
+
+[sub_resource type="RectangleShape2D" id="Shape_prof_interact"]
+size = Vector2(260, 84)
+
+[sub_resource type="RectangleShape2D" id="Shape_shelf_l"]
+size = Vector2(201, 72)
+
+[sub_resource type="RectangleShape2D" id="Shape_shelf_r"]
+size = Vector2(159, 72)
+
+[sub_resource type="RectangleShape2D" id="Shape_plant_top"]
+size = Vector2(51, 51)
+
+[sub_resource type="RectangleShape2D" id="Shape_plant_bl"]
+size = Vector2(51, 51)
+
+[sub_resource type="RectangleShape2D" id="Shape_sofa_h"]
+size = Vector2(246, 76)
+
+[sub_resource type="RectangleShape2D" id="Shape_sofa_v"]
+size = Vector2(78, 180)
+
+[sub_resource type="RectangleShape2D" id="Shape_meja_kopi"]
+size = Vector2(156, 78)
+
+[sub_resource type="RectangleShape2D" id="Shape_lift_interact"]
+size = Vector2(130, 82)
+
+[sub_resource type="RectangleShape2D" id="Shape_wall_top_win"]
+size = Vector2(1128, 42)
+
+[sub_resource type="RectangleShape2D" id="Shape_wall_lift_pil_l"]
+size = Vector2(54, 255)
+
+[sub_resource type="RectangleShape2D" id="Shape_wall_lift_back"]
+size = Vector2(144, 30)
+
+[sub_resource type="RectangleShape2D" id="Shape_wall_lift_pil_r"]
+size = Vector2(48, 198)
+
+[sub_resource type="RectangleShape2D" id="Shape_wall_left"]
+size = Vector2(44, 680)
+
+[sub_resource type="RectangleShape2D" id="Shape_wall_intercom"]
+size = Vector2(24, 140)
+
+[sub_resource type="RectangleShape2D" id="Shape_wall_right"]
+size = Vector2(44, 710)
+
+[sub_resource type="RectangleShape2D" id="Shape_wall_bot_l"]
+size = Vector2(594, 36)
+
+[sub_resource type="RectangleShape2D" id="Shape_wall_bot_r"]
+size = Vector2(600, 36)
+
+[sub_resource type="RectangleShape2D" id="Shape_wall_ent_side"]
+size = Vector2(30, 110)
+
+[sub_resource type="RectangleShape2D" id="Shape_wall_ent_bot"]
+size = Vector2(320, 36)
+
+[node name="HasilRoom" type="Node2D"]
+script = ExtResource("1_mgr")
+
+[node name="BackgroundHitam" type="ColorRect" parent="."]
+z_index = -5
+offset_left = -3000.0
+offset_top = -3000.0
+offset_right = 5000.0
+offset_bottom = 4000.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+metadata/_edit_lock_ = true
+
+[node name="MapHasilBG" type="Sprite2D" parent="."]
+z_index = -2
+texture_filter = 1
+position = Vector2(768, 534)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_bg")
+metadata/_edit_lock_ = true
+
+[node name="WallOverlay" type="Sprite2D" parent="MapHasilBG"]
+z_index = 10
+z_as_relative = false
+texture_filter = 1
+texture = ExtResource("3_ovl")
+metadata/_edit_lock_ = true
+
+[node name="MaskBawah" type="ColorRect" parent="MapHasilBG/WallOverlay"]
+z_index = 10
+z_as_relative = false
+offset_left = -2000.0
+offset_top = 352.0
+offset_right = 2000.0
+offset_bottom = 2000.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="MaskKiri" type="ColorRect" parent="MapHasilBG/WallOverlay"]
+z_index = 10
+z_as_relative = false
+offset_left = -2000.0
+offset_top = -2000.0
+offset_right = -508.0
+offset_bottom = 2000.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="MaskKanan" type="ColorRect" parent="MapHasilBG/WallOverlay"]
+z_index = 10
+z_as_relative = false
+offset_left = 508.0
+offset_top = -2000.0
+offset_right = 2000.0
+offset_bottom = 2000.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="LiftArea" type="Node2D" parent="."]
+
+[node name="LiftInterior" type="Sprite2D" parent="LiftArea"]
+z_index = -1
+texture_filter = 1
+position = Vector2(1335, 165)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("14_lift_int")
+
+[node name="LiftDoorLeft" type="Sprite2D" parent="LiftArea"]
+z_index = 0
+texture_filter = 1
+position = Vector2(1302, 165)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("15_lift_dl")
+
+[node name="LiftDoorRight" type="Sprite2D" parent="LiftArea"]
+z_index = 0
+texture_filter = 1
+position = Vector2(1368, 165)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_lift_dr")
+
+[node name="LiftFrameOverlay" type="Sprite2D" parent="LiftArea"]
+z_index = 1
+texture_filter = 1
+position = Vector2(1326, 150)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("17_lift_fr")
+
+[node name="LiftInteract" type="Area2D" parent="."]
+position = Vector2(1335, 248)
+script = ExtResource("19_interact")
+prompt_text = "[Tekan F] Lift"
+prompt_offset = Vector2(0, -148)
+auto_y_sort = false
+interaction_enabled = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LiftInteract"]
+shape = SubResource("Shape_lift_interact")
+
+[node name="ProfRezaNPC" type="Node2D" parent="."]
+z_index = 0
+position = Vector2(723, 348)
+
+[node name="KursiSprite" type="Sprite2D" parent="ProfRezaNPC"]
+z_index = -1
+texture_filter = 1
+position = Vector2(0, -12)
+texture = ExtResource("22_kursi_prof")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="ProfRezaNPC"]
+texture_filter = 1
+sprite_frames = SubResource("SF_prof_kursi")
+animation = &"idle"
+
+[node name="MejaDirektur" type="StaticBody2D" parent="."]
+z_index = 1
+position = Vector2(711, 412.5)
+
+[node name="Sprite2D" type="Sprite2D" parent="MejaDirektur"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("5_desk")
+
+[node name="CollisionDesk" type="CollisionShape2D" parent="MejaDirektur"]
+position = Vector2(0, 33)
+shape = SubResource("Shape_desk")
+
+[node name="CollisionKursiProf" type="CollisionShape2D" parent="MejaDirektur"]
+position = Vector2(12, -61.5)
+shape = SubResource("Shape_kursi_prof")
+
+[node name="ProfInteract" type="Area2D" parent="."]
+position = Vector2(723, 516)
+script = ExtResource("19_interact")
+prompt_text = "[Tekan F] Lihat Sertifikat"
+prompt_offset = Vector2(0, -172)
+auto_y_sort = false
+interaction_enabled = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ProfInteract"]
+shape = SubResource("Shape_prof_interact")
+
+[node name="LemariPialaKiri" type="StaticBody2D" parent="."]
+z_index = 1
+position = Vector2(306, 259.5)
+
+[node name="Sprite2D" type="Sprite2D" parent="LemariPialaKiri"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("6_shelf_l")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LemariPialaKiri"]
+position = Vector2(0, 58.5)
+shape = SubResource("Shape_shelf_l")
+
+[node name="LemariPialaKanan" type="StaticBody2D" parent="."]
+z_index = 1
+position = Vector2(1042.5, 259.5)
+
+[node name="Sprite2D" type="Sprite2D" parent="LemariPialaKanan"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("7_shelf_r")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LemariPialaKanan"]
+position = Vector2(0, 58.5)
+shape = SubResource("Shape_shelf_r")
+
+[node name="TanamanKiriAtas" type="StaticBody2D" parent="."]
+z_index = 1
+position = Vector2(163.5, 276)
+
+[node name="Sprite2D" type="Sprite2D" parent="TanamanKiriAtas"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("8_plant_tl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TanamanKiriAtas"]
+position = Vector2(3, 34.5)
+shape = SubResource("Shape_plant_top")
+
+[node name="TanamanKananAtas" type="StaticBody2D" parent="."]
+z_index = 1
+position = Vector2(1161, 276)
+
+[node name="Sprite2D" type="Sprite2D" parent="TanamanKananAtas"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("9_plant_tr")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TanamanKananAtas"]
+position = Vector2(-1.5, 34.5)
+shape = SubResource("Shape_plant_top")
+
+[node name="SofaHorizontal" type="StaticBody2D" parent="."]
+z_index = 1
+position = Vector2(255, 499.5)
+
+[node name="Sprite2D" type="Sprite2D" parent="SofaHorizontal"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("11_sofa_h")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SofaHorizontal"]
+position = Vector2(0, 12)
+shape = SubResource("Shape_sofa_h")
+
+[node name="SofaVertikal" type="StaticBody2D" parent="."]
+z_index = 1
+position = Vector2(126, 649.5)
+
+[node name="Sprite2D" type="Sprite2D" parent="SofaVertikal"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("12_sofa_v")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SofaVertikal"]
+position = Vector2(0, 6)
+shape = SubResource("Shape_sofa_v")
+
+[node name="MejaKopi" type="StaticBody2D" parent="."]
+z_index = 1
+position = Vector2(274.5, 633)
+
+[node name="Sprite2D" type="Sprite2D" parent="MejaKopi"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("13_table")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MejaKopi"]
+position = Vector2(0, 15)
+shape = SubResource("Shape_meja_kopi")
+
+[node name="TanamanKiriBawah" type="StaticBody2D" parent="."]
+z_index = 1
+position = Vector2(120, 816)
+
+[node name="Sprite2D" type="Sprite2D" parent="TanamanKiriBawah"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("10_plant_bl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TanamanKiriBawah"]
+position = Vector2(0, 30)
+shape = SubResource("Shape_plant_bl")
+
+[node name="FlyingCert" type="Node2D" parent="."]
+visible = false
+z_index = 6
+position = Vector2(723, 489)
+
+[node name="CertShadow" type="Polygon2D" parent="FlyingCert"]
+position = Vector2(0, 9)
+color = Color(0, 0, 0, 0.32)
+polygon = PackedVector2Array(-27, 0, -18, -7, 18, -7, 27, 0, 18, 7, -18, 7)
+
+[node name="CertSprite" type="Sprite2D" parent="FlyingCert"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("18_cert_fly")
+
+[node name="Spawn_Masuk" type="Marker2D" parent="."]
+position = Vector2(747, 876)
+
+[node name="Player" parent="." instance=ExtResource("20_player")]
+z_index = 2
+position = Vector2(747, 876)
+scale = Vector2(0.5, 0.5)
+
+[node name="Wall_TopWindow" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_TopWindow"]
+position = Vector2(624, 288)
+shape = SubResource("Shape_wall_top_win")
+
+[node name="Wall_LiftPillarLeft" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_LiftPillarLeft"]
+position = Vector2(1233, 187.5)
+shape = SubResource("Shape_wall_lift_pil_l")
+
+[node name="Wall_LiftBack" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_LiftBack"]
+position = Vector2(1335, 198)
+shape = SubResource("Shape_wall_lift_back")
+
+[node name="Wall_LiftPillarRight" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_LiftPillarRight"]
+position = Vector2(1426.5, 159)
+shape = SubResource("Shape_wall_lift_pil_r")
+
+[node name="Wall_Left" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_Left"]
+position = Vector2(27.5, 607.5)
+shape = SubResource("Shape_wall_left")
+
+[node name="CollisionIntercom" type="CollisionShape2D" parent="Wall_Left"]
+position = Vector2(27.5, 405)
+shape = SubResource("Shape_wall_intercom")
+
+[node name="Wall_Right" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_Right"]
+position = Vector2(1516, 592.5)
+shape = SubResource("Shape_wall_right")
+
+[node name="Wall_BottomLeft" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_BottomLeft"]
+position = Vector2(300, 984)
+shape = SubResource("Shape_wall_bot_l")
+
+[node name="Wall_BottomRight" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_BottomRight"]
+position = Vector2(1200, 984)
+shape = SubResource("Shape_wall_bot_r")
+
+[node name="Wall_EntLeft" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_EntLeft"]
+position = Vector2(591, 996)
+shape = SubResource("Shape_wall_ent_side")
+
+[node name="Wall_EntRight" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_EntRight"]
+position = Vector2(906, 996)
+shape = SubResource("Shape_wall_ent_side")
+
+[node name="Wall_EntBottom" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_EntBottom"]
+position = Vector2(748.5, 1041)
+shape = SubResource("Shape_wall_ent_bot")
+
+[node name="CertificateUI" parent="." instance=ExtResource("21_cert_ui")]

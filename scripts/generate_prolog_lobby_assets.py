@@ -636,9 +636,9 @@ def build_clean_lobby_bg(lobby: Image.Image) -> Image.Image:
 
 def build_lobby_wall_overlay(bg: Image.Image) -> Image.Image:
     """
-    Create a 1024x686 foreground wall-border overlay that only contains the outer
+    Create a 1024x686 foreground wall-border overlay that contains the outer
     left, right, and bottom wall rims (z_index = 10) and is 100% transparent inside
-    the room (32 <= x <= 991, y < 644), preventing any black pixels on NPCs or furniture.
+    the room, preventing any black pixels on NPCs or furniture.
     """
     w, h = bg.size
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -646,9 +646,9 @@ def build_lobby_wall_overlay(bg: Image.Image) -> Image.Image:
     opx = overlay.load()
     for y in range(h):
         for x in range(w):
-            is_left_wall = x <= 31
-            is_right_wall = x >= 992
-            is_bot_wall = (y >= 644 and (x < 413 or x > 610)) or (y >= 674)
+            is_left_wall = (x <= 31) or (x <= 42 and (y < 240 or y > 528))
+            is_right_wall = x >= 982
+            is_bot_wall = (y >= 634 and (x < 413 or x > 610)) or (y >= 674)
             if is_left_wall or is_right_wall or is_bot_wall:
                 opx[x, y] = bpx[x, y]
     return overlay
