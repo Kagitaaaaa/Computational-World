@@ -1,5 +1,5 @@
 074be9f7e871dfbc28f549d432fdadac
-::res://::1794979079
+::res://::1794979085
 default_bus_layout.tres::AudioBusLayout::5792940210549082329::1794979085::0::1::::<><><>0<>0<><>::
 README.md::TextFile::-1::1794288861::0::1::::<><><>0<>0<><>::
 ::res://addons/::1791893988
@@ -132,11 +132,11 @@ bgm_prolog_lobby.ogg::AudioStreamOggVorbis::5247555020825947555::1794939182::179
 ::res://assets/audio/sfx/::1794939158
 alarm_jumpscare.wav::AudioStreamWAV::4826003127171344536::1794931898::1794851992::1::::<><><>0<>0<>4e80168f91bc547c2f99ce65d1df66b0<>res://.godot/imported/alarm_jumpscare.wav-50bac3caf063d9595291ff04bf039891.sample::
 speaker_chime.wav::AudioStreamWAV::7398479515937011954::1794931898::1794851992::1::::<><><>0<>0<>ea84a5e638d55a0f6392d47f9696eee5<>res://.godot/imported/speaker_chime.wav-6805d3e6a0dc59e86d99d3b9991a8649.sample::
-::res://assets/audio/sfx/player/::1794939426
-sfx_footstep_01.wav::AudioStreamWAV::6327973296176020293::1794939182::1794939426::1::::<><><>0<>0<>d157bfb39d430e3cae7222c76296d7b7<>res://.godot/imported/sfx_footstep_01.wav-2a22ecb195f7a3e52b177690686f6298.sample::
-sfx_footstep_02.wav::AudioStreamWAV::8620276434844907151::1794939182::1794939426::1::::<><><>0<>0<>a1c8c5212ba8f3c509b1fd7f967029b7<>res://.godot/imported/sfx_footstep_02.wav-a2b558e473980d7744a73d064275eb06.sample::
-sfx_footstep_03.wav::AudioStreamWAV::8525827752807804713::1794939183::1794939426::1::::<><><>0<>0<>9c36c6828194a6fdf7bea808c8584fa1<>res://.godot/imported/sfx_footstep_03.wav-5d495a432f2196cc0384537450664a73.sample::
-sfx_footstep_04.wav::AudioStreamWAV::2154136666949182790::1794939183::1794939426::1::::<><><>0<>0<>0c5213a3adcf6e3f358fb6ea2efe20e8<>res://.godot/imported/sfx_footstep_04.wav-712e75f5dbfc93be8bc37d45354d8548.sample::
+::res://assets/audio/sfx/player/::1794983508
+sfx_footstep_01.wav::AudioStreamWAV::6327973296176020293::1794983474::1794983505::1::::<><><>0<>0<>d157bfb39d430e3cae7222c76296d7b7<>res://.godot/imported/sfx_footstep_01.wav-2a22ecb195f7a3e52b177690686f6298.sample::
+sfx_footstep_02.wav::AudioStreamWAV::8620276434844907151::1794983474::1794983506::1::::<><><>0<>0<>a1c8c5212ba8f3c509b1fd7f967029b7<>res://.godot/imported/sfx_footstep_02.wav-a2b558e473980d7744a73d064275eb06.sample::
+sfx_footstep_03.wav::AudioStreamWAV::8525827752807804713::1794983474::1794983507::1::::<><><>0<>0<>9c36c6828194a6fdf7bea808c8584fa1<>res://.godot/imported/sfx_footstep_03.wav-5d495a432f2196cc0384537450664a73.sample::
+sfx_footstep_04.wav::AudioStreamWAV::2154136666949182790::1794983474::1794983506::1::::<><><>0<>0<>0c5213a3adcf6e3f358fb6ea2efe20e8<>res://.godot/imported/sfx_footstep_04.wav-712e75f5dbfc93be8bc37d45354d8548.sample::
 ::res://assets/audio/sfx/puzzle/::1794939908
 sfx_answer_correct.wav::AudioStreamWAV::3892226338473543336::1794939185::1794939426::1::::<><><>0<>0<>20b65b12d56b459b9788bc07aa6221ad<>res://.godot/imported/sfx_answer_correct.wav-e588a6d079b6cb3c78a0d7a3ec1d1091.sample::
 sfx_answer_wrong.wav::AudioStreamWAV::7283413696194794303::1794939186::1794939426::1::::<><><>0<>0<>611e26b4db5e774bb3b89143f00de595<>res://.godot/imported/sfx_answer_wrong.wav-4e49e445a26f45b84912e390560fcaee.sample::
@@ -206,11 +206,11 @@ sfx_sofa_sit.wav::AudioStreamWAV::3230394860604866850::1794939250::1794939425::1
 ::res://assets/background/bg_awal/::1791894681
 BG Menu.png::CompressedTexture2D::143432332945074431::1791894679::1791894681::1::::<><><>0<>0<>65b22aa188fb238017e3eade57d733d4<>res://.godot/imported/BG Menu.png-690597b956fb5ab3aaae1d52e4dfaec3.ctex::
 ::res://assets/characters/::1791893929
-::res://assets/characters/main_character/::1794934374
+::res://assets/characters/main_character/::1794983271
 MC_Action.png::CompressedTexture2D::6946240286308276057::1794292367::1794292401::1::::<><><>0<>0<>9f15bc6d3b74746dcd97c325db9c85f7<>res://.godot/imported/MC_Action.png-866cd7fb6521187ae87fb6a27ac49560.ctex::
 MC_Idle.png::CompressedTexture2D::7447485911058772357::1794292367::1794292401::1::::<><><>0<>0<>59461b0bb5acb36941ff072fa01b0d92<>res://.godot/imported/MC_Idle.png-0543ba062807a04fea4c289c9de6f5ec.ctex::
 MC_Move.png::CompressedTexture2D::9116758737637891987::1794292367::1794292401::1::::<><><>0<>0<>1dadf094b9b3bcbb65364cd404fd9365<>res://.godot/imported/MC_Move.png-545d325eb50a9bd1f021b5b4bdb6305a.ctex::
-MC_Sit.png::CompressedTexture2D::7775614350326982902::1794931898::1794926953::1::::<><><>0<>0<>b9a19745bbcc580f2302a1af45a266ef<>res://.godot/imported/MC_Sit.png-f8e505f17edae7ec92eb3ad5fb829286.ctex::
+MC_Sit.png::CompressedTexture2D::7775614350326982902::1794983226::1794983270::1::::<><><>0<>0<>b9a19745bbcc580f2302a1af45a266ef<>res://.godot/imported/MC_Sit.png-f8e505f17edae7ec92eb3ad5fb829286.ctex::
 ::res://assets/characters/main_character/splash_art/::1794936573
 mc_idle.png::CompressedTexture2D::3389624538815291923::1794936574::1794934879::1::::<><><>0<>0<>c8973bb47bfcf5e67b8073acb720dc71<>res://.godot/imported/mc_idle.png-f7f7bbb40151e34489cb603806cbd8f0.ctex::
 ::res://assets/characters/side_characters_npc/::1794934374
@@ -249,12 +249,12 @@ Pixeltype.ttf::FontFile::7391887799993767914::1794470329::1794470382::1::::<><><
 ::res://assets/lobby/::1794850149
 ::res://assets/lobby/ui/::1794855865
 form_pendaftaran_bg.png::CompressedTexture2D::5365435937303873242::1794931898::1794855865::1::::<><><>0<>0<>4e0aca7a9e79b69a8af40fa1442212b6<>res://.godot/imported/form_pendaftaran_bg.png-70abce2a57295e3d06de53697c6023bc.ctex::
-::res://assets/lobby/world/::1794931905
+::res://assets/lobby/world/::1794983270
 karpet_merah.png::CompressedTexture2D::5202188115262706544::1794931897::1794889322::1::::<><><>0<>0<>7141bf553edcfdcad84d314d1d2b9f37<>res://.godot/imported/karpet_merah.png-2aa2d0a0548819e6eea0001df8645dee.ctex::
 lukisan_dinding.png::CompressedTexture2D::148937276329736826::1794931897::1794889322::1::::<><><>0<>0<>0bfb189f34eea0504d92189ddb0132f0<>res://.godot/imported/lukisan_dinding.png-e57ecf85b4edff6271b711db6e6a577c.ctex::
-map_lobby_bg.png::CompressedTexture2D::6499914024209108555::1794931897::1794926953::1::::<><><>0<>0<>7f9dfe886b4f877d85df42a9ed5ab750<>res://.godot/imported/map_lobby_bg.png-54b0781a65ff756385c7b8f1e4498b5a.ctex::
+map_lobby_bg.png::CompressedTexture2D::6499914024209108555::1794985071::1794985216::1::::<><><>0<>0<>7f9dfe886b4f877d85df42a9ed5ab750<>res://.godot/imported/map_lobby_bg.png-54b0781a65ff756385c7b8f1e4498b5a.ctex::
 map_lobby_overlay.png::CompressedTexture2D::3389607510168623817::1794931897::1794931504::1::::<><><>0<>0<>58070c0826e734b4dc5d2b4fe25596d6<>res://.godot/imported/map_lobby_overlay.png-71cca22200a9c559c0a2ed2f94a6cc7e.ctex::
-mc_sit_lobby.png::CompressedTexture2D::5167446527081038714::1794931898::1794926953::1::::<><><>0<>0<>36511d51ad0cc300c95ca5353c1109bf<>res://.godot/imported/mc_sit_lobby.png-ea577a28a7125ae8fcde8f1548a980e1.ctex::
+mc_sit_lobby.png::CompressedTexture2D::5167446527081038714::1794983225::1794983270::1::::<><><>0<>0<>36511d51ad0cc300c95ca5353c1109bf<>res://.godot/imported/mc_sit_lobby.png-ea577a28a7125ae8fcde8f1548a980e1.ctex::
 meja_resepsionis.png::CompressedTexture2D::6078974141212919870::1794931897::1794931905::1::::<><><>0<>0<>9a6ad8e005504714a50459b9289461b1<>res://.godot/imported/meja_resepsionis.png-78e78c7b83b11ad638c36350c5f1ad34.ctex::
 meja_tunggu.png::CompressedTexture2D::2039535779077241618::1794931898::1794889322::1::::<><><>0<>0<>21f3d34247c4586cf690143f7a8e161c<>res://.godot/imported/meja_tunggu.png-ab90e16894679450e75bb389cb344715.ctex::
 pintu_ujian.png::CompressedTexture2D::1663133979245603832::1794931898::1794889322::1::::<><><>0<>0<>9b0aa6cf15e9a41cc9e2cf88e1cd79b7<>res://.godot/imported/pintu_ujian.png-b3006df5425c5bf480080e017ae5c08a.ctex::
@@ -467,7 +467,7 @@ README.txt::TextFile::-1::1791655110::0::1::::<><><>0<>0<><>::
 ::res://scenes/characters/::1791655110
 ::res://scenes/characters/npc/::1793173655
 ::res://scenes/characters/player/::1793119902
-Player.gd::GDScript::5403105535987606668::1794939644::0::1::::<>CharacterBody2D<><>0<>0<><>::
+Player.gd::GDScript::5403105535987606668::1794983449::0::1::::<>CharacterBody2D<><>0<>0<><>::
 Player.tscn::PackedScene::3399041420768532886::1794850806::0::1::::<><><>0<>0<><>::uid://ci8kmg0i1fl0g::::res://scenes/characters/player/Player.gd<>uid://c572teow6qemb::::res://assets/characters/main_character/MC_Action.png<>uid://dedvafvfyem0d::::res://assets/characters/main_character/MC_Idle.png<>uid://d25hxjg8q03fr::::res://assets/characters/main_character/MC_Move.png<>res://assets/characters/main_character/MC_Sit.png
 ::res://scenes/levels/::1794855612
 ::res://scenes/levels/lantai_1_tutorial/::1794388156
@@ -511,7 +511,7 @@ room_1_listrik.tscn::PackedScene::631496464893751823::1794855612::0::1::::<><><>
 room_2_katrol.tscn::PackedScene::631496464937537561::1794855612::0::1::::<><><>0<>0<><>::uid://ddrq1mybre6g3::::res://assets/tileset/Map_Room_1_Lantai 1.png<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://b52g6ogn58w5f::::res://scripts/Pintu.gd<>uid://dnjldskysvar8::::res://scripts/ElevatorManager.gd<>uid://c3mesinkatrol::::res://scenes/objects/MesinKatrol.tscn<>uid://c1rakserver::::res://scenes/objects/RakServer.tscn<>uid://c1rakgear::::res://scenes/objects/RakGear.tscn<>uid://c1mejasamping::::res://scenes/objects/MejaSamping.tscn<>uid://bcbgslr085lx1::::res://scripts/DarkOverlay.gd
 room_3_akses.tscn::PackedScene::631496464970001074::1794855612::0::1::::<><><>0<>0<><>::uid://ddrq1mybre6g3::::res://assets/tileset/Map_Room_1_Lantai 1.png<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://b52g6ogn58w5f::::res://scripts/Pintu.gd<>uid://dnjldskysvar8::::res://scripts/ElevatorManager.gd<>uid://c4mejakeycard::::res://scenes/objects/MejaKeycard.tscn<>uid://c1lemaribuku::::res://scenes/objects/LemariBuku.tscn<>uid://b2hq387l80doh::::res://scenes/objects/TanamanSudut.tscn<>uid://c1rakserver::::res://scenes/objects/RakServer.tscn<>uid://ctlchkiw6xant::::res://scenes/objects/KursiDirektur.tscn<>uid://bcbgslr085lx1::::res://scripts/DarkOverlay.gd
 ::res://scenes/levels/lobby/::1794851146
-lobby_room.tscn::PackedScene::6551122527714636684::1794931989::0::1::::<><><>0<>0<><>::res://scripts/LobbyManager.gd<>res://assets/lobby/world/map_lobby_bg.png<>res://assets/lobby/world/lukisan_dinding.png<>res://assets/lobby/world/karpet_merah.png<>res://assets/lobby/world/meja_resepsionis.png<>res://assets/lobby/world/sofa_tunggu.png<>res://assets/lobby/world/meja_tunggu.png<>res://assets/lobby/world/tanaman_lobby.png<>res://assets/lobby/world/pintu_ujian.png<>res://assets/characters/side_characters_npc/resepsionis/idle/resepsionis_idle_sheet.png<>res://assets/characters/side_characters_npc/npc/npc_wanita_idle_sheet.png<>res://assets/characters/side_characters_npc/npc/npc_pria_idle_sheet.png<>res://scripts/LobbyInteractable.gd<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://c0regformui01::::res://scenes/ui/registration_form_ui.tscn
+lobby_room.tscn::PackedScene::6551122527714636684::1794985176::0::1::::<><><>0<>0<><>::res://scripts/LobbyManager.gd<>res://assets/lobby/world/map_lobby_bg.png<>res://assets/lobby/world/lukisan_dinding.png<>res://assets/lobby/world/karpet_merah.png<>res://assets/lobby/world/meja_resepsionis.png<>res://assets/lobby/world/sofa_tunggu.png<>res://assets/lobby/world/meja_tunggu.png<>res://assets/lobby/world/tanaman_lobby.png<>res://assets/lobby/world/pintu_ujian.png<>res://assets/characters/side_characters_npc/resepsionis/idle/resepsionis_idle_sheet.png<>res://assets/characters/side_characters_npc/npc/npc_wanita_idle_sheet.png<>res://assets/characters/side_characters_npc/npc/npc_pria_idle_sheet.png<>res://assets/lobby/world/mc_sit_lobby.png<>res://scripts/LobbyInteractable.gd<>uid://boorylhx44c6y::::res://scenes/characters/player/Player.tscn<>uid://c0regformui01::::res://scenes/ui/registration_form_ui.tscn<>res://assets/lobby/world/map_lobby_overlay.png
 ::res://scenes/levels/prolog/::1794851019
 prolog_scene.tscn::PackedScene::1664992202381376342::1794929166::0::1::::<><><>0<>0<><>::res://scripts/PrologScene.gd<>uid://ddkxku1xhuqyk::::res://assets/fonts/Pixeltype.ttf<>uid://dedvafvfyem0d::::res://assets/characters/main_character/MC_Idle.png<>uid://c572teow6qemb::::res://assets/characters/main_character/MC_Action.png
 ::res://scenes/objects/::1794326220
@@ -577,7 +577,7 @@ Lantai3_Manager.gd::GDScript::3403118667760638416::1794926751::0::1::::<>Node2D<
 Lantai4_Manager.gd::GDScript::8537742885921008061::1794934686::0::1::::<>Node2D<><>0<>0<><>::
 Lift.gd::GDScript::4008111855725739588::1794939704::0::1::::<>InteractableObject<><>0<>0<><>::
 LobbyInteractable.gd::GDScript::4952987926853604062::1794852000::0::1::::<>InteractableObject<><>0<>0<><>::
-LobbyManager.gd::GDScript::15048330048459170::1794939676::0::1::::<>Node2D<><>0<>0<><>::
+LobbyManager.gd::GDScript::15048330048459170::1794983939::0::1::::<>Node2D<><>0<>0<><>::
 main_menu.gd::GDScript::5164789335733811187::1794939588::0::1::::<>Control<><>0<>0<><>::
 MesinKatrol.gd::GDScript::8357376129500774887::1794855661::0::1::::<>InteractableObject<><>0<>0<><>::
 MonitorDiagnosis.gd::GDScript::4040266955360485704::1794855809::0::1::::<>InteractableObject<><>0<>0<><>::
@@ -594,7 +594,7 @@ SecurityDoor.gd::GDScript::54263039186501331::1794939826::0::1::::<>Node2D<><>0<
 TanamanSudut.gd::GDScript::8852393849677560438::1794322622::0::1::::<>Node2D<><>0<>0<><>::
 WhiteboardObject.gd::GDScript::4650848855713265267::1794157393::0::1::::<>InteractableObject<><>0<>0<><>::
 WhiteboardUI.gd::GDScript::5914884985436252980::1794939813::0::1::::<>CanvasLayer<><>0<>0<><>::
-::res://scripts/__pycache__/::1793783732
+::res://scripts/__pycache__/::1794983474
 ::res://scripts/ui/::1794851991
 AnimatedButton.gd::GDScript::7055151267420845333::1794939554::0::1::::<>Button<><>0<>0<><>::
 dialogue_box.gd::GDScript::3102531922141950139::1794939664::0::1::::<>CanvasLayer<><>0<>0<><>::

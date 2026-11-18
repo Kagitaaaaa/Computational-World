@@ -187,16 +187,16 @@ size = Vector2(980, 44)
 size = Vector2(32, 660)
 
 [sub_resource type="RectangleShape2D" id="Shape_wall_bot_left"]
-size = Vector2(396, 28)
+size = Vector2(414, 28)
 
 [sub_resource type="RectangleShape2D" id="Shape_wall_bot_right"]
-size = Vector2(404, 28)
+size = Vector2(414, 28)
 
 [sub_resource type="RectangleShape2D" id="Shape_ent_side"]
 size = Vector2(20, 48)
 
 [sub_resource type="RectangleShape2D" id="Shape_ent_bot"]
-size = Vector2(200, 18)
+size = Vector2(200, 28)
 
 [node name="LobbyRoom" type="Node2D"]
 script = ExtResource("1_mgr")
@@ -382,8 +382,10 @@ shape = SubResource("Shape_npc_pria_area")
 visible = false
 z_index = 3
 texture_filter = 1
-position = Vector2(96, 451)
+position = Vector2(95, 440)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("13_mc_sit")
+hframes = 5
 
 [node name="KursiTunggu" type="Area2D" parent="."]
 position = Vector2(122, 492)
@@ -429,43 +431,43 @@ shape = SubResource("Shape_wall_top")
 [node name="Wall_Left" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_Left"]
-position = Vector2(-2, 343)
+position = Vector2(26, 343)
 shape = SubResource("Shape_wall_side")
 
 [node name="Wall_Right" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_Right"]
-position = Vector2(1026, 343)
+position = Vector2(998, 343)
 shape = SubResource("Shape_wall_side")
 
 [node name="Wall_BottomLeft" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_BottomLeft"]
-position = Vector2(210, 712)
+position = Vector2(206, 658)
 shape = SubResource("Shape_wall_bot_left")
 
 [node name="Wall_BottomRight" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_BottomRight"]
-position = Vector2(798, 712)
+position = Vector2(817, 658)
 shape = SubResource("Shape_wall_bot_right")
 
 [node name="Wall_EntLeft" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_EntLeft"]
-position = Vector2(398, 720)
+position = Vector2(403, 666)
 shape = SubResource("Shape_ent_side")
 
 [node name="Wall_EntRight" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_EntRight"]
-position = Vector2(604, 720)
+position = Vector2(620, 666)
 shape = SubResource("Shape_ent_side")
 
 [node name="Wall_EntBottom" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wall_EntBottom"]
-position = Vector2(512, 742)
+position = Vector2(512, 676)
 shape = SubResource("Shape_ent_bot")
 
 [node name="RegistrationFormUI" parent="." instance=ExtResource("16_form")]

@@ -95,6 +95,7 @@ var tutorial_pola_hologram_done: bool = false
 var tutorial_abstraksi_masuk_done: bool = false
 var tutorial_algoritma_masuk_done: bool = false
 var tutorial_algoritma_arcade_done: bool = false
+var tutorial_lift1_done: bool = false
 var tutorial_ui_diagnosis_done: bool = false
 var tutorial_ui_fusebox_done: bool = false
 var tutorial_ui_katrol_done: bool = false
@@ -572,6 +573,7 @@ func reset_progres_baru() -> void:
 	tutorial_abstraksi_masuk_done = false
 	tutorial_algoritma_masuk_done = false
 	tutorial_algoritma_arcade_done = false
+	tutorial_lift1_done = false
 	tutorial_ui_diagnosis_done = false
 	tutorial_ui_fusebox_done = false
 	tutorial_ui_katrol_done = false

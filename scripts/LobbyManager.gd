@@ -36,6 +36,7 @@ const SFX_CHIME: AudioStream = preload("res://assets/audio/sfx/speaker_chime.wav
 var _stage: LobbyStage = LobbyStage.INTRO
 var _pintu_terbuka: bool = false
 var _sedang_transisi_keluar: bool = false
+var _sit_anim_time: float = 0.0
 
 func _ready() -> void:
 	Global.mainkan_bgm()
@@ -71,8 +72,11 @@ func _ready() -> void:
 	_hubungkan_sinyal()
 	_mulai_intro_lobby()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_perbarui_y_sort_objek()
+	if mc_sitting_sprite and mc_sitting_sprite.visible and mc_sitting_sprite.hframes > 1:
+		_sit_anim_time += delta * 4.5
+		mc_sitting_sprite.frame = int(_sit_anim_time) % mc_sitting_sprite.hframes
 
 func _perbarui_y_sort_objek() -> void:
 	if not player:
@@ -268,8 +272,10 @@ func _on_kursi_tunggu_interacted(_obj: Node) -> void:
 		player.mulai_duduk("right")
 	_set_player_visual_visible(false)
 	if player:
-		player.global_position = Vector2(96.0, 451.0)
+		player.global_position = Vector2(95.0, 440.0)
 	if mc_sitting_sprite:
+		_sit_anim_time = 0.0
+		mc_sitting_sprite.frame = 0
 		mc_sitting_sprite.visible = true
 
 	await get_tree().create_timer(0.65).timeout

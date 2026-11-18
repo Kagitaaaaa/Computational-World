@@ -474,13 +474,18 @@ def extract_mc_sit_lobby(lobby_idle: Image.Image, lobby_sit: Image.Image) -> Ima
 
 def create_mc_sit_sheet(mc_sit_lobby: Image.Image) -> Image.Image:
     fw, fh = 145, 238
+    sheet = Image.new("RGBA", (fw * 10, fh), (0, 0, 0, 0))
+    if mc_sit_lobby.width == fw * 5 and mc_sit_lobby.height == fh:
+        for i in range(5):
+            fr = mc_sit_lobby.crop((i * fw, 0, (i + 1) * fw, fh))
+            sheet.paste(fr, (i * fw, 0))
+            sheet.paste(fr.transpose(Image.Transpose.FLIP_LEFT_RIGHT), ((i + 5) * fw, 0))
+        return sheet
     sit_2x = mc_sit_lobby.resize((mc_sit_lobby.width * 2, mc_sit_lobby.height * 2), Image.Resampling.NEAREST)
     canvas = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
     px = max(0, (fw - sit_2x.width) // 2)
     py = max(0, (fh - sit_2x.height) // 2)
     canvas.alpha_composite(sit_2x, (px, py))
-
-    sheet = Image.new("RGBA", (fw * 10, fh), (0, 0, 0, 0))
     flipped = canvas.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     for i in range(5):
         sheet.paste(canvas, (i * fw, 0))
@@ -492,24 +497,112 @@ def build_clean_lobby_bg(lobby: Image.Image) -> Image.Image:
     bg = lobby.copy().convert("RGBA")
     bpx = bg.load()
 
-    # 1. Erase 4 corner plants from background so Tanaman* Sprite2D nodes never double!
-    for ly in range(148, 225):
-        for lx in range(52, 112):
-            src_x = 124 + ((lx - 52) % 24)
-            bpx[lx, ly] = lobby.getpixel((src_x, ly))
+    # 1. Erase 4 corner plants from background and reconstruct floor tiles & wall trim seamlessly
+    orig = bg.copy()
+    opx = orig.load()
 
-    for ly in range(152, 231):
-        for lx in range(776, 834):
-            src_x = 734 + ((lx - 776) % 24)
-            bpx[lx, ly] = lobby.getpixel((src_x, ly))
+    def _clamp(v: float) -> int:
+        return max(0, min(255, int(round(v))))
 
-    for ly in range(526, 608):
-        for lx in range(52, 112):
-            bpx[lx, ly] = lobby.getpixel((lx + 114, ly))
+    def _avg_rgb(x_range, y_range):
+        r = g = b = n = 0
+        for y in y_range:
+            for x in x_range:
+                c = opx[x, y]
+                r += c[0]; g += c[1]; b += c[2]; n += 1
+        return (r / n, g / n, b / n)
 
-    for ly in range(526, 608):
-        for lx in range(922, 982):
-            bpx[lx, ly] = lobby.getpixel((lx - 114, ly))
+    # Bottom-Left (x = 52..112, y = 526..613) via Coons patch + grout profiles
+    xL, xR, yT, yB = 51, 113, 525, 615
+    v_top_ref = _avg_rgb(range(115, 150), [yT])
+    v_bot_ref = _avg_rgb(range(115, 150), [yB])
+    v_grout_delta = {}
+    for ly in range(yT, yB + 1):
+        ty = (ly - yT) / float(yB - yT)
+        rc = _avg_rgb(range(115, 150), [ly])
+        lin = [v_top_ref[c] * (1 - ty) + v_bot_ref[c] * ty for c in range(3)]
+        v_grout_delta[ly] = [rc[c] - lin[c] for c in range(3)]
+
+    h_left_ref = _avg_rgb([xL], range(616, 626))
+    h_right_ref = _avg_rgb([xR], range(616, 626))
+    h_grout_delta = {}
+    for lx in range(xL, xR + 1):
+        tx = (lx - xL) / float(xR - xL)
+        cc = _avg_rgb([lx], range(616, 626))
+        lin = [h_left_ref[c] * (1 - tx) + h_right_ref[c] * tx for c in range(3)]
+        h_grout_delta[lx] = [cc[c] - lin[c] for c in range(3)]
+
+    c_TL, c_TR = _avg_rgb([xL], [yT]), _avg_rgb([xR], [yT])
+    c_BL, c_BR = _avg_rgb([xL], range(615, 618)), _avg_rgb([xR], range(615, 618))
+    for ly in range(526, 614):
+        ty = (ly - yT) / float(yB - yT)
+        left_y_clean = [_avg_rgb([xL], [ly])[c] - v_grout_delta[ly][c] for c in range(3)]
+        right_y = [_avg_rgb([xR], [ly])[c] - v_grout_delta[ly][c] for c in range(3)]
+        for lx in range(52, 113):
+            tx = (lx - xL) / float(xR - xL)
+            top_x = [_avg_rgb([lx], [yT])[c] - h_grout_delta[lx][c] for c in range(3)]
+            bot_x = [_avg_rgb([lx], range(615, 618))[c] - h_grout_delta[lx][c] for c in range(3)]
+            base = [
+                (1 - tx) * left_y_clean[c] + tx * right_y[c] +
+                (1 - ty) * top_x[c] + ty * bot_x[c] -
+                ((1 - tx) * (1 - ty) * c_TL[c] + tx * (1 - ty) * c_TR[c] +
+                 (1 - tx) * ty * c_BL[c] + tx * ty * c_BR[c])
+                for c in range(3)
+            ]
+            hd, vd = h_grout_delta[lx], v_grout_delta[ly]
+            scale_v = 0.25 if ((102 <= lx <= 104) and vd[0] < -4) else 1.0
+            bpx[lx, ly] = (_clamp(base[0] + hd[0] + vd[0] * scale_v), _clamp(base[1] + hd[1] + vd[1] * scale_v), _clamp(base[2] + hd[2] + vd[2] * scale_v), 255)
+
+    # Bottom-Right (x = 922..982, y = 526..613)
+    ref_top_br = _avg_rgb(range(868, 916), range(520, 526))
+    ref_bot_br = _avg_rgb(range(868, 916), range(615, 622))
+    for ly in range(526, 614):
+        t = (ly - 522.5) / (618.0 - 522.5)
+        row_c = _avg_rgb(range(868, 916), [ly])
+        base_c = [ref_top_br[c] * (1 - t) + ref_bot_br[c] * t for c in range(3)]
+        v_delta = [row_c[c] - base_c[c] for c in range(3)]
+        for lx in range(922, 983):
+            top_x = _avg_rgb([lx], range(520, 526))
+            bot_x = _avg_rgb([lx], range(615, 622))
+            h_val = [top_x[c] * (1 - t) + bot_x[c] * t for c in range(3)]
+            scale_d = 0.25 if ((923 <= lx <= 925) and v_delta[0] < -4) else 1.0
+            bpx[lx, ly] = (_clamp(h_val[0] + v_delta[0] * scale_d), _clamp(h_val[1] + v_delta[1] * scale_d), _clamp(h_val[2] + v_delta[2] * scale_d), 255)
+
+    # Top-Left (x = 52..112, y = 148..225)
+    ref_wall_tl_top = _avg_rgb(range(114, 136), range(136, 147))
+    for ly in range(148, 200):
+        row_wall = _avg_rgb(range(114, 136), [ly])
+        for lx in range(52, 113):
+            col_top = _avg_rgb([lx], range(136, 147))
+            h_delta = [col_top[c] - ref_wall_tl_top[c] for c in range(3)]
+            w = max(0.0, (70 - lx) / 18.0) if lx < 70 else 0.0
+            bpx[lx, ly] = (_clamp(row_wall[0] + h_delta[0] * w), _clamp(row_wall[1] + h_delta[1] * w), _clamp(row_wall[2] + h_delta[2] * w), 255)
+
+    ref_fl_tl_bot = _avg_rgb(range(114, 150), range(227, 236))
+    for ly in range(200, 226):
+        row_fl = _avg_rgb(range(114, 150), [ly])
+        v_delta = [row_fl[c] - ref_fl_tl_bot[c] for c in range(3)]
+        for lx in range(52, 113):
+            col_bot = _avg_rgb([lx], range(227, 236))
+            bpx[lx, ly] = (_clamp(col_bot[0] + v_delta[0]), _clamp(col_bot[1] + v_delta[1]), _clamp(col_bot[2] + v_delta[2]), 255)
+
+    # Top-Right (x = 776..834, y = 152..249)
+    for ly in range(152, 174):
+        for lx in range(827, 835):
+            col_trim = _avg_rgb([lx], range(136, 151))
+            bpx[lx, ly] = (_clamp(col_trim[0]), _clamp(col_trim[1]), _clamp(col_trim[2]), 255)
+    for ly in range(152, 200):
+        max_x = 827 if ly < 174 else 830
+        row_wall = _avg_rgb(range(744, 774), [ly])
+        for lx in range(776, max_x):
+            bpx[lx, ly] = (_clamp(row_wall[0]), _clamp(row_wall[1]), _clamp(row_wall[2]), 255)
+    ref_fl_tr_bot = _avg_rgb(range(744, 774), range(250, 256))
+    for ly in range(200, 250):
+        row_fl = _avg_rgb(range(744, 774), [ly])
+        v_delta = [row_fl[c] - ref_fl_tr_bot[c] for c in range(3)]
+        for lx in range(776, 830):
+            col_bot = _avg_rgb([lx], range(250, 256))
+            bpx[lx, ly] = (_clamp(col_bot[0] + v_delta[0]), _clamp(col_bot[1] + v_delta[1]), _clamp(col_bot[2] + v_delta[2]), 255)
 
     # 2. Clean behind Receptionist strictly between monitors (using x=408 for ly>=224 so monitor pixels at x=425 are NEVER copied!)
     for ly in range(155, 240):

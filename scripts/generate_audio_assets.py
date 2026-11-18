@@ -292,36 +292,8 @@ def process_existing_assets(ffmpeg_exe: str) -> None:
             fade_edge_ms=15,
         )
 
-    # Footsteps: slice 2 crisp single steps + 2 subtly pitch-shifted variants -> 4 tight clips
-    foot_src = os.path.join(SRC_SFX_DIR, "jalan kaki.wav")
-    if os.path.exists(foot_src):
-        with tempfile.TemporaryDirectory() as tmp:
-            dec = os.path.join(tmp, "foot_dec.wav")
-            decode_to_wav_48k(ffmpeg_exe, foot_src, dec, mono=True)
-            ch, sr = read_wav_float(dec)
-            s1 = [ch[0][int(0.675 * sr) : int(0.950 * sr)]]
-            s2 = [ch[0][int(2.167 * sr) : int(2.470 * sr)]]
-            c1 = trim_and_normalize_sfx(s1, sr=sr, target_rms_db=-20.0, max_peak_db=-4.0, lead_thresh_db=-42.0, trail_thresh_db=-52.0)
-            c2 = trim_and_normalize_sfx(s2, sr=sr, target_rms_db=-20.0, max_peak_db=-4.0, lead_thresh_db=-42.0, trail_thresh_db=-52.0)
-
-            p1 = os.path.join(SFX_PLAYER_DIR, "sfx_footstep_01.wav")
-            p2 = os.path.join(SFX_PLAYER_DIR, "sfx_footstep_02.wav")
-            p3 = os.path.join(SFX_PLAYER_DIR, "sfx_footstep_03.wav")
-            p4 = os.path.join(SFX_PLAYER_DIR, "sfx_footstep_04.wav")
-            write_wav_float(p1, c1, sr)
-            write_wav_float(p2, c2, sr)
-
-            # Variant 03 (+6% pitch, gentle warmth) and 04 (-6% pitch)
-            v3_tmp = os.path.join(tmp, "v3.wav")
-            v4_tmp = os.path.join(tmp, "v4.wav")
-            run_ffmpeg(ffmpeg_exe, ["-i", p1, "-af", f"asetrate={int(sr*1.06)},aresample={sr}", v3_tmp])
-            run_ffmpeg(ffmpeg_exe, ["-i", p2, "-af", f"asetrate={int(sr*0.94)},aresample={sr}", v4_tmp])
-            c3, _ = read_wav_float(v3_tmp)
-            c4, _ = read_wav_float(v4_tmp)
-            write_wav_float(p3, trim_and_normalize_sfx(c3, sr=sr, target_rms_db=-20.0, max_peak_db=-4.0), sr)
-            write_wav_float(p4, trim_and_normalize_sfx(c4, sr=sr, target_rms_db=-20.0, max_peak_db=-4.0), sr)
-            for fp in [p1, p2, p3, p4]:
-                print(f"[WAV] {os.path.relpath(fp, BASE_DIR)}")
+    # Footsteps: synthesize 4 natural, warm indoor-sneaker footsteps (soft rubber tap + cushioned thud)
+    synth_indoor_sneaker_footsteps()
 
     # Gears: split 12.23s recording into short install clack + seamless 1.8s spin loop
     gear_src = os.path.join(SRC_SFX_DIR, "suara gerigi.wav")
@@ -406,6 +378,55 @@ def process_existing_assets(ffmpeg_exe: str) -> None:
 
 def midi_to_hz(midi: float) -> float:
     return 440.0 * (2.0 ** ((midi - 69.0) / 12.0))
+
+
+def synth_indoor_sneaker_footsteps() -> None:
+    """Synthesize 4 soft, natural indoor-sneaker footsteps on tile floor.
+
+    Combines a cushioned low-mid sole thud (heel impact + sole roll) with
+    band-passed soft rubber/fabric contact noise (zero harsh high hiss or room ring).
+    """
+    specs = [
+        # (filename, seed, f_heel, f_floor, roll_delay, lp_alpha, dur)
+        ("sfx_footstep_01.wav", 9101, 142.0, 58.0, 0.018, 0.14, 0.095),
+        ("sfx_footstep_02.wav", 9102, 150.0, 62.0, 0.016, 0.16, 0.090),
+        ("sfx_footstep_03.wav", 9103, 136.0, 55.0, 0.020, 0.13, 0.098),
+        ("sfx_footstep_04.wav", 9104, 156.0, 64.0, 0.015, 0.17, 0.088),
+    ]
+    for fname, seed, f_start, f_end, roll_dt, alpha, dur in specs:
+        rng = random.Random(seed)
+        n = int(dur * SR)
+        buf = [0.0] * n
+        lp1 = 0.0
+        lp2 = 0.0
+        hp_prev = 0.0
+        phase = 0.0
+        for i in range(n):
+            t = i / SR
+            # 1. Cushioned sneaker heel thud + sole weight
+            freq = f_end + (f_start - f_end) * math.exp(-t * 52.0)
+            phase += freq / SR
+            thud_env = min(1.0, t / 0.003) * math.exp(-t * 42.0)
+            thud = (0.78 * math.sin(2.0 * math.pi * phase) + 0.22 * math.sin(4.0 * math.pi * phase) * math.exp(-t * 75.0)) * thud_env
+
+            # 2. Soft rubber-on-tile contact (band-passed noise: heel touch + sole roll, no harsh highs)
+            raw_n = rng.uniform(-1.0, 1.0)
+            lp1 = (1.0 - alpha) * lp1 + alpha * raw_n
+            lp2 = (1.0 - alpha) * lp2 + alpha * lp1
+            bp = lp2 - 0.88 * hp_prev
+            hp_prev = lp2
+
+            heel_tap = min(1.0, t / 0.0025) * math.exp(-t * 68.0)
+            t_roll = max(0.0, t - roll_dt)
+            sole_roll = (min(1.0, t_roll / 0.006) * math.exp(-t_roll * 55.0)) if t >= roll_dt else 0.0
+            rubber = bp * (0.65 * heel_tap + 0.45 * sole_roll)
+
+            # Smooth tail window
+            tail_w = min(1.0, (dur - t) / 0.015)
+            buf[i] = (0.58 * thud + 0.42 * rubber) * tail_w
+
+        dst = os.path.join(SFX_PLAYER_DIR, fname)
+        save_synth_wav(buf, None, dst, rms_db=-22.5, peak_db=-8.5)
 
 
 def warm_pluck(t: float, freq: float, dur: float, bright: float = 0.6) -> float:

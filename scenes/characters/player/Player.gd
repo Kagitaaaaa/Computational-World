@@ -35,13 +35,13 @@ func _siapkan_footstep_player() -> void:
 	var rnd := AudioStreamRandomizer.new()
 	for s in FOOTSTEP_CLIPS:
 		rnd.add_stream(-1, s)
-	rnd.random_pitch_semitones = 1.0
-	rnd.random_volume_offset_db = 2.0
+	rnd.random_pitch_semitones = 0.8
+	rnd.random_volume_offset_db = 1.5
 
 	_footstep_player = AudioStreamPlayer.new()
 	_footstep_player.name = "FootstepPlayer"
 	_footstep_player.bus = &"SFX"
-	_footstep_player.volume_db = -5.0
+	_footstep_player.volume_db = -7.5
 	_footstep_player.max_polyphony = 4
 	_footstep_player.stream = rnd
 	add_child(_footstep_player)
@@ -145,6 +145,8 @@ func _physics_process(delta: float) -> void:
 		_footstep_timer -= delta
 		if _footstep_timer <= 0.0:
 			if _footstep_player:
+				_footstep_player.volume_db = -6.0 if sedang_sprint else -7.5
+				_footstep_player.pitch_scale = 1.07 if sedang_sprint else 1.0
 				_footstep_player.play()
 			_footstep_timer = 0.21 if sedang_sprint else 0.36
 	else:
