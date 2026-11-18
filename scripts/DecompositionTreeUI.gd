@@ -53,10 +53,24 @@ func _ready() -> void:
 func open_ui() -> void:
 	_sync_from_manager()
 	visible = true
+	Global.mainkan_sfx_id("monitor_open", -2.0)
+	if Global.apakah_lantai_tutorial() and not Global.tutorial_ui_diagnosis_done:
+		Global.tutorial_ui_diagnosis_done = true
+		call_deferred("_jalankan_tutorial_interface")
+
+
+func _jalankan_tutorial_interface() -> void:
+	await get_tree().create_timer(0.15).timeout
+	if not is_inside_tree() or not visible:
+		return
+	await Global.jalankan_percakapan([
+		["Prof. Reza Auditzy", "Layar Monitor Diagnosis ini menunjukkan status ketiga sistem penggerak lift. Kotak berwarna merah berarti masih bermasalah - selesaikan semuanya hingga berubah hijau agar lift bisa menyala!"]
+	], null, true)
 
 func close_ui() -> void:
 	if not visible:
 		return
+	Global.mainkan_ui_sfx("ui_close", -2.0)
 	visible = false
 	ui_closed.emit()
 

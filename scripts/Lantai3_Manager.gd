@@ -2,7 +2,7 @@ extends Node2D
 
 const PATH_DATA_PUZZLE = "res://resources/puzzle_data/lantai_3_abstraksi.json"
 
-@export_enum("easy", "medium", "hard") var tingkat_kesulitan: String = "easy"
+@export_enum("tutorial", "easy", "medium", "hard") var tingkat_kesulitan: String = "easy"
 @export_file("*.tscn") var scene_berikutnya: String = ""
 @export var target_door_berikutnya: String = "Spawn_Masuk"
 
@@ -21,6 +21,74 @@ func _ready() -> void:
 	ScoreManager.mulai_stage("abstraksi", tingkat_kesulitan)
 	_muat_dan_pasang_soal()
 	_hubungkan_sinyal()
+	call_deferred("_cek_tutorial_abstraksi_masuk")
+
+
+func _cek_tutorial_abstraksi_masuk() -> void:
+	if tingkat_kesulitan != "tutorial" or Global.tutorial_abstraksi_masuk_done or not is_inside_tree():
+		return
+	Global.tutorial_abstraksi_masuk_done = true
+	Global.sedang_cutscene = true
+	ScoreManager.set_jeda_cutscene(true)
+
+	await get_tree().create_timer(0.64).timeout
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+
+	var player := get_node_or_null("Player") as CharacterBody2D
+	Global.bekukan_player_node(player, true)
+
+	var keypad := find_child("DoorKeypad", true, false) as Node2D
+	var door := find_child("SecurityDoor", true, false) as Node2D
+	var door_pos := Vector2(1010.0, 145.0)
+	if keypad and door:
+		door_pos = (keypad.global_position + door.global_position) * 0.5
+	elif door:
+		door_pos = door.global_position
+
+	await Global.kamera_pan_zoom(player, door_pos, Vector2(1.25, 1.25), 0.75)
+	if not is_inside_tree():
+		return
+
+	await Global.jalankan_dialog_baris(
+		"Prof. Reza Auditzy",
+		"Untuk membuka pintu keamanan menuju lift di ruangan ini, kamu memerlukan 4 digit kode PIN."
+	)
+	if not is_inside_tree():
+		return
+
+	var wb := find_child("Whiteboard", true, false) as Node2D
+	var buku := find_child("BukuObject", true, false) as Node2D
+	var pc := find_child("PCObject", true, false) as Node2D
+	var wb_pos: Vector2 = wb.global_position + Vector2(0.0, 20.0) if wb else Vector2(307.0, 155.0)
+	var buku_pos: Vector2 = buku.global_position + Vector2(0.0, 10.0) if buku else Vector2(699.0, 175.0)
+	var pc_pos: Vector2 = pc.global_position if pc else Vector2(168.0, 415.0)
+
+	await Global.kamera_pan_zoom(player, wb_pos, Vector2(1.18, 1.18), 0.75)
+	if not is_inside_tree():
+		return
+	await Global.kamera_pan_zoom(player, buku_pos, Vector2(1.18, 1.18), 0.65)
+	if not is_inside_tree():
+		return
+	await Global.kamera_pan_zoom(player, pc_pos, Vector2(1.18, 1.18), 0.75)
+	if not is_inside_tree():
+		return
+	await Global.kamera_kembali_ke_player(player, 0.7)
+	if not is_inside_tree():
+		return
+
+	await Global.jalankan_dialog_baris(
+		"Prof. Reza Auditzy",
+		"Petunjuk kode tersebut tersebar di Papan Tulis, Buku Jurnal, dan Komputer di sekitarmu. Tapi hati-hati - banyak informasi tidak penting di dalamnya. Fokuslah hanya pada petunjuk yang berhubungan dengan digit PIN!"
+	)
+	if not is_inside_tree():
+		return
+
+	Global.bekukan_player_node(player, false)
+	ScoreManager.set_jeda_cutscene(false)
+	Global.sedang_cutscene = false
 
 func _atur_pintu_awal() -> void:
 	if security_door:

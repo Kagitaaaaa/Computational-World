@@ -40,8 +40,8 @@ signal notification_requested(message: String, is_alert: bool)
 		keycard_changed.emit(has_keycard)
 
 @export_group("Konfigurasi Level")
-@export_enum("easy", "medium", "hard") var tingkat_kesulitan: String = "easy"
-@export_file("*.tscn") var scene_berikutnya: String = "res://scenes/levels/lantai_1_easy/pola_room.tscn"
+@export_enum("tutorial", "easy", "medium", "hard") var tingkat_kesulitan: String = "easy"
+@export_file("*.tscn") var scene_berikutnya: String = "res://scenes/levels/lantai_1_tutorial/pola_room.tscn"
 @export var target_door_berikutnya: String = "Spawn_Masuk"
 @export var node_lift_path: NodePath = NodePath("Lift")
 
@@ -51,9 +51,16 @@ var _hud_layer: CanvasLayer = null
 var _label_toast: Label = null
 var _panel_toast: PanelContainer = null
 var _tween_toast: Tween = null
+var _banner_selesai_holder: VBoxContainer = null
+var _label_selesai_judul: Label = null
+var _label_selesai_status: Label = null
+var _tween_banner_selesai: Tween = null
 
 func _enter_tree() -> void:
 	add_to_group("elevator_manager")
+
+func _exit_tree() -> void:
+	sembunyikan_banner_langsung()
 
 func _ready() -> void:
 	if Global.lantai1_kesulitan_aktif != tingkat_kesulitan:
@@ -76,6 +83,8 @@ func _ready() -> void:
 
 	if is_all_fixed():
 		_aktifkan_lift(not lift_terbuka)
+
+	call_deferred("_cek_tutorial_masuk")
 
 static func get_manager(context: Node) -> ElevatorManager:
 	if context == null or not context.is_inside_tree():
@@ -115,20 +124,20 @@ func set_power_fixed(value: bool = true) -> void:
 		return
 	power_fixed = value
 	if value:
-		tampilkan_notifikasi("[✓] Cabang 1 Selesai: Pusat Listrik Aktif!", false)
+		tampilkan_banner_selesai("CABANG LISTRIK", "SELESAI")
 
 func set_gear_fixed(value: bool = true) -> void:
 	if gear_fixed == value:
 		return
 	gear_fixed = value
 	if value:
-		tampilkan_notifikasi("[✓] Cabang 2 Selesai: Roda Gigi Katrol Berputar!", false)
+		tampilkan_banner_selesai("CABANG KATROL", "SELESAI")
 
 func collect_keycard() -> void:
 	if has_keycard:
 		return
 	has_keycard = true
-	tampilkan_notifikasi("[+] Kartu Akses Diambil! Gunakan pada Scanner di samping Lift.", false)
+	tampilkan_banner_selesai("KARTU AKSES", "SELESAI")
 
 func try_scan_card() -> bool:
 	if card_scanned:
@@ -136,10 +145,13 @@ func try_scan_card() -> bool:
 		return true
 	if not has_keycard:
 		ScoreManager.catat_salah()
+		Global.mainkan_sfx_id("scanner_denied", 0.0)
+		Global.guncang_kamera_aktif(0.20, 5.0)
 		tampilkan_notifikasi("[!] Akses Terkunci: Ambil Kartu Akses di Ruang Otorisasi (Pintu 3) terlebih dahulu!", true)
 		return false
 	card_scanned = true
-	tampilkan_notifikasi("[✓] Cabang 3 Selesai: Otorisasi Kartu Akses Terbuka!", false)
+	Global.mainkan_sfx_id("scanner_ok", 0.0)
+	tampilkan_banner_selesai("CABANG AKSES", "SELESAI")
 	return true
 
 func gunakan_hint(maks_clue: int = 2) -> bool:
@@ -166,7 +178,209 @@ func _aktifkan_lift(mainkan_animasi: bool = true) -> void:
 		lift_node.call("set_unlocked", true, mainkan_animasi)
 	elevator_unlocked.emit()
 	if mainkan_animasi:
+		Global.mainkan_sfx_id("door_unlock", -1.0)
 		tampilkan_notifikasi("[★] SISTEM PULIH! Semua masalah teratasi, Pintu Lift Terbuka!", false)
+		var root_scene := get_tree().current_scene
+		if tingkat_kesulitan == "tutorial" and root_scene and root_scene.has_node("Pintu_2") and not Global.tutorial_lorong_beres_done:
+			Global.tutorial_lorong_beres_done = true
+			call_deferred("_jalankan_tutorial_lorong_beres")
+
+
+func _dapatkan_player_aktif() -> CharacterBody2D:
+	var root_scene := get_tree().current_scene
+	if root_scene == null:
+		return null
+	return root_scene.find_child("Player", true, false) as CharacterBody2D
+
+
+func _dapatkan_posisi_fokus(node_name: String, fallback_pos: Vector2, offset: Vector2 = Vector2.ZERO) -> Vector2:
+	var root_scene := get_tree().current_scene
+	if root_scene == null:
+		return fallback_pos
+	var node := root_scene.find_child(node_name, true, false) as Node2D
+	if node == null:
+		return fallback_pos
+	if node.global_position.is_zero_approx():
+		var sprite_child := node.get_node_or_null("Sprite2D") as Node2D
+		if sprite_child:
+			return sprite_child.global_position + offset
+	return node.global_position + offset
+
+
+func _cek_tutorial_masuk() -> void:
+	if tingkat_kesulitan != "tutorial" or not is_inside_tree():
+		return
+	var root_scene := get_tree().current_scene
+	if root_scene == null:
+		return
+
+	var perlu_lorong := root_scene.has_node("Pintu_2") and not Global.tutorial_lorong_awal_done
+	var perlu_listrik := root_scene.has_node("PanelListrik") and not Global.tutorial_room1_listrik_done
+	var perlu_katrol := root_scene.has_node("MesinKatrol") and not Global.tutorial_room2_katrol_done
+	var perlu_akses := root_scene.has_node("MejaKeycard") and not Global.tutorial_room3_akses_done
+	if not (perlu_lorong or perlu_listrik or perlu_katrol or perlu_akses):
+		return
+
+	Global.sedang_cutscene = true
+	ScoreManager.set_jeda_cutscene(true)
+	await get_tree().create_timer(0.64).timeout
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+
+	var player := _dapatkan_player_aktif()
+	Global.bekukan_player_node(player, true)
+
+	if perlu_lorong:
+		Global.tutorial_lorong_awal_done = true
+		var lift_target := _dapatkan_posisi_fokus("Lift", Vector2(1150.0, 125.0), Vector2(-45.0, 80.0))
+		await Global.kamera_pan_zoom(player, lift_target, Vector2(1.2, 1.2), 0.75)
+		if not is_inside_tree():
+			return
+		await Global.jalankan_percakapan([
+			{"speaker": "Prof. Reza Auditzy", "text": "Halo {nama_mc}, dengar suaraku kan? Aturan tes ini sangat simpel: kamu cukup terus maju naik ke lantai berikutnya sampai ruangan terakhir."},
+			{"speaker": "Prof. Reza Auditzy", "text": "Sekarang, coba periksa Lift atau Monitor Diagnosis di ujung lorong depanmu itu."},
+		], player, false)
+		if not is_inside_tree():
+			return
+		await Global.kamera_kembali_ke_player(player, 0.65)
+	elif perlu_listrik:
+		Global.tutorial_room1_listrik_done = true
+		var panel_pos := _dapatkan_posisi_fokus("PanelListrik", Vector2(531.0, 167.0), Vector2(0.0, 20.0))
+		await Global.kamera_pan_zoom(player, panel_pos, Vector2(1.22, 1.22), 0.7)
+		if not is_inside_tree():
+			return
+		await Global.jalankan_dialog_baris(
+			"Prof. Reza Auditzy",
+			"Untuk menyalakan panel listrik ini, kamu hanya perlu menyambungkan kabel-kabel yang putus sesuai warnanya, lalu tarik sakelar utamanya."
+		)
+		if not is_inside_tree():
+			return
+		await Global.kamera_kembali_ke_player(player, 0.6)
+	elif perlu_katrol:
+		Global.tutorial_room2_katrol_done = true
+		var katrol_pos := _dapatkan_posisi_fokus("MesinKatrol", Vector2(531.0, 167.0), Vector2(0.0, 20.0))
+		await Global.kamera_pan_zoom(player, katrol_pos, Vector2(1.22, 1.22), 0.7)
+		if not is_inside_tree():
+			return
+		await Global.jalankan_dialog_baris(
+			"Prof. Reza Auditzy",
+			"Mesin katrol ini macet karena roda giginya berkarat. Lepaskan roda gigi yang rusak ke baki, lalu pasang roda gigi baru yang ukurannya pas dengan porosnya."
+		)
+		if not is_inside_tree():
+			return
+		await Global.kamera_kembali_ke_player(player, 0.6)
+	elif perlu_akses:
+		Global.tutorial_room3_akses_done = true
+		var meja_pos := _dapatkan_posisi_fokus("MejaKeycard", Vector2(525.0, 366.0), Vector2(0.0, -15.0))
+		await Global.kamera_pan_zoom(player, meja_pos, Vector2(1.22, 1.22), 0.7)
+		if not is_inside_tree():
+			return
+		await Global.jalankan_dialog_baris(
+			"Prof. Reza Auditzy",
+			"Di ruangan ini, ambil Kartu Akses di atas meja, lalu gunakan pada Scanner di sebelah kanan pintu lift tadi."
+		)
+		if not is_inside_tree():
+			return
+		await Global.kamera_kembali_ke_player(player, 0.6)
+
+	if not is_inside_tree():
+		return
+	Global.bekukan_player_node(player, false)
+	ScoreManager.set_jeda_cutscene(false)
+	Global.sedang_cutscene = false
+
+
+func jalankan_tutorial_diagnosis_jika_perlu() -> void:
+	if tingkat_kesulitan != "tutorial" or Global.tutorial_lorong_lift_done or not is_inside_tree():
+		return
+	Global.tutorial_lorong_lift_done = true
+	Global.sedang_cutscene = true
+	ScoreManager.set_jeda_cutscene(true)
+
+	var player := _dapatkan_player_aktif()
+	Global.bekukan_player_node(player, true)
+
+	await Global.jalankan_percakapan([
+		{"speaker": "Prof. Reza Auditzy", "text": "Nah, seperti yang kamu lihat, liftnya tidak mau terbuka. Meskipun tujuanmu hanya terus maju, di setiap lantai akan selalu ada masalah besar yang menghalangimu."},
+		{"speaker": "Prof. Reza Auditzy", "text": "Untuk memperbaiki lift ini, kamu harus menyelesaikan tiga permasalahan yang ada di lorong ini:"},
+	], player, false)
+	if not is_inside_tree():
+		return
+
+	var p1_pos := _dapatkan_posisi_fokus("Pintu_1", Vector2(405.0, 235.0), Vector2(0.0, 12.0))
+	await Global.kamera_pan_zoom(player, p1_pos, Vector2(1.18, 1.18), 0.75)
+	if not is_inside_tree():
+		return
+	await Global.jalankan_dialog_baris(
+		"Prof. Reza Auditzy",
+		"Pertama, Ruang Pusat Listrik di pintu kiri untuk memulihkan daya utama yang padam."
+	)
+	if not is_inside_tree():
+		return
+
+	var p2_pos := _dapatkan_posisi_fokus("Pintu_2", Vector2(780.0, 235.0), Vector2(0.0, 12.0))
+	await Global.kamera_pan_zoom(player, p2_pos, Vector2(1.18, 1.18), 0.7)
+	if not is_inside_tree():
+		return
+	await Global.jalankan_dialog_baris(
+		"Prof. Reza Auditzy",
+		"Kedua, Ruang Mesin Katrol di pintu tengah untuk memperbaiki penggerak lift yang macet."
+	)
+	if not is_inside_tree():
+		return
+
+	var p3_pos := _dapatkan_posisi_fokus("Pintu_3", Vector2(1660.0, 235.0), Vector2(0.0, 12.0))
+	await Global.kamera_pan_zoom(player, p3_pos, Vector2(1.18, 1.18), 0.8)
+	if not is_inside_tree():
+		return
+	await Global.jalankan_dialog_baris(
+		"Prof. Reza Auditzy",
+		"Dan ketiga, Ruang Otorisasi Akses di pintu kanan untuk mendapatkan kartu akses keamanan lift."
+	)
+	if not is_inside_tree():
+		return
+
+	await Global.kamera_kembali_ke_player(player, 0.7)
+	if not is_inside_tree():
+		return
+	await Global.jalankan_dialog_baris(
+		"Prof. Reza Auditzy",
+		"Silakan jelajahi ketiga ruangan tersebut, kamu bebas ingin menyelesaikan yang mana terlebih dahulu!"
+	)
+	if not is_inside_tree():
+		return
+
+	Global.bekukan_player_node(player, false)
+	ScoreManager.set_jeda_cutscene(false)
+	Global.sedang_cutscene = false
+
+
+func _jalankan_tutorial_lorong_beres() -> void:
+	if not is_inside_tree():
+		return
+	Global.sedang_cutscene = true
+	ScoreManager.set_jeda_cutscene(true)
+	var player := _dapatkan_player_aktif()
+	Global.bekukan_player_node(player, true)
+
+	await get_tree().create_timer(0.5).timeout
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+
+	await Global.jalankan_dialog_baris(
+		"Prof. Reza Auditzy",
+		"Kerja bagus! Semua sistem sudah aktif dan terverifikasi. Sekarang pintu lift sudah terbuka, silakan naik ke lantai berikutnya!"
+	)
+	if not is_inside_tree():
+		return
+
+	Global.bekukan_player_node(player, false)
+	ScoreManager.set_jeda_cutscene(false)
+	Global.sedang_cutscene = false
 
 func _temukan_node_lift() -> Node:
 	if node_lift_path != NodePath("") and has_node(node_lift_path):
@@ -183,6 +397,40 @@ func masuk_ke_lift() -> void:
 	Global.target_door_name = target_door_berikutnya
 	if scene_berikutnya != "":
 		Global.transisi_ke_scene(scene_berikutnya, target_door_berikutnya, 0.45)
+
+func tampilkan_banner_selesai(judul: String, status: String = "SELESAI", durasi_hold: float = 1.8) -> void:
+	if _banner_selesai_holder == null or _label_selesai_judul == null or _label_selesai_status == null:
+		return
+	Global.mainkan_ui_sfx("stage_clear", -2.0)
+	_label_selesai_judul.text = judul
+	_label_selesai_status.text = status
+
+	if _tween_banner_selesai and _tween_banner_selesai.is_running():
+		_tween_banner_selesai.kill()
+
+	_banner_selesai_holder.visible = true
+	_banner_selesai_holder.modulate.a = 0.0
+
+	_tween_banner_selesai = create_tween()
+	_tween_banner_selesai.tween_property(_banner_selesai_holder, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_tween_banner_selesai.tween_interval(durasi_hold)
+	_tween_banner_selesai.tween_property(_banner_selesai_holder, "modulate:a", 0.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_tween_banner_selesai.tween_callback(func():
+		if is_instance_valid(_banner_selesai_holder):
+			_banner_selesai_holder.visible = false
+	)
+
+func sembunyikan_banner_langsung() -> void:
+	if _tween_banner_selesai and _tween_banner_selesai.is_running():
+		_tween_banner_selesai.kill()
+	if _banner_selesai_holder:
+		_banner_selesai_holder.visible = false
+		_banner_selesai_holder.modulate.a = 0.0
+	if _tween_toast and _tween_toast.is_running():
+		_tween_toast.kill()
+	if _panel_toast:
+		_panel_toast.visible = false
+		_panel_toast.modulate.a = 0.0
 
 func tampilkan_notifikasi(pesan: String, is_alert: bool = false) -> void:
 	notification_requested.emit(pesan, is_alert)
@@ -208,9 +456,10 @@ func _buat_toast_overlay() -> void:
 	var font_pixel: Font = load("res://assets/fonts/Pixeltype.ttf")
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.name = "ElevatorToastHUD"
-	_hud_layer.layer = 5
+	_hud_layer.layer = 20
 	add_child(_hud_layer)
 
+	# Toast Panel Bawah (untuk Alert / Notifikasi Kecil)
 	_panel_toast = PanelContainer.new()
 	_panel_toast.name = "ToastPanel"
 	_panel_toast.anchors_preset = Control.PRESET_CENTER_BOTTOM
@@ -222,6 +471,7 @@ func _buat_toast_overlay() -> void:
 	_panel_toast.offset_right = 380
 	_panel_toast.offset_top = -76
 	_panel_toast.offset_bottom = -24
+	_panel_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel_toast.visible = false
 
 	var sb_toast := StyleBoxFlat.new()
@@ -242,4 +492,48 @@ func _buat_toast_overlay() -> void:
 	_label_toast.add_theme_font_size_override("font_size", 28)
 	_label_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label_toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_label_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel_toast.add_child(_label_toast)
+
+	# Big Center Banner Selesai Cabang (Mockup Pixel Center)
+	_banner_selesai_holder = VBoxContainer.new()
+	_banner_selesai_holder.name = "BannerSelesaiHolder"
+	_banner_selesai_holder.anchors_preset = Control.PRESET_CENTER
+	_banner_selesai_holder.anchor_left = 0.5
+	_banner_selesai_holder.anchor_right = 0.5
+	_banner_selesai_holder.anchor_top = 0.44
+	_banner_selesai_holder.anchor_bottom = 0.44
+	_banner_selesai_holder.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_banner_selesai_holder.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_banner_selesai_holder.alignment = BoxContainer.ALIGNMENT_CENTER
+	_banner_selesai_holder.add_theme_constant_override("separation", 0)
+	_banner_selesai_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner_selesai_holder.visible = false
+	_banner_selesai_holder.modulate.a = 0.0
+	_hud_layer.add_child(_banner_selesai_holder)
+
+	_label_selesai_judul = Label.new()
+	_label_selesai_judul.name = "LabelJudul"
+	if font_pixel:
+		_label_selesai_judul.add_theme_font_override("font", font_pixel)
+	_label_selesai_judul.add_theme_font_size_override("font_size", 64)
+	_label_selesai_judul.add_theme_color_override("font_color", Color.WHITE)
+	_label_selesai_judul.add_theme_constant_override("outline_size", 8)
+	_label_selesai_judul.add_theme_color_override("font_outline_color", Color(0.08, 0.1, 0.14, 0.95))
+	_label_selesai_judul.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label_selesai_judul.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_label_selesai_judul.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner_selesai_holder.add_child(_label_selesai_judul)
+
+	_label_selesai_status = Label.new()
+	_label_selesai_status.name = "LabelStatus"
+	if font_pixel:
+		_label_selesai_status.add_theme_font_override("font", font_pixel)
+	_label_selesai_status.add_theme_font_size_override("font_size", 84)
+	_label_selesai_status.add_theme_color_override("font_color", Color(0.48, 0.96, 0.54)) # Hijau terang sesuai mockup
+	_label_selesai_status.add_theme_constant_override("outline_size", 10)
+	_label_selesai_status.add_theme_color_override("font_outline_color", Color(0.08, 0.1, 0.14, 0.95))
+	_label_selesai_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label_selesai_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_label_selesai_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner_selesai_holder.add_child(_label_selesai_status)

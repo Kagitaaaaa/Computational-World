@@ -10,6 +10,7 @@ const HIJAU := Color("4fa84a")
 var _sb_isi: StyleBoxFlat
 var _tween_warna: Tween
 var _tween_label: Tween
+var _last_tick_ms: int = 0
 
 func _ready() -> void:
 	min_value = 0.0
@@ -34,6 +35,10 @@ static func warna_untuk(v: float) -> Color:
 
 func _on_value_changed(v: float) -> void:
 	Global.atur_volume(bus_name, v)
+	var now := Time.get_ticks_msec()
+	if bus_name == "SFX" and now - _last_tick_ms >= 65:
+		_last_tick_ms = now
+		Global.mainkan_ui_sfx("ui_slider_tick", -4.0, 0.04)
 
 	if _tween_warna and _tween_warna.is_running():
 		_tween_warna.kill()

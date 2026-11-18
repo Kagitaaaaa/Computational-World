@@ -18,6 +18,7 @@ var _prompt_label: Label = null
 var _waktu_anim: float = 0.0
 
 func _ready() -> void:
+	add_to_group("interactable_objects")
 	if not body_entered.is_connected(_on_area_body_entered):
 		body_entered.connect(_on_area_body_entered)
 	if not body_exited.is_connected(_on_area_body_exited):
@@ -95,9 +96,39 @@ func _on_area_body_exited(body: Node2D) -> void:
 		player_di_dekat = null
 		_perbarui_visibilitas_prompt()
 
+func _ambil_titik_fokus_interaksi() -> Vector2:
+	var col := get_node_or_null("CollisionShape2D") as Node2D
+	if col:
+		return col.global_position
+	return global_position
+
+func _apakah_interaksi_utama() -> bool:
+	if not interaction_enabled or player_di_dekat == null or sedang_membuka_ui:
+		return false
+	if not is_inside_tree():
+		return true
+	var p_pos := Vector2(
+		player_di_dekat.global_position.x,
+		player_di_dekat.global_position.y + (105.0 * player_di_dekat.scale.y)
+	)
+	var my_pos := _ambil_titik_fokus_interaksi()
+	# Bobot vertikal lebih besar agar pemilihan NPC atas/tengah/bawah di sofa sangat presisi
+	var my_score := absf(p_pos.y - my_pos.y) * 2.2 + absf(p_pos.x - my_pos.x) * 0.5
+	for node in get_tree().get_nodes_in_group("interactable_objects"):
+		if node == self or not (node is InteractableObject):
+			continue
+		var other := node as InteractableObject
+		if not other.interaction_enabled or other.player_di_dekat != player_di_dekat or other.sedang_membuka_ui:
+			continue
+		var o_pos := other._ambil_titik_fokus_interaksi()
+		var o_score := absf(p_pos.y - o_pos.y) * 2.2 + absf(p_pos.x - o_pos.x) * 0.5
+		if o_score < my_score - 0.01:
+			return false
+	return true
+
 func _perbarui_visibilitas_prompt() -> void:
 	if _prompt_root:
-		_prompt_root.visible = interaction_enabled and (player_di_dekat != null) and (not sedang_membuka_ui)
+		_prompt_root.visible = _apakah_interaksi_utama()
 
 func set_player_frozen(bekukan: bool) -> void:
 	sedang_membuka_ui = bekukan
@@ -120,10 +151,11 @@ func _perbarui_y_sort() -> void:
 	if p:
 		var y_kaki_player: float = p.global_position.y + (105.0 * p.scale.y)
 		var y_alas_objek: float = global_position.y + (y_sort_baseline_offset * scale.y)
-		z_index = 2 if y_kaki_player < y_alas_objek else 0
+		z_index = 4 if y_kaki_player < y_alas_objek else 1
 
 func _process(delta: float) -> void:
 	_perbarui_y_sort()
+	_perbarui_visibilitas_prompt()
 
 	if _prompt_root and _prompt_root.visible:
 		_waktu_anim += delta * 5.0
@@ -132,14 +164,17 @@ func _process(delta: float) -> void:
 	if player_di_dekat == null or not interaction_enabled:
 		return
 
+	if not Global.boleh_interaksi():
+		return
+
 	if Input.is_action_just_pressed("action"):
 		if sedang_membuka_ui:
 			_tutup_popup_aktif()
-		else:
+		elif _apakah_interaksi_utama():
 			_on_interact()
 
 func _input(event: InputEvent) -> void:
-	if not sedang_membuka_ui or not interaction_enabled:
+	if not sedang_membuka_ui or not interaction_enabled or not Global.boleh_interaksi():
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()

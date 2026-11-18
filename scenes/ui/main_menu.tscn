@@ -9,7 +9,7 @@
 [ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="7_8ekit"]
 [ext_resource type="Script" path="res://scripts/ui/AnimatedButton.gd" id="8_anbtn"]
 [ext_resource type="PackedScene" uid="uid://c8popupconfirm" path="res://scenes/ui/popup_confirm.tscn" id="9_pconfirm"]
-[ext_resource type="PackedScene" uid="uid://c8settingspanel" path="res://scenes/ui/settings_panel.tscn" id="10_psetting"]
+[ext_resource type="PackedScene" uid="uid://crp465ngufl2m" path="res://scenes/ui/settings_panel.tscn" id="10_psetting"]
 [ext_resource type="PackedScene" uid="uid://c8infopanel" path="res://scenes/ui/info_panel.tscn" id="11_pinfo"]
 
 [node name="Main_Menu" type="Control" unique_id=1277742784]

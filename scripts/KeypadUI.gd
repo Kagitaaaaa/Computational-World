@@ -38,13 +38,27 @@ func atur_pin(pin: String) -> void:
 func open_ui() -> void:
 	visible = true
 	_is_open = true
+	Global.mainkan_ui_sfx("ui_open", -2.0)
 	current_input = ""
 	_sedang_proses_verifikasi = false
 	_perbarui_tampilan()
+	if Global.apakah_lantai_tutorial() and not Global.tutorial_ui_keypad_done:
+		Global.tutorial_ui_keypad_done = true
+		call_deferred("_jalankan_tutorial_interface")
+
+
+func _jalankan_tutorial_interface() -> void:
+	await get_tree().create_timer(0.15).timeout
+	if not is_inside_tree() or not _is_open:
+		return
+	await Global.jalankan_percakapan([
+		["Prof. Reza Auditzy", "Tekan keempat digit kode PIN yang sudah kamu temukan secara berurutan pada tombol Keypad ini. Jika salah tekan, gunakan tombol X untuk menghapus."]
+	], null, true)
 
 func close_ui() -> void:
 	if not _is_open:
 		return
+	Global.mainkan_ui_sfx("ui_close", -2.0)
 	_is_open = false
 	visible = false
 	ui_closed.emit()
@@ -63,6 +77,7 @@ func _on_keypad_button_pressed(val: String) -> void:
 		return
 
 	if val == "X" or val == "C":
+		Global.mainkan_ui_sfx("ui_click", -2.0)
 		if current_input.length() > 0:
 			current_input = current_input.substr(0, current_input.length() - 1)
 			_perbarui_tampilan()
@@ -70,6 +85,7 @@ func _on_keypad_button_pressed(val: String) -> void:
 		verifikasi_pin()
 	elif val.is_valid_int() and val.length() == 1:
 		if current_input.length() < 4:
+			Global.mainkan_sfx_id("keypad_press", -2.0, 0.03)
 			current_input += val
 			_perbarui_tampilan()
 			if current_input.length() == 4:
@@ -80,6 +96,7 @@ func verifikasi_pin() -> void:
 		return
 
 	if current_input.length() < 4:
+		Global.mainkan_sfx_id("answer_wrong", -2.0)
 		screen_title.text = "MASUKKAN 4 DIGIT!"
 		screen_title.add_theme_color_override("font_color", COLOR_LCD_WRONG)
 		return
@@ -88,6 +105,8 @@ func verifikasi_pin() -> void:
 
 	if current_input == target_pin:
 		_is_locked = false
+		Global.mainkan_sfx_id("answer_correct", 0.0)
+		Global.mainkan_sfx_id("door_unlock", -1.0)
 		screen_title.text = "AKSES DITERIMA!"
 		screen_title.add_theme_color_override("font_color", COLOR_UNLOCKED)
 		pin_display.text = "[ " + current_input + " ]"
@@ -102,6 +121,8 @@ func verifikasi_pin() -> void:
 		await get_tree().create_timer(1.2).timeout
 		close_ui()
 	else:
+		Global.mainkan_sfx_id("answer_wrong", 0.0)
+		Global.guncang_kamera_aktif(0.22, 6.0)
 		screen_title.text = "PIN SALAH! DITOLAK"
 		screen_title.add_theme_color_override("font_color", COLOR_LCD_WRONG)
 		pin_display.add_theme_color_override("font_color", COLOR_LCD_WRONG)
@@ -136,7 +157,7 @@ func _perbarui_tampilan() -> void:
 		status_led.color = COLOR_UNLOCKED if not _is_locked else COLOR_LOCKED
 
 func _input(event: InputEvent) -> void:
-	if not _is_open or _sedang_proses_verifikasi:
+	if not _is_open or _sedang_proses_verifikasi or not Global.boleh_interaksi():
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo:

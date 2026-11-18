@@ -2,7 +2,7 @@ extends Node2D
 
 const PATH_DATA_PUZZLE := "res://resources/puzzle_data/lantai_4_algoritma.json"
 
-@export_enum("easy", "medium", "hard") var tingkat_kesulitan: String = "easy"
+@export_enum("tutorial", "easy", "medium", "hard") var tingkat_kesulitan: String = "easy"
 @export_file("*.tscn") var scene_berikutnya: String = ""
 @export var target_door_berikutnya: String = "Spawn_Masuk"
 
@@ -18,6 +18,54 @@ func _ready() -> void:
 	ScoreManager.mulai_stage("algoritma", tingkat_kesulitan)
 	_muat_dan_pasang_soal()
 	_hubungkan_sinyal()
+	call_deferred("_cek_tutorial_algoritma_masuk")
+
+
+func _cek_tutorial_algoritma_masuk() -> void:
+	if tingkat_kesulitan != "tutorial" or Global.tutorial_algoritma_masuk_done or not is_inside_tree():
+		return
+	Global.tutorial_algoritma_masuk_done = true
+	Global.sedang_cutscene = true
+	ScoreManager.set_jeda_cutscene(true)
+
+	await get_tree().create_timer(0.62).timeout
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+
+	var player := get_node_or_null("Player") as CharacterBody2D
+	Global.bekukan_player_node(player, true)
+
+	var bodyguard := find_child("BodyguardNPC", true, false) as Node2D
+	var arcade := find_child("ArcadeCabinet", true, false) as Node2D
+	var bg_pos: Vector2 = bodyguard.global_position if bodyguard else Vector2(895.0, 420.0)
+	var arc_pos: Vector2 = arcade.global_position if arcade else Vector2(563.0, 390.0)
+
+	await Global.kamera_pan_zoom(player, bg_pos, Vector2(1.28, 1.28), 0.7)
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(0.35).timeout
+	if not is_inside_tree():
+		return
+	await Global.kamera_pan_zoom(player, arc_pos, Vector2(1.28, 1.28), 0.7)
+	if not is_inside_tree():
+		return
+
+	await Global.jalankan_dialog_baris(
+		"Prof. Reza Auditzy",
+		"Ini adalah ruangan ujian terakhir! Petugas keamanan di depan pintu itu tidak akan mengizinkanmu lewat sebelum kamu menyelesaikan simulasi di Mesin Arcade tersebut."
+	)
+	if not is_inside_tree():
+		return
+
+	await Global.kamera_kembali_ke_player(player, 0.65)
+	if not is_inside_tree():
+		return
+
+	Global.bekukan_player_node(player, false)
+	ScoreManager.set_jeda_cutscene(false)
+	Global.sedang_cutscene = false
 
 func _atur_pintu_awal() -> void:
 	if pintu_kayu:
@@ -61,46 +109,33 @@ func _hubungkan_sinyal() -> void:
 			arcade_obj.algorithm_solved.connect(_on_algorithm_solved)
 		if arcade_obj.has_signal("algorithm_failed") and not arcade_obj.algorithm_failed.is_connected(_on_algorithm_failed):
 			arcade_obj.algorithm_failed.connect(_on_algorithm_failed)
+	if bodyguard_npc and bodyguard_npc.has_signal("bodyguard_departed") and not bodyguard_npc.bodyguard_departed.is_connected(_on_bodyguard_departed):
+		bodyguard_npc.bodyguard_departed.connect(_on_bodyguard_departed)
 
 func _on_algorithm_failed() -> void:
 	print("[DEBUG LANTAI 4] Eksekusi algoritma gagal! Mencatat penalti salah.")
 	ScoreManager.catat_salah()
 
 func _on_algorithm_solved() -> void:
-	print("[DEBUG LANTAI 4] ALGORITMA BENAR! Memulai animasi bodyguard menghilang.")
+	print("[DEBUG LANTAI 4] ALGORITMA BENAR! Pemain kini dapat berbicara dengan Bodyguard untuk membuka jalan.")
 	ScoreManager.selesaikan_stage()
 
+	if bodyguard_npc and is_instance_valid(bodyguard_npc) and bodyguard_npc.has_method("tandai_task_selesai"):
+		bodyguard_npc.tandai_task_selesai()
+	else:
+		_on_bodyguard_departed()
+
+	# Kembalikan kemampuan bergerak ke player agar bisa menghampiri Bodyguard
+	Global.sedang_cutscene = false
+	ScoreManager.set_jeda_cutscene(false)
 	var player := get_node_or_null("Player") as CharacterBody2D
-	if player:
-		player.velocity = Vector2.ZERO
-		player.set_physics_process(false)
-		if player.has_node("AnimatedSprite2D") and "arah_terakhir" in player:
-			player.get_node("AnimatedSprite2D").play("idle_" + str(player.get("arah_terakhir")))
-
-	# Jeda singkat 0.2 detik setelah layar kembali ke ruangan
-	await get_tree().create_timer(0.2).timeout
-
-	# Jalankan animasi bodyguard menghilang secara perlahan
-	if bodyguard_npc and is_instance_valid(bodyguard_npc):
-		if bodyguard_npc.has_method("hilang_secara_perlahan"):
-			await bodyguard_npc.hilang_secara_perlahan()
-		elif bodyguard_npc.has_method("minggir_buka_jalan"):
-			await bodyguard_npc.minggir_buka_jalan(true)
-
-	# Buka kunci pintu kayu setelah bodyguard menghilang
-	if pintu_kayu and pintu_kayu.has_method("set_unlocked"):
-		pintu_kayu.set_unlocked(true, true)
-
-	# Jeda sejenak 0.25 detik sebelum mengembalikan kontrol gerak
-	await get_tree().create_timer(0.25).timeout
-
-	# Kembalikan kemampuan bergerak ke player
-	if player and is_instance_valid(player):
-		player.set_physics_process(true)
+	Global.bekukan_player_node(player, false)
 	if arcade_obj and arcade_obj.has_method("set_player_frozen"):
 		arcade_obj.set_player_frozen(false)
 
-	print("[DEBUG LANTAI 4] Animasi selesai! Player dapat bergerak kembali.")
+func _on_bodyguard_departed() -> void:
+	if pintu_kayu and pintu_kayu.has_method("set_unlocked"):
+		pintu_kayu.set_unlocked(true, true)
 
 func _baca_json_kesulitan(kesulitan: String) -> Array:
 	if not FileAccess.file_exists(PATH_DATA_PUZZLE):

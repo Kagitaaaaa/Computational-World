@@ -3,7 +3,7 @@ extends InteractableObject
 const TEX_PANEL_OFF: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/world/panel_listrik_off.png")
 const TEX_PANEL_ON: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/world/panel_listrik_on.png")
 
-@export_enum("easy", "medium", "hard") var difficulty: String = "easy"
+@export_enum("tutorial", "easy", "medium", "hard") var difficulty: String = "easy"
 
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
 @onready var popup_ui: CanvasLayer = get_node_or_null("FuseboxUI")

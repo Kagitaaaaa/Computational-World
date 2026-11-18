@@ -65,8 +65,11 @@ func _buat_prompt_ui() -> void:
 	lbl.add_theme_color_override("font_color", Color(0.92, 0.98, 1.0, 1.0))
 	_prompt_holder.add_child(lbl)
 
-func set_unlocked(terbuka: bool, _mainkan_animasi: bool = true) -> void:
+func set_unlocked(terbuka: bool, mainkan_animasi: bool = true) -> void:
+	var baru_terbuka := terbuka and not is_open
 	is_open = terbuka
+	if baru_terbuka and mainkan_animasi:
+		Global.mainkan_sfx_id("door_open", -1.0)
 	if sprite_pintu:
 		sprite_pintu.frame = 1 if terbuka else 0
 	if collider:
@@ -91,18 +94,34 @@ func _process(delta: float) -> void:
 		_bob_time += delta * 5.0
 		_prompt_holder.position = _anchor_pos + Vector2(0, sin(_bob_time) * 3.0)
 
-	if not is_open or _sedang_transisi or _player_di_dekat == null:
+	if not is_open or _sedang_transisi or _player_di_dekat == null or not Global.boleh_interaksi():
 		return
 
-	if Input.is_action_just_pressed("action") or _player_di_dekat.global_position.y <= global_position.y + 56.0:
+	if Input.is_action_just_pressed("action"):
 		_masuk_pintu()
 
 func _masuk_pintu() -> void:
 	if _sedang_transisi:
 		return
 	_sedang_transisi = true
+	Global.mainkan_sfx_id("door_open", -1.0)
 	if _prompt_holder:
 		_prompt_holder.visible = false
+	var p: CharacterBody2D = _player_di_dekat
+	if p:
+		p.velocity = Vector2.ZERO
+		p.set_physics_process(false)
+		var p_col := p.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if p_col:
+			p_col.disabled = true
+		p.arah_terakhir = "up"
+		var anim_spr := p.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+		if anim_spr:
+			anim_spr.speed_scale = 1.0
+			anim_spr.play("move_up")
+		var tw_walk := create_tween()
+		tw_walk.tween_property(p, "global_position", global_position + Vector2(0.0, 24.0), 0.30).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await tw_walk.finished
 	door_entered.emit()
 	if custom_target_scene != "":
 		Global.target_door_name = custom_target_door

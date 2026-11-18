@@ -17,6 +17,11 @@ const WIRE_TEXTURES: Dictionary = {
 }
 
 const DIFFICULTY_LAYOUTS: Dictionary = {
+	"tutorial": {
+		"left": ["merah", "biru"],
+		"right": ["merah", "biru"],
+		"y_centers": [150.0, 290.0]
+	},
 	"easy": {
 		"left": ["kuning", "biru", "merah"],
 		"right": ["merah", "biru", "kuning"],
@@ -62,7 +67,7 @@ const WIRE_COLORS: Dictionary = {
 	}
 }
 
-@export_enum("easy", "medium", "hard") var difficulty: String = "easy"
+@export_enum("tutorial", "easy", "medium", "hard") var difficulty: String = "easy"
 
 @onready var board: Control = $MainPanel/FuseboxBoard
 @onready var wire_canvas: Control = $MainPanel/FuseboxBoard/WireCanvas
@@ -203,7 +208,7 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 		_right_tips.append(Vector2(464, yc))
 
 	if label_header:
-		label_header.text = "CABANG 1: PANEL LISTRIK [%s - %d KABEL]" % [difficulty.to_upper(), total]
+		label_header.text = "CABANG 1: PANEL LISTRIK [%d KABEL]" % total
 
 	_perbarui_visual()
 
@@ -222,6 +227,19 @@ func open_ui() -> void:
 	_is_dragging = false
 	_perbarui_visual()
 	visible = true
+	Global.mainkan_ui_sfx("ui_open", -2.0)
+	if Global.apakah_lantai_tutorial() and not Global.tutorial_ui_fusebox_done:
+		Global.tutorial_ui_fusebox_done = true
+		call_deferred("_jalankan_tutorial_interface")
+
+
+func _jalankan_tutorial_interface() -> void:
+	await get_tree().create_timer(0.15).timeout
+	if not is_inside_tree() or not visible:
+		return
+	await Global.jalankan_percakapan([
+		["Prof. Reza Auditzy", "Klik terminal kabel di sebelah kiri, lalu hubungkan ke terminal di sebelah kanan yang warnanya sama. Setelah semua kabel tersambung, tekan sakelar utama di kanan bawah ke posisi ON!"]
+	], null, true)
 
 func close_ui() -> void:
 	if not visible:
@@ -233,10 +251,11 @@ func close_ui() -> void:
 	if wire_canvas:
 		wire_canvas.queue_redraw()
 	visible = false
+	Global.mainkan_ui_sfx("ui_close", -2.0)
 	ui_closed.emit()
 
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or not Global.boleh_interaksi():
 		return
 	if event is InputEventMouseMotion and _active_side != "":
 		_mouse_board_pos = board.get_local_mouse_position()
@@ -256,7 +275,7 @@ func _input(event: InputEvent) -> void:
 			_batal_pilihan_aktif()
 
 func _on_terminal_gui_input(event: InputEvent, side: String, index: int) -> void:
-	if _closing_after_win or breaker_on:
+	if _closing_after_win or breaker_on or not Global.boleh_interaksi():
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var color_name: String = _left_order[index] if side == "left" else _right_order[index]
@@ -265,6 +284,7 @@ func _on_terminal_gui_input(event: InputEvent, side: String, index: int) -> void
 			return
 
 		if _active_side == "" or _active_side == side:
+			Global.mainkan_sfx_id("wire_grab", -2.0, 0.05)
 			_active_side = side
 			_active_index = index
 			_active_color = color_name
@@ -302,6 +322,7 @@ func _coba_sambungkan(side_a: String, idx_a: int, side_b: String, idx_b: int) ->
 
 	if col_left == col_right:
 		connected_wires[col_left] = true
+		Global.mainkan_sfx_id("wire_connect", -1.0, 0.04)
 		_perbarui_visual()
 		if _semua_kabel_tersambung():
 			_set_status(
@@ -317,6 +338,7 @@ func _coba_sambungkan(side_a: String, idx_a: int, side_b: String, idx_b: int) ->
 			)
 	else:
 		ScoreManager.catat_salah()
+		Global.mainkan_sfx_id("answer_wrong", -2.0)
 		_set_status(
 			"[!] Warna tidak cocok (%s vs %s)! Sambungkan kabel sesuai warna & simbolnya." % [
 				col_left.to_upper(), col_right.to_upper()
@@ -351,6 +373,7 @@ func _on_breaker_pressed() -> void:
 		return
 	if not _semua_kabel_tersambung():
 		ScoreManager.catat_salah()
+		Global.mainkan_sfx_id("answer_wrong", -2.0)
 		_set_status(
 			"[!] Saklar belum bisa dinyalakan! Sambungkan ke-%d pasang kabel terlebih dahulu!" % _left_order.size(),
 			Color(1.0, 0.48, 0.45)
@@ -359,6 +382,7 @@ func _on_breaker_pressed() -> void:
 
 	breaker_on = true
 	_closing_after_win = true
+	Global.mainkan_sfx_id("power_on", 0.0)
 	_perbarui_visual()
 	_set_status(
 		"[✓] SAKLAR UTAMA ON: PUSAT LISTRIK AKTIF! Menutup panel...",
@@ -366,15 +390,15 @@ func _on_breaker_pressed() -> void:
 	)
 
 	var mgr := ElevatorManager.get_manager(self)
-	if mgr:
-		mgr.set_power_fixed(true)
-	else:
-		Global.lantai1_power_fixed = true
 	puzzle_completed.emit()
 
 	await get_tree().create_timer(0.75).timeout
 	_closing_after_win = false
 	close_ui()
+	if mgr:
+		mgr.set_power_fixed(true)
+	else:
+		Global.lantai1_power_fixed = true
 
 func _perbarui_sorotan_terminal() -> void:
 	for i in range(_terms_left.size()):

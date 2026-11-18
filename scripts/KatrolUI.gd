@@ -108,7 +108,7 @@ func _ready() -> void:
 
 func set_difficulty(diff: String) -> void:
 	var norm := diff.to_lower()
-	if norm not in ["easy", "medium", "hard"]:
+	if norm not in ["tutorial", "easy", "medium", "hard"]:
 		norm = "easy"
 	if norm != current_difficulty or slot_gear_nodes.is_empty():
 		current_difficulty = norm
@@ -222,10 +222,27 @@ func open_ui() -> void:
 	_selected_tray_idx = -1
 	_perbarui_visual_state()
 	visible = true
+	Global.mainkan_ui_sfx("ui_open", -2.0)
+	if all_installed:
+		Global.mainkan_sfx_loop("gear_spin", Global.SFX_LOOP_GEAR_SPIN, -7.0, &"SFX")
+	if Global.apakah_lantai_tutorial() and not Global.tutorial_ui_katrol_done:
+		Global.tutorial_ui_katrol_done = true
+		call_deferred("_jalankan_tutorial_interface")
+
+
+func _jalankan_tutorial_interface() -> void:
+	await get_tree().create_timer(0.15).timeout
+	if not is_inside_tree() or not visible:
+		return
+	await Global.jalankan_percakapan([
+		["Prof. Reza Auditzy", "Klik roda gigi yang berkarat di tengah mesin untuk melepasnya, lalu tarik atau pasang roda gigi baru dari baki kanan yang ukurannya sesuai ke poros yang menyala biru!"]
+	], null, true)
 
 func close_ui() -> void:
 	if not visible:
 		return
+	Global.hentikan_sfx_loop("gear_spin", 0.15)
+	Global.mainkan_ui_sfx("ui_close", -2.0)
 	_dragging_tray_idx = -1
 	_selected_tray_idx = -1
 	visible = false
@@ -254,7 +271,7 @@ func _process(delta: float) -> void:
 			pulley_wheel.rotation -= kec * 1.25
 
 func _input(event: InputEvent) -> void:
-	if not visible or all_installed or _closing_after_win:
+	if not visible or all_installed or _closing_after_win or not Global.boleh_interaksi():
 		return
 	if event is InputEventMouseMotion and _dragging_tray_idx != -1:
 		var tnode: TextureRect = tray_gear_nodes[_dragging_tray_idx]
@@ -303,6 +320,7 @@ func _on_slot_gear_gui_input(event: InputEvent, slot_idx: int) -> void:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		slot_states[slot_idx] = SlotState.EMPTY
+		Global.mainkan_sfx_id("gear_remove", -1.0, 0.05)
 		_perbarui_visual_state()
 		var def: Dictionary = SLOT_DEFS[slot_idx]
 		_set_status(
@@ -316,6 +334,7 @@ func _on_tray_gear_gui_input(event: InputEvent, tray_idx: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		if not _ada_poros_kosong():
 			ScoreManager.catat_salah()
+			Global.mainkan_sfx_id("answer_wrong", -2.0)
 			_set_status(
 				"[!] Lepas Roda Gigi Berkarat di mesin terlebih dahulu dengan mengkliknya!",
 				Color(1.0, 0.48, 0.45)
@@ -332,6 +351,7 @@ func _on_tray_gear_gui_input(event: InputEvent, tray_idx: int) -> void:
 
 		_selected_tray_idx = tray_idx
 		_dragging_tray_idx = tray_idx
+		Global.mainkan_ui_sfx("ui_click", -2.0, 0.04)
 		var tnode: TextureRect = tray_gear_nodes[tray_idx]
 		board.move_child(tnode, board.get_child_count() - 1)
 		_drag_offset = board.get_local_mouse_position() - tnode.position
@@ -361,6 +381,7 @@ func _on_slot_hi_gui_input(event: InputEvent, slot_idx: int) -> void:
 func _coba_pasang_gear_ke_poros(tray_idx: int, slot_idx: int) -> void:
 	if slot_states[slot_idx] == SlotState.RUSTY:
 		ScoreManager.catat_salah()
+		Global.mainkan_sfx_id("answer_wrong", -2.0)
 		_kembalikan_gear_ke_baki(tray_idx)
 		_set_status(
 			"[!] Poros tersebut masih terhalang roda gigi berkarat! Klik roda gigi berkarat untuk melepasnya dulu.",
@@ -378,6 +399,7 @@ func _coba_pasang_gear_ke_poros(tray_idx: int, slot_idx: int) -> void:
 
 	if tray_idx != slot_idx:
 		ScoreManager.catat_salah()
+		Global.mainkan_sfx_id("answer_wrong", -2.0)
 		_kembalikan_gear_ke_baki(tray_idx)
 		_set_status(
 			"[!] Ukuran tidak cocok! %s hanya pas dipasang pada poros %s!" % [
@@ -390,6 +412,7 @@ func _coba_pasang_gear_ke_poros(tray_idx: int, slot_idx: int) -> void:
 
 	slot_states[slot_idx] = SlotState.INSTALLED
 	tray_used[tray_idx] = true
+	Global.mainkan_sfx_id("gear_install", -1.0, 0.04)
 	_selected_tray_idx = -1
 	_dragging_tray_idx = -1
 
@@ -407,21 +430,23 @@ func _coba_pasang_gear_ke_poros(tray_idx: int, slot_idx: int) -> void:
 	if done_count >= required_replacements:
 		all_installed = true
 		_closing_after_win = true
+		Global.mainkan_sfx_loop("gear_spin", Global.SFX_LOOP_GEAR_SPIN, -7.0, &"SFX")
+		Global.mainkan_sfx_id("answer_correct", -1.0)
 		_perbarui_visual_state()
 		_set_status(
 			"[✓] SEMUA RODA GIGI TERPASANG SESUAI UKURAN (%d/%d): MESIN KATROL BERPUTAR!" % [done_count, required_replacements],
 			Color(0.45, 1.0, 0.62)
 		)
 		var mgr := ElevatorManager.get_manager(self)
-		if mgr:
-			mgr.set_gear_fixed(true)
-		else:
-			Global.lantai1_gear_fixed = true
 		puzzle_completed.emit()
 
 		await get_tree().create_timer(1.15).timeout
 		_closing_after_win = false
 		close_ui()
+		if mgr:
+			mgr.set_gear_fixed(true)
+		else:
+			Global.lantai1_gear_fixed = true
 	else:
 		_perbarui_visual_state()
 		_set_status(

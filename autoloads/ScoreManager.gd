@@ -1,6 +1,13 @@
 extends Node
 
 const KONFIG_KESULITAN = {
+	"tutorial": {
+		"poin_maksimal": 100,
+		"penalti_waktu_per_detik": 0,
+		"poin_minimal": 100,
+		"penalti_clue": 0,
+		"penalti_salah": 0
+	},
 	"easy": {
 		"poin_maksimal": 100,
 		"penalti_waktu_per_detik": 1,
@@ -26,22 +33,22 @@ const KONFIG_KESULITAN = {
 
 const KONFIG_CABANG = {
 	"dekomposisi": {
-		"waktu_toleransi_jalan": {"easy": 42, "medium": 48, "hard": 54},
+		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 42, "medium": 48, "hard": 54},
 		"interval_detik_penalti": 2.0,
 		"bobot_salah_default": 0.5
 	},
 	"pola": {
-		"waktu_toleransi_jalan": {"easy": 5, "medium": 6, "hard": 7},
+		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 5, "medium": 6, "hard": 7},
 		"interval_detik_penalti": 1.0,
 		"bobot_salah_default": 1.0
 	},
 	"abstraksi": {
-		"waktu_toleransi_jalan": {"easy": 15, "medium": 20, "hard": 25},
+		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 15, "medium": 20, "hard": 25},
 		"interval_detik_penalti": 1.5,
 		"bobot_salah_default": 1.0
 	},
 	"algoritma": {
-		"waktu_toleransi_jalan": {"easy": 15, "medium": 20, "hard": 25},
+		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 15, "medium": 20, "hard": 25},
 		"interval_detik_penalti": 1.5,
 		"bobot_salah_default": 1.0
 	}
@@ -70,6 +77,7 @@ var persentase_ct: Dictionary = {
 
 var timer_aktif: bool = false
 var timer_dijeda_transisi: bool = false
+var timer_dijeda_cutscene: bool = false
 var cabang_aktif: String = ""
 var kesulitan_aktif: String = ""
 var waktu_berjalan: float = 0.0
@@ -77,12 +85,13 @@ var penalti_salah_terkumpul: int = 0
 var penalti_clue_terkumpul: int = 0
 var jumlah_salah: int = 0
 var jumlah_clue: int = 0
+var hint_dibuka: Dictionary = {}
 
 var _akumulator_debug: float = 0.0
 @export var cetak_debug_tiap_detik: bool = true
 
 func _process(delta: float) -> void:
-	if get_tree().paused or not timer_aktif or timer_dijeda_transisi:
+	if get_tree().paused or not timer_aktif or timer_dijeda_transisi or timer_dijeda_cutscene:
 		return
 
 	waktu_berjalan += delta
@@ -104,9 +113,13 @@ func _process(delta: float) -> void:
 func set_jeda_transisi(dijeda: bool) -> void:
 	timer_dijeda_transisi = dijeda
 
+func set_jeda_cutscene(dijeda: bool) -> void:
+	timer_dijeda_cutscene = dijeda
+
 func batalkan_stage() -> void:
 	timer_aktif = false
 	timer_dijeda_transisi = false
+	timer_dijeda_cutscene = false
 	cabang_aktif = ""
 	kesulitan_aktif = ""
 	waktu_berjalan = 0.0
@@ -115,6 +128,7 @@ func batalkan_stage() -> void:
 	penalti_clue_terkumpul = 0
 	jumlah_salah = 0
 	jumlah_clue = 0
+	hint_dibuka.clear()
 
 func mulai_stage(cabang: String, kesulitan: String) -> void:
 	var key_kesulitan = kesulitan.to_lower()
@@ -142,6 +156,7 @@ func mulai_stage(cabang: String, kesulitan: String) -> void:
 	penalti_clue_terkumpul = 0
 	jumlah_salah = 0
 	jumlah_clue = 0
+	hint_dibuka.clear()
 	timer_aktif = true
 
 	var cfg = KONFIG_KESULITAN[kesulitan_aktif]
@@ -246,6 +261,21 @@ func gunakan_clue(maks_clue: int = 2) -> bool:
 	print("----------------------------------------------------------")
 	return true
 
+func apakah_hint_sudah_dibuka(kunci: String) -> bool:
+	return hint_dibuka.get(kunci, false)
+
+func gunakan_hint_berkunci(kunci: String) -> bool:
+	if apakah_hint_sudah_dibuka(kunci):
+		print("[DEBUG SKOR] Hint '%s' sudah pernah dibuka. Tidak ada pengurangan poin tambahan." % kunci)
+		return false
+	hint_dibuka[kunci] = true
+	var berhasil := gunakan_clue(99)
+	print("[DEBUG SKOR] Membuka hint baru '%s'. Poin berkurang: %s" % [kunci, str(berhasil)])
+	return true
+
+func reset_hint_terbuka() -> void:
+	hint_dibuka.clear()
+
 func selesaikan_stage() -> int:
 	timer_aktif = false
 	var cfg = KONFIG_KESULITAN.get(kesulitan_aktif, KONFIG_KESULITAN["easy"])
@@ -253,7 +283,7 @@ func selesaikan_stage() -> int:
 	var persen_stage = hitung_persentase_saat_ini()
 	var poin_maks_stage = int(cfg["poin_maksimal"])
 
-	if skor_ct.has(cabang_aktif):
+	if kesulitan_aktif != "tutorial" and skor_ct.has(cabang_aktif):
 		skor_ct[cabang_aktif] += skor_akhir
 		poin_maks_terkumpul_ct[cabang_aktif] += poin_maks_stage
 		var total_maks: int = int(poin_maks_terkumpul_ct[cabang_aktif])

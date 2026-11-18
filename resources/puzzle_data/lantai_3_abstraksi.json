@@ -1,4 +1,26 @@
 {
+	"tutorial": [
+		{
+			"id": "tutorial_1",
+			"judul": "Latihan: Otorisasi Akses Ruang Arsip",
+			"pin": "1234",
+			"papan_tulis": {
+				"judul": "CATATAN PAPAN TULIS",
+				"isi": "PENGUMUMAN RUANG UJIAN:\nSuhu ruangan berada di 22 derajat Celcius dan jam dinding menunjukkan pukul 08:00.\nBerdasarkan aturan akses dasar, [color=#ff3333][b]Digit Pertama[/b][/color] kode PIN adalah angka [color=#ff3333][b]1[/b][/color].\nAbaikan nomor ruangan 905 yang tidak terpakai."
+			},
+			"buku": {
+				"judul_halaman_1": "BUKU JURNAL - HALAMAN KIRI",
+				"isi_halaman_1": "DAFTAR INVENTARIS MEJA:\nTerdapat 5 buah kursi dan 10 map arsip.\nCatatan pengawas menyebutkan bahwa [color=#ff3333][b]Digit Kedua[/b][/color] kode PIN adalah angka [color=#ff3333][b]2[/b][/color].",
+				"judul_halaman_2": "BUKU JURNAL - HALAMAN KANAN",
+				"isi_halaman_2": "CATATAN PINTU KEAMANAN:\nKode seri engsel pintu adalah A-88.\nUntuk membuka kunci, pastikan [color=#ff3333][b]Digit Ketiga[/b][/color] diisi dengan angka [color=#ff3333][b]3[/b][/color]."
+			},
+			"komputer": {
+				"judul": "KOMPUTER ARSIP // PESAN PENGAWAS",
+				"isi": "[STATUS SISTEM: SIAP]\n[JUMLAH FILE: 24 DOKUMEN]\n\nPESAN PENTING:\nUntuk melengkapi kombinasi pintu, [color=#ff3333][b]Digit Keempat (Terakhir)[/b][/color] adalah angka [color=#ff3333][b]4[/b][/color].\nAbaikan nomor port 8080."
+			},
+			"hint": "Fokus hanya pada keempat angka merah (Digit Pertama sampai Keempat), lalu masukkan secara berurutan ke Keypad."
+		}
+	],
 	"easy": [
 		{
 			"id": "easy_1",
@@ -91,7 +113,7 @@
 				"isi": "DIAGNOSTIK TEGANGAN SUB-STASI:\nTegangan suplai terukur 220 Volt dengan resistansi 50 Ohm. Instruksi penguncian menetapkan digit pertama sandi sama dengan angka ratusan dari nilai tegangan tersebut. Abaikan kode panel P-88."
 			},
 			"buku": {
-				"judul_halaman_1": "JURNAL ALGORITMA KRIPTOGRAFI",
+				"judul_halaman_1": "JURNAL PROTOKOL KRIPTOGRAFI",
 				"isi_halaman_1": "ANALISIS ENKRIPSI MODUL:\nWaktu eksekusi mencapai 15 ms. Berdasarkan tabel kunci matriks baris 3, digit kedua sandi lift ditetapkan pada angka 9. Parameter redundansi 12% tidak perlu diperhatikan.",
 				"judul_halaman_2": "CATATAN PEMELIHARAAN HIDROLIK",
 				"isi_halaman_2": "UJI TEKANAN KABIN:\nTekanan fluida 125 bar. Sesuai panduan teknisi, digit ketiga adalah hasil pembagian antara nilai kapasitas tangki 15 liter dengan 3 zona. Abaikan toleransi deviasi 0.02."
@@ -173,7 +195,7 @@
 				"isi": "OBSERVASI TEGANGAN TRANSISTOR:\nTegangan suplai 48 Volt, arus 12 Ampere. Instruksi enkripsi menyatakan digit pertama dihitung dari hasil pembagian nilai resistor 21 Ohm dengan konstanta 3. Abaikan kode kapasitor C-104."
 			},
 			"buku": {
-				"judul_halaman_1": "CATATAN RISET POLA MEMORI",
+				"judul_halaman_1": "CATATAN RISET STRUKTUR MEMORI",
 				"isi_halaman_1": "ANALISIS BANDWIDTH DATA:\nKecepatan transfer 120 Mbps pada port 21. Sesuai panduan sandi pintu, digit kedua adalah akar kuadrat dari jumlah channel 16. Abaikan nomor registrasi inventaris 981.",
 				"judul_halaman_2": "LOG PEMELIHARAAN PROTOKOL",
 				"isi_halaman_2": "DIAGNOSTIK GERBANG UTAMA:\nSuhu lingkungan 22 C dengan kelembaban 55%. Digit ketiga sandi sama dengan nilai selisih antara katup inlet 8 dan outlet 7. Abaikan tekanan barometer 1013 hPa."

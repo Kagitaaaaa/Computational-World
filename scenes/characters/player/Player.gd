@@ -1,5 +1,12 @@
 extends CharacterBody2D
 
+const FOOTSTEP_CLIPS: Array[AudioStream] = [
+	preload("res://assets/audio/sfx/player/sfx_footstep_01.wav"),
+	preload("res://assets/audio/sfx/player/sfx_footstep_02.wav"),
+	preload("res://assets/audio/sfx/player/sfx_footstep_03.wav"),
+	preload("res://assets/audio/sfx/player/sfx_footstep_04.wav"),
+]
+
 @export var speed: float = 300.0
 ## Pengali kecepatan jalan & animasi saat Shift (sprint) ditahan.
 @export var sprint_multiplier: float = 1.8
@@ -7,15 +14,66 @@ extends CharacterBody2D
 @onready var cam: Camera2D = $Camera2D
 
 var arah_terakhir: String = "down"
+var is_sitting: bool = false
 
 var zoom_min: Vector2 = Vector2(0.6, 0.6)
 var zoom_max: Vector2 = Vector2(1.5, 1.5)
 var zoom_speed: Vector2 = Vector2(0.1, 0.1)
 
+var _footstep_player: AudioStreamPlayer = null
+var _footstep_timer: float = 0.04
+
 func _ready() -> void:
 	if cam:
 		cam.zoom = Global.camera_zoom.clamp(zoom_min, zoom_max)
 	_buat_bayangan_pixel()
+	_siapkan_footstep_player()
+
+func _siapkan_footstep_player() -> void:
+	if _footstep_player != null:
+		return
+	var rnd := AudioStreamRandomizer.new()
+	for s in FOOTSTEP_CLIPS:
+		rnd.add_stream(-1, s)
+	rnd.random_pitch_semitones = 1.0
+	rnd.random_volume_offset_db = 2.0
+
+	_footstep_player = AudioStreamPlayer.new()
+	_footstep_player.name = "FootstepPlayer"
+	_footstep_player.bus = &"SFX"
+	_footstep_player.volume_db = -5.0
+	_footstep_player.max_polyphony = 4
+	_footstep_player.stream = rnd
+	add_child(_footstep_player)
+
+
+func mulai_duduk(arah: String = "right") -> void:
+	is_sitting = true
+	arah_terakhir = arah
+	velocity = Vector2.ZERO
+	set_physics_process(false)
+	var col := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if col:
+		col.set_deferred("disabled", true)
+	if anim:
+		anim.speed_scale = 1.0
+		var sit_anim: String = "sit_" + arah
+		if anim.sprite_frames and anim.sprite_frames.has_animation(sit_anim):
+			anim.play(sit_anim)
+		else:
+			anim.play("idle_" + arah)
+
+
+func berdiri_dari_duduk(arah: String = "right") -> void:
+	is_sitting = false
+	arah_terakhir = arah
+	var col := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if col:
+		col.set_deferred("disabled", false)
+	if anim:
+		anim.speed_scale = 1.0
+		anim.play("idle_" + arah)
+	set_physics_process(true)
 
 
 func _buat_bayangan_pixel() -> void:
@@ -46,10 +104,20 @@ func _buat_bayangan_pixel() -> void:
 	add_child(bayangan)
 	move_child(bayangan, 0)
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if is_sitting:
+		velocity = Vector2.ZERO
+		anim.speed_scale = 1.0
+		_footstep_timer = 0.04
+		var sit_anim: String = "sit_" + arah_terakhir
+		if anim.sprite_frames and anim.sprite_frames.has_animation(sit_anim):
+			anim.play(sit_anim)
+		return
+
 	if Input.is_action_pressed("action"):
 		velocity = Vector2.ZERO
 		anim.speed_scale = 1.0
+		_footstep_timer = 0.04
 		anim.play("action_" + arah_terakhir)
 		move_and_slide()
 		return
@@ -74,17 +142,27 @@ func _physics_process(_delta: float) -> void:
 				arah_terakhir = "down"
 		
 		anim.play("move_" + arah_terakhir)
+		_footstep_timer -= delta
+		if _footstep_timer <= 0.0:
+			if _footstep_player:
+				_footstep_player.play()
+			_footstep_timer = 0.21 if sedang_sprint else 0.36
 	else:
 		anim.play("idle_" + arah_terakhir)
+		_footstep_timer = 0.04
 	
 	move_and_slide()
 
 func _ubah_zoom(delta_zoom: Vector2) -> void:
+	if Global.sedang_cutscene:
+		return
 	if cam:
 		cam.zoom = (cam.zoom + delta_zoom).clamp(zoom_min, zoom_max)
 		Global.camera_zoom = cam.zoom
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Global.sedang_cutscene or Global.apakah_dialog_aktif():
+		return
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_ubah_zoom(zoom_speed)

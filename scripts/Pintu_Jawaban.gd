@@ -111,7 +111,7 @@ func _process(delta: float) -> void:
 		_bob_time += delta * 5.0
 		_prompt_holder.position = _anchor_pos + Vector2(0, sin(_bob_time) * 3.0)
 
-	if player_di_dekat != null and not sedang_dipilih:
+	if player_di_dekat != null and not sedang_dipilih and Global.boleh_interaksi():
 		if Input.is_action_just_pressed("action"):
 			_pilih_pintu_ini()
 
@@ -119,14 +119,16 @@ func _pilih_pintu_ini() -> void:
 	if sedang_dipilih:
 		return
 	sedang_dipilih = true
+	Global.mainkan_sfx_id("door_open", -1.0)
 	if _prompt_holder:
 		_prompt_holder.visible = false
 
 	if player_di_dekat:
 		player_di_dekat.velocity = Vector2.ZERO
 		player_di_dekat.set_physics_process(false)
+		player_di_dekat.arah_terakhir = "up"
 		if player_di_dekat.has_node("AnimatedSprite2D"):
-			player_di_dekat.get_node("AnimatedSprite2D").play("action_" + player_di_dekat.arah_terakhir)
+			player_di_dekat.get_node("AnimatedSprite2D").play("move_up")
 
 	await get_tree().create_timer(0.4).timeout
 

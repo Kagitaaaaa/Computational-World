@@ -270,18 +270,43 @@ func konfigurasi_puzzle(data: Dictionary) -> void:
 func open_ui() -> void:
 	visible = true
 	_is_open = true
+	Global.mainkan_sfx_id("pc_beep", -2.0)
 	_is_running = false
 	_active_line_idx = -1
 	_status_override_text = ""
 	_reset_ke_posisi_awal()
 	_perbarui_posisi_visual_mc(false)
 	_perbarui_tampilan_terminal()
+	if Global.apakah_lantai_tutorial() and not Global.tutorial_algoritma_arcade_done:
+		Global.tutorial_algoritma_arcade_done = true
+		call_deferred("_jalankan_tutorial_arcade")
+
+
+func _jalankan_tutorial_arcade() -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(0.15).timeout
+	if not is_inside_tree() or not _is_open:
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+	await Global.jalankan_percakapan([
+		{"speaker": "Prof. Reza Auditzy", "text": "Kamu lihat karakter mini bergambar dirimu di layar itu? Kamu harus menyusun urutan perintah langkah demi langkah untuk mengarahkannya mengambil Kunci Emas."},
+		{"speaker": "Prof. Reza Auditzy", "text": "Perhatikan panah di bawah kaki karaktermu - itu menunjukkan arah kemana karaktermu menghadap saat ini."},
+		{"speaker": "Prof. Reza Auditzy", "text": "Dan perhatikan juga angka 0/? di bagian atas yang menunjukkan batas maksimal langkah yang boleh kamu gunakan. Susun langkahmu dengan presisi!"},
+		{"speaker": "Prof. Reza Auditzy", "text": "Gunakan tombol panah di kiri bawah untuk menambahkan perintah langkah, lalu tekan tombol hijau untuk menjalankan simulasinya!"},
+	], null, true)
+	Global.sedang_cutscene = false
+	ScoreManager.set_jeda_cutscene(false)
 
 func close_ui() -> void:
 	if not _is_open:
 		return
+	Global.mainkan_ui_sfx("ui_close", -2.0)
 	_is_open = false
 	_is_running = false
+	Global.sedang_cutscene = false
+	ScoreManager.set_jeda_cutscene(false)
 	visible = false
 	ui_closed.emit()
 
@@ -434,17 +459,19 @@ func _perbarui_tampilan_terminal() -> void:
 			_status_label.text = _status_override_text
 			_status_label.add_theme_color_override("font_color", _status_override_color)
 		else:
-			_status_label.text = "SUSUN ALGORITMA MENUJU KUNCI (%d/%d LANGKAH)" % [command_queue.size(), max_steps]
+			_status_label.text = "SUSUN LANGKAH MENUJU KUNCI (%d/%d LANGKAH)" % [command_queue.size(), max_steps]
 			_status_label.add_theme_color_override("font_color", COLOR_CYAN_CRT)
 
 func _on_arrow_pressed(cmd: String) -> void:
 	if _is_running or _is_solved:
 		return
 	if command_queue.size() >= max_steps:
+		Global.mainkan_sfx_id("answer_wrong", -2.0)
 		_status_override_text = "BATAS MAKSIMAL %d INSTRUKSI TERCAPAI!" % max_steps
 		_status_override_color = COLOR_STEP_ERROR
 		_perbarui_tampilan_terminal()
 		return
+	Global.mainkan_sfx_id("arcade_cmd", -2.0, 0.04)
 	_status_override_text = ""
 	command_queue.append(cmd)
 	_perbarui_tampilan_terminal()
@@ -452,6 +479,7 @@ func _on_arrow_pressed(cmd: String) -> void:
 func _on_undo_pressed() -> void:
 	if _is_running or _is_solved:
 		return
+	Global.mainkan_sfx_id("arcade_undo", -2.0)
 	_status_override_text = ""
 	if not command_queue.is_empty():
 		command_queue.pop_back()
@@ -462,6 +490,7 @@ func _on_undo_pressed() -> void:
 func _on_reset_pressed() -> void:
 	if _is_running or _is_solved:
 		return
+	Global.mainkan_sfx_id("arcade_undo", -2.0)
 	_status_override_text = ""
 	command_queue.clear()
 	_reset_ke_posisi_awal()
@@ -515,6 +544,7 @@ func _on_run_pressed() -> void:
 	if _is_running or _is_solved:
 		return
 	if command_queue.is_empty():
+		Global.mainkan_sfx_id("answer_wrong", -2.0)
 		_status_override_text = "TAMBAHKAN INSTRUKSI PANAH TERLEBIH DAHULU!"
 		_status_override_color = COLOR_STEP_ERROR
 		_perbarui_tampilan_terminal()
@@ -522,7 +552,7 @@ func _on_run_pressed() -> void:
 
 	_is_running = true
 	_active_line_idx = -1
-	_status_override_text = "MENJALANKAN ALGORITMA..."
+	_status_override_text = "MENJALANKAN SIMULASI..."
 	_status_override_color = COLOR_STEP_ACTIVE
 	_reset_ke_posisi_awal()
 	_perbarui_posisi_visual_mc(false)
@@ -542,10 +572,12 @@ func _on_run_pressed() -> void:
 
 		if cmd == CMD_LEFT:
 			current_dir = _putar_kiri(current_dir)
+			Global.mainkan_sfx_id("arcade_step", -2.0, 0.05)
 			_perbarui_posisi_visual_mc(true, 0.22)
 			await get_tree().create_timer(0.30).timeout
 		elif cmd == CMD_RIGHT:
 			current_dir = _putar_kanan(current_dir)
+			Global.mainkan_sfx_id("arcade_step", -2.0, 0.05)
 			_perbarui_posisi_visual_mc(true, 0.22)
 			await get_tree().create_timer(0.30).timeout
 		elif cmd == CMD_FORWARD or cmd == CMD_BACKWARD:
@@ -555,9 +587,12 @@ func _on_run_pressed() -> void:
 			var next_pos := current_pos + step_vec
 			if not _apakah_sel_valid(next_pos):
 				gagal = true
+				Global.mainkan_sfx_id("arcade_bump", 0.0)
+				Global.guncang_kamera_aktif(0.24, 6.5)
 				await _animasi_tabrakan(step_vec)
 				break
 			current_pos = next_pos
+			Global.mainkan_sfx_id("arcade_step", -2.0, 0.05)
 			_perbarui_posisi_visual_mc(true, 0.28)
 			await get_tree().create_timer(0.34).timeout
 
@@ -570,7 +605,8 @@ func _on_run_pressed() -> void:
 	if not gagal and current_pos == goal_pos:
 		_is_solved = true
 		_is_running = false
-		_status_override_text = "ALGORITMA BERHASIL! KUNCI DITEMUKAN!"
+		Global.mainkan_sfx_id("arcade_win", 0.0)
+		_status_override_text = "SIMULASI BERHASIL! KUNCI DITEMUKAN!"
 		_status_override_color = COLOR_STEP_SUCCESS
 		_perbarui_tampilan_terminal()
 		if _key_sprite:
@@ -590,6 +626,8 @@ func _on_run_pressed() -> void:
 			_status_override_text = "BELUM MENCAPAI KUNCI EMAS! PERBAIKI INSTRUKSI."
 		_status_override_color = COLOR_STEP_ERROR
 		_perbarui_tampilan_terminal()
+		if not gagal:
+			Global.mainkan_sfx_id("answer_wrong", -1.0)
 		algorithm_failed.emit()
 		await get_tree().create_timer(0.75).timeout
 		if _is_open and not _is_running:
@@ -612,6 +650,8 @@ func _animasi_tabrakan(arah_tabrak: Vector2i) -> void:
 
 func _input(event: InputEvent) -> void:
 	if not _is_open:
+		return
+	if Global.apakah_dialog_aktif() or Global.sedang_cutscene or not Global.boleh_interaksi():
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()

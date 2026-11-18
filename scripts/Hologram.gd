@@ -103,15 +103,9 @@ func _perbarui_tampilan_label() -> void:
 	if label_judul and teks_judul != "":
 		label_judul.text = teks_judul
 	if label_deret:
-		if hint_sudah_tampil and teks_hint != "":
-			label_deret.text = teks_deret + "\n\n[CLUE]: " + teks_hint
-		else:
-			label_deret.text = teks_deret
+		label_deret.text = teks_deret
 	if label_petunjuk:
-		if not hint_sudah_tampil and teks_hint != "":
-			label_petunjuk.text = "Tekan [F] Tutup   |   Tekan [H] Gunakan Clue"
-		else:
-			label_petunjuk.text = "Tekan [F] untuk menutup hologram"
+		label_petunjuk.text = "Tekan [F] untuk menutup hologram"
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is CharacterBody2D and body.name == "Player":
@@ -141,7 +135,7 @@ func _process(delta: float) -> void:
 		var p: float = 0.92 + 0.12 * sin(_waktu_denyut)
 		_bayangan.modulate = Color(p, p, 1.0, p)
 
-	if player_di_dekat == null:
+	if player_di_dekat == null or not Global.boleh_interaksi():
 		return
 
 	if Input.is_action_just_pressed("action"):
@@ -149,21 +143,28 @@ func _process(delta: float) -> void:
 			tutup_hologram()
 		else:
 			buka_hologram()
-	elif sedang_dibuka and Input.is_key_pressed(KEY_H) and not hint_sudah_tampil:
-		if ScoreManager.gunakan_clue():
-			hint_sudah_tampil = true
-			_perbarui_tampilan_label()
-			print("[HOLOGRAM] Clue ditampilkan: " + teks_hint)
 
 func _input(event: InputEvent) -> void:
-	if not sedang_dibuka:
+	if not sedang_dibuka or not Global.boleh_interaksi():
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		tutup_hologram()
 
 func buka_hologram() -> void:
+	var player := player_di_dekat
+	if player == null and get_tree().current_scene:
+		player = get_tree().current_scene.find_child("Player", true, false) as CharacterBody2D
+
+	if Global.apakah_lantai_tutorial() and not Global.tutorial_pola_hologram_done:
+		Global.tutorial_pola_hologram_done = true
+		sedang_dibuka = false
+		await _jalankan_tutorial_hologram(player)
+		if not is_inside_tree():
+			return
+
 	sedang_dibuka = true
+	Global.mainkan_sfx_id("hologram_on", -2.0)
 	if detail_ui:
 		detail_ui.visible = true
 	if player_di_dekat:
@@ -173,8 +174,65 @@ func buka_hologram() -> void:
 			player_di_dekat.get_node("AnimatedSprite2D").play("idle_" + player_di_dekat.arah_terakhir)
 	print("[HOLOGRAM] Membuka detail hologram -> Deret: %s" % teks_deret)
 
+
+func _jalankan_tutorial_hologram(player: CharacterBody2D) -> void:
+	Global.sedang_cutscene = true
+	ScoreManager.set_jeda_cutscene(true)
+	Global.bekukan_player_node(player, true)
+
+	if detail_ui:
+		Global.mainkan_sfx_id("hologram_on", -2.0)
+		detail_ui.visible = true
+	await get_tree().create_timer(0.18).timeout
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+
+	await Global.jalankan_dialog_baris(
+		"Prof. Reza Auditzy",
+		"Di layar Hologram ini terlihat barisan angka yang bagian akhirnya masih rumpang. Tugasmu adalah menebak angka yang tepat untuk melengkapinya!"
+	)
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+
+	if detail_ui:
+		detail_ui.visible = false
+
+	await Global.kamera_pan_zoom(player, Vector2(561.0, 165.0), Vector2(0.95, 0.95), 0.7)
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+	await Global.kamera_pan_zoom(player, Vector2(1521.0, 165.0), Vector2(0.95, 0.95), 1.1)
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+	await Global.kamera_pan_zoom(player, Vector2(1041.0, 165.0), Vector2(0.88, 0.88), 0.55)
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+
+	await Global.jalankan_dialog_baris(
+		"Prof. Reza Auditzy",
+		"Perhatikan barisan angka yang tampil di hologram. Tugasmu di sini adalah menemukan keteraturan dari angka-angka tersebut untuk menebak angka selanjutnya, lalu masuklah ke pintu dengan nomor yang tepat!"
+	)
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+
+	await Global.kamera_kembali_ke_player(player, 0.65)
+	ScoreManager.set_jeda_cutscene(false)
+	Global.sedang_cutscene = false
+
 func tutup_hologram() -> void:
 	sedang_dibuka = false
+	Global.mainkan_ui_sfx("ui_close", -2.0)
 	if detail_ui:
 		detail_ui.add_to_group("ui_popup_interaksi")
 		detail_ui.visible = false

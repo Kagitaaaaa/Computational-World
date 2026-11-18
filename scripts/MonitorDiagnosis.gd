@@ -34,7 +34,7 @@ func _perbarui_layar_mini(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 		mini_box_3.texture = TEX_MINI_GREEN if card_ok else TEX_MINI_RED
 
 func _on_interact() -> void:
-	if popup_ui == null:
+	if popup_ui == null or not Global.boleh_interaksi():
 		return
 	set_player_frozen(true)
 	if popup_ui.has_method("open_ui"):
@@ -49,4 +49,9 @@ func _tutup_popup_aktif() -> void:
 		_on_popup_closed()
 
 func _on_popup_closed() -> void:
+	if Global.apakah_lantai_tutorial() and not Global.tutorial_lorong_lift_done:
+		var mgr := ElevatorManager.get_manager(self)
+		if mgr and mgr.tingkat_kesulitan == "tutorial" and mgr.has_method("jalankan_tutorial_diagnosis_jika_perlu"):
+			mgr.call_deferred("jalankan_tutorial_diagnosis_jika_perlu")
+			return
 	set_player_frozen(false)

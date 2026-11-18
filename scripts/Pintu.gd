@@ -80,12 +80,13 @@ func _process(delta: float) -> void:
 		_bob_time += delta * 5.0
 		_prompt_holder.position = _anchor_pos + Vector2(0, sin(_bob_time) * 3.0)
 
-	if player_di_dekat != null and not sedang_masuk:
+	if player_di_dekat != null and not sedang_masuk and Global.boleh_interaksi():
 		if Input.is_action_just_pressed("action"):
 			masuk_pintu()
 
 func masuk_pintu() -> void:
 	if terkunci:
+		Global.mainkan_sfx_id("scanner_denied", -2.0)
 		print(pesan_terkunci)
 		return
 
@@ -93,14 +94,20 @@ func masuk_pintu() -> void:
 		push_warning("Peringatan: target_scene belum diisi pada Inspector pintu: " + name)
 		return
 
+	Global.mainkan_sfx_id("door_open", -1.0)
 	sedang_masuk = true
 	if _prompt_holder:
 		_prompt_holder.visible = false
+	var emgr := get_tree().get_first_node_in_group("elevator_manager")
+	if emgr and emgr.has_method("sembunyikan_banner_langsung"):
+		emgr.sembunyikan_banner_langsung()
 	player_di_dekat.velocity = Vector2.ZERO
 	player_di_dekat.set_physics_process(false)
 
+	var arah_pintu: String = "down" if global_position.y > player_di_dekat.global_position.y + 12.0 else "up"
+	player_di_dekat.arah_terakhir = arah_pintu
 	if player_di_dekat.has_node("AnimatedSprite2D"):
-		player_di_dekat.get_node("AnimatedSprite2D").play("action_" + player_di_dekat.arah_terakhir)
+		player_di_dekat.get_node("AnimatedSprite2D").play("move_" + arah_pintu)
 
 	Global.target_door_name = target_door_name
 	await Global.transisi_ke_scene(target_scene, target_door_name, 0.35)

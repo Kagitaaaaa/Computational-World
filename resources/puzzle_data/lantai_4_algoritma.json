@@ -1,4 +1,19 @@
 {
+	"tutorial": [
+		{
+			"id": "algo_tutorial_1",
+			"judul": "Latihan: Langkah Lurus Menuju Kunci",
+			"grid_size": [5, 5],
+			"start_pos": [1, 2],
+			"start_dir": "right",
+			"goal_pos": [3, 2],
+			"obstacles": [
+				[2, 0],
+				[2, 4]
+			],
+			"max_steps": 5
+		}
+	],
 	"easy": [
 		{
 			"id": "algo_easy_1",
@@ -36,7 +51,7 @@
 	"hard": [
 		{
 			"id": "algo_hard_1",
-			"judul": "Labirin Zig-Zag Algoritma",
+			"judul": "Labirin Zig-Zag Kompleks",
 			"grid_size": [5, 5],
 			"start_pos": [0, 3],
 			"start_dir": "up",

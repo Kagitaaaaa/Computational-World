@@ -1,0 +1,157 @@
+[gd_scene format=3 uid="uid://c8dialoguebox"]
+
+[ext_resource type="Script" uid="uid://bkg5iocv4nmfj" path="res://scripts/ui/dialogue_box.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="2_font"]
+[ext_resource type="Texture2D" path="res://assets/characters/side_characters_npc/professor/splash_art/prof_portrait_idle.png" id="3_avatar_left"]
+[ext_resource type="Texture2D" path="res://assets/characters/main_character/splash_art/mc_idle.png" id="5_avatar_right"]
+[ext_resource type="Script" uid="uid://g32um0mltv5d" path="res://addons/dialogue_manager/nodes/dialogue_label/dialogue_label.gd" id="4_dl"]
+
+[sub_resource type="StyleBoxFlat" id="sb_dialogue_panel"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.85098, 0.85098, 0.85098, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 12
+shadow_offset = Vector2(0, 5)
+
+[node name="DialogueBox" type="CanvasLayer" unique_id=387953740]
+process_mode = 3
+layer = 96
+script = ExtResource("1_script")
+
+[node name="ModalBlocker" type="ColorRect" parent="." unique_id=98712345]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.25)
+mouse_filter = 0
+
+[node name="Container" type="Control" parent="." unique_id=1638290937]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -540.0
+offset_top = -195.0
+offset_right = 540.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="AvatarLeft" type="TextureRect" parent="Container" unique_id=1927993692]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 0
+offset_left = 18.0
+offset_top = -295.0
+offset_right = 338.0
+offset_bottom = 65.0
+mouse_filter = 2
+texture = ExtResource("3_avatar_left")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AvatarRight" type="TextureRect" parent="Container" unique_id=80192521]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -338.0
+offset_top = -295.0
+offset_right = -18.0
+offset_bottom = 65.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("5_avatar_right")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PanelBox" type="PanelContainer" parent="Container" unique_id=783442506]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("sb_dialogue_panel")
+
+[node name="Margin" type="MarginContainer" parent="Container/PanelBox" unique_id=2090855849]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Container/PanelBox/Margin" unique_id=1666743492]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LabelNama" type="Label" parent="Container/PanelBox/Margin/VBox" unique_id=814268234]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 40
+text = "Prof Reza Auditzy"
+
+[node name="LabelTeks" type="RichTextLabel" parent="Container/PanelBox/Margin/VBox" unique_id=2078657515]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_fonts/normal_font = ExtResource("2_font")
+theme_override_fonts/bold_font = ExtResource("2_font")
+theme_override_fonts/italics_font = ExtResource("2_font")
+theme_override_fonts/bold_italics_font = ExtResource("2_font")
+theme_override_fonts/mono_font = ExtResource("2_font")
+theme_override_font_sizes/normal_font_size = 36
+theme_override_font_sizes/bold_font_size = 36
+theme_override_font_sizes/italics_font_size = 36
+theme_override_font_sizes/bold_italics_font_size = 36
+theme_override_font_sizes/mono_font_size = 36
+theme_override_constants/line_separation = 2
+theme_override_constants/paragraph_separation = 2
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 3
+horizontal_alignment = 0
+justification_flags = 0
+visible_characters_behavior = 1
+script = ExtResource("4_dl")
+seconds_per_step = 0.02
+skip_pause_at_abbreviations = PackedStringArray("Mr", "Mrs", "Ms", "Dr", "etc", "eg", "ex")
+seconds_per_pause_step = 0.25
+
+[node name="Indikator" type="Label" parent="Container" unique_id=1005486556]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -34.0
+offset_right = -24.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 0.9)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 28
+text = "▼"
+horizontal_alignment = 2
+
+[node name="VoicePlayer" type="AudioStreamPlayer" parent="." unique_id=1554829104]
+bus = &"Voice"
+volume_db = -3.0
+max_polyphony = 4

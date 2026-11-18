@@ -33,13 +33,23 @@ func _on_interact() -> void:
 	if not interaction_enabled:
 		return
 	interaction_enabled = false
+	Global.mainkan_sfx_id("keycard_pickup", 0.0)
 	var mgr := ElevatorManager.get_manager(self)
 	if mgr:
 		mgr.collect_keycard()
 	else:
 		Global.lantai1_has_keycard = true
+	var p := player_di_dekat
 	if keycard_sprite:
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(keycard_sprite, "position:y", keycard_sprite.position.y - 18.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(keycard_sprite, "modulate:a", 0.0, 0.28)
 		tw.chain().tween_callback(func(): keycard_sprite.visible = false)
+	if Global.apakah_lantai_tutorial() and not Global.tutorial_ui_keycard_done:
+		Global.tutorial_ui_keycard_done = true
+		await get_tree().create_timer(0.32).timeout
+		if not is_inside_tree():
+			return
+		await Global.jalankan_percakapan([
+			["Prof. Reza Auditzy", "Kartu Akses sudah berhasil kamu ambil! Sekarang kembali ke lorong dan gunakan pada Scanner di sebelah kanan pintu lift."]
+		], p, true)

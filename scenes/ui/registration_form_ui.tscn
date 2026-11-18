@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://c0regformui01"]
+
+[ext_resource type="Script" path="res://scripts/ui/registration_form_ui.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/lobby/ui/form_pendaftaran_bg.png" id="2_bg"]
+[ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="3_font"]
+
+[sub_resource type="StyleBoxEmpty" id="sb_input_empty"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+
+[node name="RegistrationFormUI" type="CanvasLayer"]
+layer = 92
+script = ExtResource("1_script")
+
+[node name="DimOverlay" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.72)
+
+[node name="MainPaper" type="TextureRect" parent="DimOverlay"]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NamaInput" type="LineEdit" parent="DimOverlay/MainPaper"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.2
+anchor_top = 0.625
+anchor_right = 0.8
+anchor_bottom = 0.735
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.12, 0.15, 0.24, 1)
+theme_override_colors/font_placeholder_color = Color(0.55, 0.52, 0.45, 0.55)
+theme_override_colors/caret_color = Color(0.12, 0.15, 0.24, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("sb_input_empty")
+theme_override_styles/focus = SubResource("sb_input_empty")
+placeholder_text = "Ketik nama lalu tekan Enter..."
+alignment = 1
+max_length = 28
+caret_blink = true
+
+[node name="LabelError" type="Label" parent="DimOverlay/MainPaper"]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.22
+anchor_top = 0.75
+anchor_right = 0.78
+anchor_bottom = 0.81
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.78, 0.15, 0.15, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 28
+text = "Nama lengkap tidak boleh kosong!"
+horizontal_alignment = 1
+vertical_alignment = 1

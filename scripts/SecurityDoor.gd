@@ -11,8 +11,10 @@ const FONT_PIXEL: FontFile = preload("res://assets/fonts/Pixeltype.ttf")
 @export_file("*.tscn") var custom_target_scene: String = ""
 @export var custom_target_door: String = "Spawn_Masuk"
 
+@onready var interior_sprite: Sprite2D = get_node_or_null("Interior")
 @onready var door_left: Sprite2D = get_node_or_null("DoorLeft")
 @onready var door_right: Sprite2D = get_node_or_null("DoorRight")
+@onready var frame_sprite: Sprite2D = get_node_or_null("DoorFrame")
 @onready var lamp: Sprite2D = get_node_or_null("IndicatorLamp")
 @onready var collider: CollisionShape2D = get_node_or_null("StaticBody2D/CollisionShape2D")
 @onready var exit_area: Area2D = get_node_or_null("ExitArea")
@@ -99,6 +101,7 @@ func open_door(mainkan_animasi: bool = true) -> void:
 
 	if door_left and door_right:
 		if mainkan_animasi:
+			Global.mainkan_sfx_id("door_sliding", -2.0)
 			var tw := create_tween().set_parallel(true)
 			tw.tween_property(door_left, "position:x", -50.0, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 			tw.tween_property(door_left, "scale:x", 0.15, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -127,18 +130,45 @@ func _process(delta: float) -> void:
 		_bob_time += delta * 5.0
 		_prompt_holder.position = _anchor_pos + Vector2(0, sin(_bob_time) * 3.0)
 
-	if not is_open or _sedang_transisi or _player_di_dekat == null:
+	if not is_open or _sedang_transisi or _player_di_dekat == null or not Global.boleh_interaksi():
 		return
 
-	if Input.is_action_just_pressed("action") or _player_di_dekat.global_position.y <= global_position.y + 52.0:
+	if Input.is_action_just_pressed("action"):
 		_masuk_pintu()
 
 func _masuk_pintu() -> void:
 	if _sedang_transisi:
 		return
 	_sedang_transisi = true
+	Global.mainkan_sfx_id("interact", -3.0)
 	if _prompt_holder:
 		_prompt_holder.visible = false
+	var p: CharacterBody2D = _player_di_dekat
+	if p:
+		p.velocity = Vector2.ZERO
+		p.set_physics_process(false)
+		var p_col := p.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if p_col:
+			p_col.disabled = true
+		if interior_sprite:
+			interior_sprite.z_as_relative = false
+			interior_sprite.z_index = 0
+		p.z_as_relative = false
+		p.z_index = 1
+		for front_spr in [door_left, door_right, frame_sprite, lamp]:
+			if front_spr:
+				front_spr.z_as_relative = false
+				front_spr.z_index = 3
+		p.arah_terakhir = "up"
+		var anim_spr := p.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+		if anim_spr:
+			anim_spr.speed_scale = 1.0
+			anim_spr.play("move_up")
+		var base_scale: Vector2 = p.scale
+		var tw_walk := create_tween().set_parallel(true)
+		tw_walk.tween_property(p, "global_position", global_position + Vector2(0.0, 22.0), 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw_walk.tween_property(p, "scale", base_scale * 0.90, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await tw_walk.finished
 	door_entered.emit()
 	if custom_target_scene != "":
 		Global.target_door_name = custom_target_door

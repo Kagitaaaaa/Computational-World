@@ -59,13 +59,11 @@ func _tutup_popup_aktif() -> void:
 		_on_popup_closed()
 
 func _on_popup_closed() -> void:
+	set_player_frozen(false)
 	if _puzzle_selesai_antri:
 		_puzzle_selesai_antri = false
 		interaction_enabled = false
-		# Player tetap dibekukan untuk animasi cutscene bodyguard menghilang
 		algorithm_solved.emit()
-	else:
-		set_player_frozen(false)
 
 func _on_algo_solved() -> void:
 	_puzzle_selesai_antri = true

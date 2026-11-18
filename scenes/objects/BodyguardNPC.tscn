@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/world/bodyguard_idle_sheet.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
-size = Vector2(92, 114)
+size = Vector2(138, 128)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
 size = Vector2(72, 52)
@@ -18,7 +18,7 @@ texture = ExtResource("2_tex")
 hframes = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 20)
+position = Vector2(-10, 38)
 shape = SubResource("RectangleShape2D_interact")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="."]

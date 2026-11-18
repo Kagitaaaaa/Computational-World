@@ -2,7 +2,7 @@ extends Node2D
 
 const PATH_DATA_PUZZLE = "res://resources/puzzle_data/lantai_2_pola.json"
 
-@export_enum("easy", "medium", "hard") var tingkat_kesulitan: String = "easy"
+@export_enum("tutorial", "easy", "medium", "hard") var tingkat_kesulitan: String = "easy"
 @export_file("*.tscn") var scene_berikutnya: String = ""
 @export var target_door_berikutnya: String = "Spawn_Masuk"
 @export var acak_posisi_pintu_saat_ulang: bool = false
@@ -13,6 +13,45 @@ func _ready() -> void:
 	_atur_posisi_spawn_player()
 	ScoreManager.mulai_stage("pola", tingkat_kesulitan)
 	_muat_dan_pasang_soal()
+	call_deferred("_cek_tutorial_pola_masuk")
+
+
+func _cek_tutorial_pola_masuk() -> void:
+	if tingkat_kesulitan != "tutorial" or Global.tutorial_pola_masuk_done or not is_inside_tree():
+		return
+	Global.tutorial_pola_masuk_done = true
+	Global.sedang_cutscene = true
+	ScoreManager.set_jeda_cutscene(true)
+
+	await get_tree().create_timer(0.64).timeout
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+
+	var player := get_node_or_null("Player") as CharacterBody2D
+	Global.bekukan_player_node(player, true)
+
+	var holo := find_child("Hologram", true, false) as Node2D
+	var holo_pos: Vector2 = holo.global_position if holo else Vector2(1049.0, 411.0)
+	await Global.kamera_pan_zoom(player, holo_pos, Vector2(1.22, 1.22), 0.7)
+	if not is_inside_tree():
+		return
+
+	await Global.jalankan_dialog_baris(
+		"Prof. Reza Auditzy",
+		"Selamat datang di ruangan berikutnya. Kamu lihat proyektor Hologram di depanmu itu? Coba periksa terlebih dahulu."
+	)
+	if not is_inside_tree():
+		return
+
+	await Global.kamera_kembali_ke_player(player, 0.65)
+	if not is_inside_tree():
+		return
+
+	Global.bekukan_player_node(player, false)
+	ScoreManager.set_jeda_cutscene(false)
+	Global.sedang_cutscene = false
 
 func _atur_posisi_spawn_player() -> void:
 	var player := get_node_or_null("Player") as CharacterBody2D
@@ -95,6 +134,8 @@ func periksa_jawaban(jawaban_dipilih: String, pintu_node: Area2D) -> void:
 	var jawaban_benar = str(soal_aktif.get("jawaban", ""))
 
 	if jawaban_dipilih == jawaban_benar:
+		Global.mainkan_sfx_id("answer_correct", 0.0)
+		Global.mainkan_ui_sfx("stage_clear", -3.0)
 		print("[DEBUG LANTAI 2] BENAR! Pintu '%s' memiliki jawaban yang tepat (%s)." % [
 			pintu_node.name,
 			jawaban_dipilih
@@ -110,6 +151,8 @@ func periksa_jawaban(jawaban_dipilih: String, pintu_node: Area2D) -> void:
 		else:
 			print("[DEBUG LANTAI 2] Seluruh stage Lantai 2 selesai!")
 	else:
+		Global.mainkan_sfx_id("answer_wrong", 0.0)
+		Global.guncang_kamera_aktif(0.24, 6.5)
 		print("[DEBUG LANTAI 2] SALAH! Pintu '%s' bernilai '%s' (Jawaban seharusnya bukan itu). Mengulang stage %s dengan angka yang sama dan poin dikurangi!" % [
 			pintu_node.name,
 			jawaban_dipilih,

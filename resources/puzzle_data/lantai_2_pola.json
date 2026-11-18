@@ -1,4 +1,14 @@
 {
+	"tutorial": [
+		{
+			"id": "tutorial_1",
+			"judul": "Latihan: Lengkapi Deret Angka",
+			"deret": "1,  2,  3,  4,  5,  ?",
+			"jawaban": "6",
+			"pilihan": ["5", "6", "7", "8"],
+			"hint": "Urutan angka berhitung naik 1: setelah angka 5 adalah 6."
+		}
+	],
 	"easy": [
 		{
 			"id": "easy_1",
@@ -48,7 +58,7 @@
 			"deret": "2,  3,  5,  8,  13,  21,  ?",
 			"jawaban": "34",
 			"pilihan": ["29", "31", "32", "34", "35", "38"],
-			"hint": "Pola Fibonacci: jumlahkan dua angka sebelumnya (13 + 21)."
+			"hint": "Deret Fibonacci: jumlahkan dua angka sebelumnya (13 + 21)."
 		}
 	],
 	"hard": [
@@ -58,7 +68,7 @@
 			"deret": "1,  4,  9,  16,  25,  36,  ?",
 			"jawaban": "49",
 			"pilihan": ["42", "45", "48", "49", "52", "56", "60", "64"],
-			"hint": "Pola bilangan kuadrat: 1², 2², 3², 4², 5², 6², maka selanjutnya adalah 7²."
+			"hint": "Deret bilangan kuadrat: 1², 2², 3², 4², 5², 6², maka selanjutnya adalah 7²."
 		},
 		{
 			"id": "hard_2",
@@ -74,7 +84,7 @@
 			"deret": "10,  2,  20,  4,  30,  8,  40,  ?",
 			"jawaban": "16",
 			"pilihan": ["10", "12", "14", "16", "20", "32", "48", "50"],
-			"hint": "Ada 2 pola berselang-seling: posisi ganjil bertambah 10 (10, 20, 30, 40), posisi genap dikali 2 (2, 4, 8, ?)."
+			"hint": "Ada 2 deret berselang-seling: posisi ganjil bertambah 10 (10, 20, 30, 40), posisi genap dikali 2 (2, 4, 8, ?)."
 		}
 	]
 }

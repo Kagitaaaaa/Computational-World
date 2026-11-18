@@ -19,6 +19,8 @@ func _ready():
 	popup_keluar.get_node("Center/Susun/Tombol/BtnKeluar").pressed.connect(_on_btn_keluar_pressed)
 	popup_pengaturan.get_node("Center/Susun/BtnTutup").pressed.connect(_on_btn_kembali_pressed)
 	popup_tentang.get_node("Center/Susun/BtnTutup").pressed.connect(_on_btn_kembali_pressed)
+	if start:
+		start.mouse_entered.connect(func(): Global.mainkan_ui_sfx("ui_hover", -4.0, 0.03))
 
 func _input(event: InputEvent) -> void:
 	if _popup_aktif and event.is_action_pressed("ui_cancel"):
@@ -26,13 +28,18 @@ func _input(event: InputEvent) -> void:
 		_tutup_popup()
 
 func _on_start_pressed():
-	print("Membuka Lantai 1 (Easy)...")
-	if Global.has_method("reset_lantai_1"):
+	Global.mainkan_ui_sfx("ui_click", 0.0)
+	print("Memulai Prolog...")
+	if Global.has_method("reset_progres_baru"):
+		Global.reset_progres_baru()
+	elif Global.has_method("reset_lantai_1"):
 		Global.reset_lantai_1()
+	if Global.has_method("hentikan_bgm"):
+		Global.hentikan_bgm()
 	if Global.has_method("transisi_ke_scene"):
-		Global.transisi_ke_scene("res://scenes/levels/lantai_1_easy/dekomposisi/main_room.tscn", "", 0.4)
+		Global.transisi_ke_scene("res://scenes/levels/prolog/prolog_scene.tscn", "", 0.45)
 	else:
-		get_tree().change_scene_to_file("res://scenes/levels/lantai_1_easy/dekomposisi/main_room.tscn")
+		get_tree().change_scene_to_file("res://scenes/levels/prolog/prolog_scene.tscn")
 
 func _on_btn_exit_pressed():
 	_buka_popup(popup_keluar)
@@ -53,6 +60,7 @@ func _on_btn_keluar_pressed():
 func _buka_popup(popup: Control) -> void:
 	if _popup_aktif:
 		return
+	Global.mainkan_ui_sfx("ui_open", -2.0)
 	_popup_aktif = popup
 	var isi: Control = popup.get_node("Center")
 	isi.pivot_offset = get_viewport_rect().size / 2.0
@@ -72,6 +80,7 @@ func _buka_popup(popup: Control) -> void:
 func _tutup_popup() -> void:
 	if _popup_aktif == null:
 		return
+	Global.mainkan_ui_sfx("ui_close", -2.0)
 	var popup := _popup_aktif
 	_popup_aktif = null
 	if popup == popup_pengaturan:

@@ -128,6 +128,7 @@ func set_unlocked(terbuka: bool, mainkan_animasi: bool = true) -> void:
 	if terbuka:
 		_pintu_terbuka_visual = true
 		if mainkan_animasi and door_left and door_right:
+			Global.mainkan_sfx_id("door_sliding", -2.0)
 			var tw := create_tween().set_parallel(true)
 			tw.tween_property(door_left, "position:x", open_lx, 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 			tw.tween_property(door_left, "scale:x", DOOR_OPEN_SCALE_X, 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -150,14 +151,19 @@ func set_unlocked(terbuka: bool, mainkan_animasi: bool = true) -> void:
 			door_right.scale.x = 1.0
 
 func _on_interact() -> void:
-	if _sedang_animasi_masuk:
+	if _sedang_animasi_masuk or not Global.boleh_interaksi():
 		return
 	var mgr := ElevatorManager.get_manager(self)
 	if is_unlocked:
 		_jalankan_sekuens_masuk_lift(mgr)
 	elif mgr:
-		var sisa: int = 3 - mgr.get_completed_count()
-		mgr.tampilkan_notifikasi("[!] Pintu Terkunci! Masih ada %d tugas belum selesai. Cek Monitor Diagnosis di kiri!" % sisa, true)
+		Global.mainkan_sfx_id("scanner_denied", -1.0)
+		Global.guncang_kamera_aktif(0.18, 4.5)
+		if mgr.tingkat_kesulitan == "tutorial" and not Global.tutorial_lorong_lift_done and mgr.has_method("jalankan_tutorial_diagnosis_jika_perlu"):
+			await mgr.jalankan_tutorial_diagnosis_jika_perlu()
+		else:
+			var sisa: int = 3 - mgr.get_completed_count()
+			mgr.tampilkan_notifikasi("[!] Pintu Terkunci! Masih ada %d tugas belum selesai. Cek Monitor Diagnosis di kiri!" % sisa, true)
 
 func _jalankan_sekuens_masuk_lift(mgr: ElevatorManager) -> void:
 	_sedang_animasi_masuk = true
@@ -171,6 +177,7 @@ func _jalankan_sekuens_masuk_lift(mgr: ElevatorManager) -> void:
 		p.set_physics_process(false)
 
 	if not _pintu_terbuka_visual and door_left and door_right:
+		Global.mainkan_sfx_id("door_sliding", -2.0)
 		var tw_open := create_tween().set_parallel(true)
 		tw_open.tween_property(door_left, "position:x", _get_open_left_x(), 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		tw_open.tween_property(door_left, "scale:x", DOOR_OPEN_SCALE_X, 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -199,24 +206,30 @@ func _jalankan_sekuens_masuk_lift(mgr: ElevatorManager) -> void:
 			anim_spr.play("move_up")
 
 		var base_scale: Vector2 = p.scale
+		var walk_dur: float = 0.36 if use_big_door_style else 0.58
 		var tw_walk := create_tween().set_parallel(true)
-		tw_walk.tween_property(p, "global_position", global_position + Vector2(0.0, 18.0), 0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		tw_walk.tween_property(p, "scale", base_scale * 0.90, 0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw_walk.tween_property(p, "global_position", global_position + Vector2(0.0, 18.0), walk_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw_walk.tween_property(p, "scale", base_scale * 0.90, walk_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await tw_walk.finished
 
-		if anim_spr:
-			anim_spr.play("idle_down")
-		await get_tree().create_timer(0.18).timeout
+		# Animasi balik badan (nengok) & pintu menutup khusus untuk ruangan Lift sebenarnya (use_big_door_style == false).
+		# Untuk pintu besar di Lantai 1 (use_big_door_style == true), MC langsung masuk ke dalam pintu.
+		if not use_big_door_style:
+			if anim_spr:
+				anim_spr.play("idle_down")
+			await get_tree().create_timer(0.18).timeout
 
-	if door_left and door_right:
+	if not use_big_door_style and door_left and door_right:
+		Global.mainkan_sfx_id("door_sliding", -3.0)
 		var tw_close := create_tween().set_parallel(true)
 		tw_close.tween_property(door_left, "position:x", _get_closed_left_x(), 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		tw_close.tween_property(door_left, "scale:x", 1.0, 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		tw_close.tween_property(door_right, "position:x", _get_closed_right_x(), 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		tw_close.tween_property(door_right, "scale:x", 1.0, 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		await tw_close.finished
+		Global.mainkan_sfx_id("elevator_move", -1.0)
+		await get_tree().create_timer(0.22).timeout
 
-	await get_tree().create_timer(0.22).timeout
 	if mgr:
 		mgr.masuk_ke_lift()
 	elif custom_target_scene != "":

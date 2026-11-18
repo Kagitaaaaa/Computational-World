@@ -9,10 +9,14 @@ var _tween: Tween
 func _ready() -> void:
 	_atur_pivot()
 	resized.connect(_atur_pivot)
-	mouse_entered.connect(func(): _animasi(skala_hover))
+	mouse_entered.connect(func():
+		_animasi(skala_hover)
+		Global.mainkan_ui_sfx("ui_hover", -4.0, 0.03)
+	)
 	mouse_exited.connect(func(): _animasi(1.0))
 	button_down.connect(func(): _animasi(skala_tekan))
 	button_up.connect(func(): _animasi(skala_hover if is_hovered() else 1.0))
+	pressed.connect(func(): Global.mainkan_ui_sfx("ui_click", -1.0, 0.03))
 	visibility_changed.connect(func(): if not is_visible_in_tree(): scale = Vector2.ONE)
 
 func _atur_pivot() -> void:
