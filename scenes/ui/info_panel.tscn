@@ -6,12 +6,13 @@
 [ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Normal.png" id="4_mn"]
 [ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Hover.png" id="5_mh"]
 [ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Merah_Pressed.png" id="6_mp"]
+[ext_resource type="Script" path="res://scripts/ui/InfoPanel.gd" id="7_infopnl"]
 
 [sub_resource type="StyleBoxTexture" id="sb_panel"]
-content_margin_left = 51.0
-content_margin_top = 43.0
-content_margin_right = 51.0
-content_margin_bottom = 71.0
+content_margin_left = 48.0
+content_margin_top = 38.0
+content_margin_right = 44.0
+content_margin_bottom = 66.0
 texture = ExtResource("3_panel")
 texture_margin_left = 27.0
 texture_margin_top = 27.0
@@ -60,6 +61,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("7_infopnl")
 
 [node name="BgGelap" type="ColorRect" parent="."]
 layout_mode = 1
@@ -85,30 +87,120 @@ mouse_filter = 2
 theme_override_constants/separation = -43
 
 [node name="Panel" type="PanelContainer" parent="Center/Susun"]
-custom_minimum_size = Vector2(940, 420)
+custom_minimum_size = Vector2(900, 470)
 layout_mode = 2
 theme_override_styles/panel = SubResource("sb_panel")
 
 [node name="VBox" type="VBoxContainer" parent="Center/Susun/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 14
 
 [node name="Judul" type="Label" parent="Center/Susun/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 54
 text = "TENTANG GAME INI"
 horizontal_alignment = 1
 
-[node name="Isi" type="Label" parent="Center/Susun/Panel/VBox"]
-custom_minimum_size = Vector2(820, 0)
+[node name="ScrollKonten" type="ScrollContainer" parent="Center/Susun/Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="MarginScroll" type="MarginContainer" parent="Center/Susun/Panel/VBox/ScrollKonten"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+
+[node name="ListKonten" type="VBoxContainer" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="ParagrafIntro" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 36
-horizontal_alignment = 3
+theme_override_font_sizes/font_size = 32
+theme_override_constants/line_spacing = 5
+text = "Selamat datang di sebuah gedung riset penuh rahasia. Mengira hanya mengikuti tes biasa, kamu justru harus membuktikan ketajaman logika dan ketelitianmu di setiap lantai untuk bisa melangkah menuju ruang pimpinan di lantai puncak."
+autowrap_mode = 3
+
+[node name="Spasi1" type="Control" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="HeaderFitur" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "YANG MENANTI DI DALAM GEDUNG"
+
+[node name="GarisFitur" type="ColorRect" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.55, 0.35, 0.1, 0.45)
+
+[node name="Fitur1" type="RichTextLabel" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/default_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/normal_font = ExtResource("1_font")
+theme_override_fonts/bold_font = ExtResource("1_font")
+theme_override_font_sizes/normal_font_size = 30
+theme_override_font_sizes/bold_font_size = 30
+theme_override_constants/line_separation = 5
+bbcode_enabled = true
+text = "- [b]Ragam Teka-Teki Interaktif:[/b] Setiap lantai membawa tantangan berbeda - memulihkan instalasi listrik & mesin katrol, membaca kode hologram, menyaring informasi demi membuka kunci pintu, hingga mengarahkan simulasi di mesin arcade."
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="Fitur2" type="RichTextLabel" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/default_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/normal_font = ExtResource("1_font")
+theme_override_fonts/bold_font = ExtResource("1_font")
+theme_override_font_sizes/normal_font_size = 30
+theme_override_font_sizes/bold_font_size = 30
+theme_override_constants/line_separation = 5
+bbcode_enabled = true
+text = "- [b]Variasi Tantangan Bertingkat:[/b] Mulai dari sesi latihan opsional hingga tingkat Easy, Medium, dan Hard dengan soal yang diacak di tiap percobaan."
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="Spasi2" type="Control" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="HeaderKredit" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "PENGEMBANG & KREDIT"
+
+[node name="GarisKredit" type="ColorRect" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.55, 0.35, 0.1, 0.45)
+
+[node name="IsiKredit" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 30
+theme_override_constants/line_spacing = 6
+text = "- Angger Cahya Utama (K3524044)
+- Nadhif Athaasyam Nurdewana (K3524062)
+Mata Kuliah Praktikum Multimedia 2
+Dosen Pengampu: Febri Liantoni, S.ST., M.Kom
+Dibangun dengan Godot Engine 4.7"
 autowrap_mode = 3
 
 [node name="BtnTutup" type="Button" parent="Center/Susun"]

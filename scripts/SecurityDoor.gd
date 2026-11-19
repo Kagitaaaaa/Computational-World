@@ -2,20 +2,26 @@ extends Node2D
 
 signal door_entered
 
-const TEX_LAMP_RED: Texture2D = preload("res://assets/puzzle/puzzle_lantai_3/world/door_lamp_red.png")
-const TEX_LAMP_GREEN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_3/world/door_lamp_green.png")
+const TEX_LAMP_RED: Texture2D = preload("res://assets/puzzle/puzzle_lantai_3/world/security_lift_lamp_red.png")
+const TEX_LAMP_GREEN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_3/world/security_lift_lamp_green.png")
 const TEX_BUBBLE: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/ui/prompt_bubble.png")
 const TEX_ARROW: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/ui/prompt_arrow.png")
 const FONT_PIXEL: FontFile = preload("res://assets/fonts/Pixeltype.ttf")
 
+const DOOR_LEFT_CLOSED_X: float = -57.0
+const DOOR_RIGHT_CLOSED_X: float = 57.0
+const DOOR_LEFT_OPEN_X: float = -108.0
+const DOOR_RIGHT_OPEN_X: float = 108.0
+const DOOR_OPEN_SCALE_X: float = 0.12
+
 @export_file("*.tscn") var custom_target_scene: String = ""
 @export var custom_target_door: String = "Spawn_Masuk"
 
-@onready var interior_sprite: Sprite2D = get_node_or_null("Interior")
-@onready var door_left: Sprite2D = get_node_or_null("DoorLeft")
-@onready var door_right: Sprite2D = get_node_or_null("DoorRight")
-@onready var frame_sprite: Sprite2D = get_node_or_null("DoorFrame")
-@onready var lamp: Sprite2D = get_node_or_null("IndicatorLamp")
+@onready var interior_sprite: Sprite2D = get_node_or_null("Visuals/Interior")
+@onready var door_left: Sprite2D = get_node_or_null("Visuals/DoorLeft")
+@onready var door_right: Sprite2D = get_node_or_null("Visuals/DoorRight")
+@onready var frame_sprite: Sprite2D = get_node_or_null("Visuals/DoorFrame")
+@onready var lamp: Sprite2D = get_node_or_null("Visuals/IndicatorLamp")
 @onready var collider: CollisionShape2D = get_node_or_null("StaticBody2D/CollisionShape2D")
 @onready var exit_area: Area2D = get_node_or_null("ExitArea")
 
@@ -23,8 +29,9 @@ var is_open: bool = false
 var _sedang_transisi: bool = false
 var _player_di_dekat: CharacterBody2D = null
 var _prompt_holder: Node2D = null
+var _prompt_label: Label = null
 var _bob_time: float = 0.0
-var _anchor_pos: Vector2 = Vector2(0, -92)
+var _anchor_pos: Vector2 = Vector2(0, -90)
 
 func _ready() -> void:
 	if lamp:
@@ -59,7 +66,7 @@ func _buat_prompt_ui() -> void:
 	_prompt_holder.add_child(arrow)
 
 	var lbl := Label.new()
-	lbl.text = "[Tekan F]"
+	lbl.text = Global.format_prompt_aksi()
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.position = Vector2(-56, -21)
@@ -68,6 +75,13 @@ func _buat_prompt_ui() -> void:
 	lbl.add_theme_font_size_override("font_size", 22)
 	lbl.add_theme_color_override("font_color", Color(0.92, 0.98, 1.0, 1.0))
 	_prompt_holder.add_child(lbl)
+	_prompt_label = lbl
+	if Global.has_signal("kontrol_berubah") and not Global.kontrol_berubah.is_connected(_segarkan_prompt):
+		Global.kontrol_berubah.connect(_segarkan_prompt)
+
+func _segarkan_prompt() -> void:
+	if _prompt_label:
+		_prompt_label.text = Global.format_prompt_aksi()
 
 func set_unlocked(terbuka: bool, mainkan_animasi: bool = true) -> void:
 	if terbuka:
@@ -79,10 +93,10 @@ func set_unlocked(terbuka: bool, mainkan_animasi: bool = true) -> void:
 		if collider:
 			collider.set_deferred("disabled", false)
 		if door_left:
-			door_left.position.x = -27.0
+			door_left.position.x = DOOR_LEFT_CLOSED_X
 			door_left.scale.x = 1.0
 		if door_right:
-			door_right.position.x = 27.0
+			door_right.position.x = DOOR_RIGHT_CLOSED_X
 			door_right.scale.x = 1.0
 		if _prompt_holder:
 			_prompt_holder.visible = false
@@ -94,8 +108,10 @@ func open_door(mainkan_animasi: bool = true) -> void:
 
 	if lamp:
 		lamp.texture = TEX_LAMP_GREEN
+	# Pertahankan collision pintu tetap aktif agar pemain berhenti rapi di ambang lift
+	# dan tidak tembus menumpuk ke frame/dinding atas; masuk lift ditangani animasi _masuk_pintu() saat tekan F.
 	if collider:
-		collider.set_deferred("disabled", true)
+		collider.set_deferred("disabled", false)
 	if _prompt_holder:
 		_prompt_holder.visible = (_player_di_dekat != null) and not _sedang_transisi
 
@@ -103,15 +119,15 @@ func open_door(mainkan_animasi: bool = true) -> void:
 		if mainkan_animasi:
 			Global.mainkan_sfx_id("door_sliding", -2.0)
 			var tw := create_tween().set_parallel(true)
-			tw.tween_property(door_left, "position:x", -50.0, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-			tw.tween_property(door_left, "scale:x", 0.15, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-			tw.tween_property(door_right, "position:x", 50.0, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-			tw.tween_property(door_right, "scale:x", 0.15, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+			tw.tween_property(door_left, "position:x", DOOR_LEFT_OPEN_X, 0.95).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+			tw.tween_property(door_left, "scale:x", DOOR_OPEN_SCALE_X, 0.95).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+			tw.tween_property(door_right, "position:x", DOOR_RIGHT_OPEN_X, 0.95).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+			tw.tween_property(door_right, "scale:x", DOOR_OPEN_SCALE_X, 0.95).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		else:
-			door_left.position.x = -50.0
-			door_left.scale.x = 0.15
-			door_right.position.x = 50.0
-			door_right.scale.x = 0.15
+			door_left.position.x = DOOR_LEFT_OPEN_X
+			door_left.scale.x = DOOR_OPEN_SCALE_X
+			door_right.position.x = DOOR_RIGHT_OPEN_X
+			door_right.scale.x = DOOR_OPEN_SCALE_X
 
 func _on_exit_body_entered(body: Node2D) -> void:
 	if body is CharacterBody2D and body.name == "Player":
@@ -166,8 +182,8 @@ func _masuk_pintu() -> void:
 			anim_spr.play("move_up")
 		var base_scale: Vector2 = p.scale
 		var tw_walk := create_tween().set_parallel(true)
-		tw_walk.tween_property(p, "global_position", global_position + Vector2(0.0, 22.0), 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		tw_walk.tween_property(p, "scale", base_scale * 0.90, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw_walk.tween_property(p, "global_position", global_position + Vector2(0.0, 22.0), 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw_walk.tween_property(p, "scale", base_scale * 0.90, 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await tw_walk.finished
 	door_entered.emit()
 	if custom_target_scene != "":

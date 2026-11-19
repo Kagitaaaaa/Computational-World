@@ -27,12 +27,124 @@
 				]
 			],
 			"max_steps": 5
+		},
+		{
+			"id": "algo_tutorial_2",
+			"judul": "Latihan: Belok Kiri ke Sasaran",
+			"grid_size": [
+				5,
+				5
+			],
+			"start_pos": [
+				1,
+				3
+			],
+			"start_dir": "right",
+			"goal_pos": [
+				3,
+				1
+			],
+			"obstacles": [
+				[
+					2,
+					1
+				],
+				[
+					1,
+					1
+				]
+			],
+			"max_steps": 7
+		},
+		{
+			"id": "algo_tutorial_3",
+			"judul": "Latihan: Gerak Vertikal",
+			"grid_size": [
+				5,
+				5
+			],
+			"start_pos": [
+				2,
+				4
+			],
+			"start_dir": "up",
+			"goal_pos": [
+				2,
+				1
+			],
+			"obstacles": [
+				[
+					1,
+					2
+				],
+				[
+					3,
+					2
+				]
+			],
+			"max_steps": 5
+		},
+		{
+			"id": "algo_tutorial_4",
+			"judul": "Latihan: Putar Kanan Sederhana",
+			"grid_size": [
+				5,
+				5
+			],
+			"start_pos": [
+				1,
+				1
+			],
+			"start_dir": "up",
+			"goal_pos": [
+				3,
+				3
+			],
+			"obstacles": [
+				[
+					2,
+					2
+				],
+				[
+					3,
+					1
+				]
+			],
+			"max_steps": 7
+		},
+		{
+			"id": "algo_tutorial_5",
+			"judul": "Latihan: Jalur Mundur atau Memutar",
+			"grid_size": [
+				5,
+				5
+			],
+			"start_pos": [
+				3,
+				2
+			],
+			"start_dir": "left",
+			"goal_pos": [
+				1,
+				1
+			],
+			"obstacles": [
+				[
+					2,
+					1
+				],
+				[
+					2,
+					3
+				]
+			],
+			"max_steps": 6
 		}
 	],
 	"easy": [
 		{
 			"id": "algo_easy_1",
-			"judul": "Rute Dasar Menuju Kunci",
+			"judul": "Rute Labirin 5x5 Alpha",
 			"grid_size": [
 				5,
 				5
@@ -58,15 +170,183 @@
 				[
 					3,
 					3
+				],
+				[
+					3,
+					1
 				]
 			],
-			"max_steps": 10
+			"max_steps": 8
+		},
+		{
+			"id": "algo_easy_2",
+			"judul": "Rute Labirin 5x5 Beta",
+			"grid_size": [
+				5,
+				5
+			],
+			"start_pos": [
+				0,
+				4
+			],
+			"start_dir": "up",
+			"goal_pos": [
+				4,
+				1
+			],
+			"obstacles": [
+				[
+					0,
+					1
+				],
+				[
+					1,
+					2
+				],
+				[
+					2,
+					4
+				],
+				[
+					3,
+					0
+				],
+				[
+					3,
+					2
+				]
+			],
+			"max_steps": 11
+		},
+		{
+			"id": "algo_easy_3",
+			"judul": "Rute Labirin 5x5 Gamma",
+			"grid_size": [
+				5,
+				5
+			],
+			"start_pos": [
+				4,
+				4
+			],
+			"start_dir": "left",
+			"goal_pos": [
+				0,
+				0
+			],
+			"obstacles": [
+				[
+					2,
+					4
+				],
+				[
+					2,
+					3
+				],
+				[
+					1,
+					1
+				],
+				[
+					3,
+					1
+				],
+				[
+					4,
+					1
+				]
+			],
+			"max_steps": 13
+		},
+		{
+			"id": "algo_easy_4",
+			"judul": "Rute Labirin 5x5 Delta",
+			"grid_size": [
+				5,
+				5
+			],
+			"start_pos": [
+				0,
+				0
+			],
+			"start_dir": "down",
+			"goal_pos": [
+				4,
+				3
+			],
+			"obstacles": [
+				[
+					1,
+					0
+				],
+				[
+					1,
+					1
+				],
+				[
+					2,
+					3
+				],
+				[
+					3,
+					2
+				],
+				[
+					3,
+					1
+				]
+			],
+			"max_steps": 13
+		},
+		{
+			"id": "algo_easy_5",
+			"judul": "Rute Labirin 6x5 Epsilon",
+			"grid_size": [
+				6,
+				5
+			],
+			"start_pos": [
+				1,
+				4
+			],
+			"start_dir": "right",
+			"goal_pos": [
+				5,
+				0
+			],
+			"obstacles": [
+				[
+					0,
+					2
+				],
+				[
+					2,
+					2
+				],
+				[
+					2,
+					3
+				],
+				[
+					3,
+					1
+				],
+				[
+					4,
+					3
+				],
+				[
+					4,
+					4
+				]
+			],
+			"max_steps": 12
 		}
 	],
 	"medium": [
 		{
 			"id": "algo_medium_1",
-			"judul": "Lorong Bercabang 7x7",
+			"judul": "Lorong Bercabang 7x7 Alpha",
 			"grid_size": [
 				7,
 				7
@@ -146,13 +426,333 @@
 					6
 				]
 			],
-			"max_steps": 17
+			"max_steps": 16
+		},
+		{
+			"id": "algo_medium_2",
+			"judul": "Lorong Bercabang 7x7 Beta",
+			"grid_size": [
+				7,
+				7
+			],
+			"start_pos": [
+				0,
+				6
+			],
+			"start_dir": "up",
+			"goal_pos": [
+				6,
+				1
+			],
+			"obstacles": [
+				[
+					1,
+					0
+				],
+				[
+					1,
+					1
+				],
+				[
+					1,
+					2
+				],
+				[
+					3,
+					1
+				],
+				[
+					4,
+					1
+				],
+				[
+					5,
+					1
+				],
+				[
+					3,
+					2
+				],
+				[
+					3,
+					3
+				],
+				[
+					5,
+					3
+				],
+				[
+					5,
+					4
+				],
+				[
+					1,
+					4
+				],
+				[
+					1,
+					5
+				],
+				[
+					2,
+					5
+				],
+				[
+					4,
+					5
+				],
+				[
+					4,
+					6
+				],
+				[
+					6,
+					5
+				]
+			],
+			"max_steps": 20
+		},
+		{
+			"id": "algo_medium_3",
+			"judul": "Lorong Bercabang 7x7 Gamma",
+			"grid_size": [
+				7,
+				7
+			],
+			"start_pos": [
+				6,
+				6
+			],
+			"start_dir": "left",
+			"goal_pos": [
+				0,
+				0
+			],
+			"obstacles": [
+				[
+					1,
+					1
+				],
+				[
+					2,
+					1
+				],
+				[
+					4,
+					0
+				],
+				[
+					4,
+					1
+				],
+				[
+					4,
+					2
+				],
+				[
+					2,
+					3
+				],
+				[
+					3,
+					3
+				],
+				[
+					4,
+					3
+				],
+				[
+					6,
+					2
+				],
+				[
+					1,
+					4
+				],
+				[
+					1,
+					5
+				],
+				[
+					4,
+					5
+				],
+				[
+					5,
+					5
+				],
+				[
+					5,
+					6
+				]
+			],
+			"max_steps": 24
+		},
+		{
+			"id": "algo_medium_4",
+			"judul": "Lorong Bercabang 7x7 Delta",
+			"grid_size": [
+				7,
+				7
+			],
+			"start_pos": [
+				3,
+				6
+			],
+			"start_dir": "up",
+			"goal_pos": [
+				3,
+				0
+			],
+			"obstacles": [
+				[
+					2,
+					1
+				],
+				[
+					3,
+					1
+				],
+				[
+					4,
+					1
+				],
+				[
+					0,
+					2
+				],
+				[
+					2,
+					2
+				],
+				[
+					5,
+					2
+				],
+				[
+					2,
+					4
+				],
+				[
+					3,
+					4
+				],
+				[
+					4,
+					4
+				],
+				[
+					1,
+					3
+				],
+				[
+					1,
+					5
+				],
+				[
+					0,
+					5
+				],
+				[
+					6,
+					4
+				],
+				[
+					5,
+					1
+				]
+			],
+			"max_steps": 20
+		},
+		{
+			"id": "algo_medium_5",
+			"judul": "Lorong Bercabang 7x7 Epsilon",
+			"grid_size": [
+				7,
+				7
+			],
+			"start_pos": [
+				0,
+				0
+			],
+			"start_dir": "down",
+			"goal_pos": [
+				6,
+				6
+			],
+			"obstacles": [
+				[
+					1,
+					0
+				],
+				[
+					1,
+					1
+				],
+				[
+					1,
+					2
+				],
+				[
+					3,
+					1
+				],
+				[
+					3,
+					2
+				],
+				[
+					3,
+					3
+				],
+				[
+					5,
+					0
+				],
+				[
+					5,
+					1
+				],
+				[
+					5,
+					2
+				],
+				[
+					2,
+					4
+				],
+				[
+					3,
+					4
+				],
+				[
+					4,
+					4
+				],
+				[
+					5,
+					4
+				],
+				[
+					1,
+					5
+				],
+				[
+					5,
+					5
+				],
+				[
+					2,
+					6
+				]
+			],
+			"max_steps": 27
 		}
 	],
 	"hard": [
 		{
 			"id": "algo_hard_1",
-			"judul": "Labirin Kompleks 9x9",
+			"judul": "Labirin Kompleks 9x9 Alpha",
 			"grid_size": [
 				9,
 				9
@@ -281,6 +881,550 @@
 				],
 				[
 					7,
+					8
+				]
+			],
+			"max_steps": 27
+		},
+		{
+			"id": "algo_hard_2",
+			"judul": "Labirin Kompleks 9x9 Beta",
+			"grid_size": [
+				9,
+				9
+			],
+			"start_pos": [
+				0,
+				0
+			],
+			"start_dir": "right",
+			"goal_pos": [
+				8,
+				8
+			],
+			"obstacles": [
+				[
+					3,
+					0
+				],
+				[
+					7,
+					0
+				],
+				[
+					1,
+					1
+				],
+				[
+					2,
+					1
+				],
+				[
+					3,
+					1
+				],
+				[
+					5,
+					1
+				],
+				[
+					7,
+					1
+				],
+				[
+					5,
+					2
+				],
+				[
+					1,
+					3
+				],
+				[
+					2,
+					3
+				],
+				[
+					3,
+					3
+				],
+				[
+					4,
+					3
+				],
+				[
+					5,
+					3
+				],
+				[
+					6,
+					3
+				],
+				[
+					7,
+					3
+				],
+				[
+					1,
+					4
+				],
+				[
+					7,
+					5
+				],
+				[
+					2,
+					5
+				],
+				[
+					3,
+					5
+				],
+				[
+					4,
+					5
+				],
+				[
+					5,
+					5
+				],
+				[
+					7,
+					6
+				],
+				[
+					1,
+					6
+				],
+				[
+					1,
+					7
+				],
+				[
+					3,
+					7
+				],
+				[
+					4,
+					7
+				],
+				[
+					5,
+					7
+				],
+				[
+					6,
+					7
+				],
+				[
+					3,
+					8
+				]
+			],
+			"max_steps": 31
+		},
+		{
+			"id": "algo_hard_3",
+			"judul": "Labirin Kompleks 9x9 Gamma",
+			"grid_size": [
+				9,
+				9
+			],
+			"start_pos": [
+				8,
+				8
+			],
+			"start_dir": "up",
+			"goal_pos": [
+				0,
+				0
+			],
+			"obstacles": [
+				[
+					1,
+					0
+				],
+				[
+					2,
+					0
+				],
+				[
+					5,
+					0
+				],
+				[
+					1,
+					1
+				],
+				[
+					4,
+					1
+				],
+				[
+					5,
+					1
+				],
+				[
+					7,
+					1
+				],
+				[
+					1,
+					2
+				],
+				[
+					3,
+					2
+				],
+				[
+					7,
+					2
+				],
+				[
+					3,
+					3
+				],
+				[
+					4,
+					3
+				],
+				[
+					5,
+					3
+				],
+				[
+					6,
+					3
+				],
+				[
+					7,
+					3
+				],
+				[
+					1,
+					4
+				],
+				[
+					3,
+					4
+				],
+				[
+					0,
+					5
+				],
+				[
+					1,
+					5
+				],
+				[
+					3,
+					5
+				],
+				[
+					5,
+					5
+				],
+				[
+					6,
+					5
+				],
+				[
+					7,
+					5
+				],
+				[
+					5,
+					6
+				],
+				[
+					1,
+					7
+				],
+				[
+					2,
+					7
+				],
+				[
+					3,
+					7
+				],
+				[
+					5,
+					7
+				],
+				[
+					7,
+					7
+				]
+			],
+			"max_steps": 26
+		},
+		{
+			"id": "algo_hard_4",
+			"judul": "Labirin Kompleks 9x9 Delta",
+			"grid_size": [
+				9,
+				9
+			],
+			"start_pos": [
+				4,
+				8
+			],
+			"start_dir": "up",
+			"goal_pos": [
+				4,
+				0
+			],
+			"obstacles": [
+				[
+					3,
+					0
+				],
+				[
+					5,
+					0
+				],
+				[
+					1,
+					1
+				],
+				[
+					2,
+					1
+				],
+				[
+					3,
+					1
+				],
+				[
+					5,
+					1
+				],
+				[
+					6,
+					1
+				],
+				[
+					7,
+					1
+				],
+				[
+					1,
+					2
+				],
+				[
+					7,
+					2
+				],
+				[
+					1,
+					3
+				],
+				[
+					3,
+					3
+				],
+				[
+					4,
+					3
+				],
+				[
+					5,
+					3
+				],
+				[
+					7,
+					3
+				],
+				[
+					3,
+					4
+				],
+				[
+					5,
+					4
+				],
+				[
+					1,
+					5
+				],
+				[
+					2,
+					5
+				],
+				[
+					3,
+					5
+				],
+				[
+					5,
+					5
+				],
+				[
+					6,
+					5
+				],
+				[
+					7,
+					5
+				],
+				[
+					1,
+					6
+				],
+				[
+					7,
+					6
+				],
+				[
+					2,
+					7
+				],
+				[
+					3,
+					7
+				],
+				[
+					5,
+					7
+				],
+				[
+					6,
+					7
+				]
+			],
+			"max_steps": 26
+		},
+		{
+			"id": "algo_hard_5",
+			"judul": "Labirin Kompleks 9x9 Epsilon",
+			"grid_size": [
+				9,
+				9
+			],
+			"start_pos": [
+				0,
+				4
+			],
+			"start_dir": "right",
+			"goal_pos": [
+				8,
+				4
+			],
+			"obstacles": [
+				[
+					2,
+					0
+				],
+				[
+					6,
+					0
+				],
+				[
+					1,
+					1
+				],
+				[
+					2,
+					1
+				],
+				[
+					4,
+					1
+				],
+				[
+					6,
+					1
+				],
+				[
+					7,
+					1
+				],
+				[
+					4,
+					2
+				],
+				[
+					1,
+					2
+				],
+				[
+					1,
+					3
+				],
+				[
+					2,
+					3
+				],
+				[
+					3,
+					3
+				],
+				[
+					4,
+					3
+				],
+				[
+					7,
+					3
+				],
+				[
+					4,
+					4
+				],
+				[
+					1,
+					5
+				],
+				[
+					2,
+					5
+				],
+				[
+					3,
+					5
+				],
+				[
+					6,
+					5
+				],
+				[
+					7,
+					5
+				],
+				[
+					5,
+					6
+				],
+				[
+					1,
+					6
+				],
+				[
+					1,
+					7
+				],
+				[
+					3,
+					7
+				],
+				[
+					4,
+					7
+				],
+				[
+					5,
+					7
+				],
+				[
+					7,
+					7
+				],
+				[
+					3,
+					8
+				],
+				[
+					6,
 					8
 				]
 			],

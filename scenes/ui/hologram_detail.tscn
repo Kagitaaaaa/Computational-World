@@ -44,6 +44,7 @@ vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="Label_Petunjuk" type="Label" parent="." unique_id=2115676480]
+visible = false
 offset_left = 146.0
 offset_top = 504.0
 offset_right = 1006.0

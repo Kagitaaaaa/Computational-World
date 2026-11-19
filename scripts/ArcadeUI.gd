@@ -59,6 +59,7 @@ var current_pos: Vector2i = Vector2i(2, 2)
 var current_dir: String = "right"
 
 var _is_open: bool = false
+var _frame_open: int = -10
 var _is_running: bool = false
 var _is_solved: bool = false
 var _ui_session_id: int = 0
@@ -154,6 +155,7 @@ func _bangun_ui() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0.0, 0.0, 0.0, 0.88)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim.gui_input.connect(_on_dim_overlay_gui_input)
 	add_child(dim)
 
 	var center := CenterContainer.new()
@@ -430,6 +432,8 @@ func open_ui() -> void:
 	_ui_session_id += 1
 	visible = true
 	_is_open = true
+	_frame_open = Engine.get_process_frames()
+	ScoreManager.picu_mulai_waktu_stage("ArcadeUI")
 	Global.mainkan_sfx_id("pc_beep", -2.0)
 	_is_running = false
 	_active_line_idx = -1
@@ -465,6 +469,7 @@ func close_ui() -> void:
 	if not _is_open:
 		return
 	_ui_session_id += 1
+	Global.tandai_popup_ditutup()
 	Global.mainkan_ui_sfx("ui_close", -2.0)
 	_is_open = false
 	_is_running = false
@@ -473,6 +478,16 @@ func close_ui() -> void:
 	ScoreManager.set_jeda_cutscene(false)
 	visible = false
 	ui_closed.emit()
+
+func _on_dim_overlay_gui_input(event: InputEvent) -> void:
+	if not _is_open or _is_dragging_map or _is_running or _is_solved:
+		return
+	if Global.apakah_dialog_aktif() or Global.sedang_cutscene or not Global.boleh_interaksi():
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if _viewport_box == null or not _viewport_box.get_global_rect().has_point(event.global_position):
+			get_viewport().set_input_as_handled()
+			close_ui()
 
 func _board_pixel_size() -> Vector2:
 	return Vector2(float(grid_cols) * CELL_SIZE, float(grid_rows) * CELL_SIZE)
@@ -927,7 +942,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if Global.apakah_dialog_aktif() or Global.sedang_cutscene or not Global.boleh_interaksi():
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel", false) or (event.is_action_pressed("action", false) and Engine.get_process_frames() > _frame_open):
 		get_viewport().set_input_as_handled()
 		close_ui()
 		return
@@ -954,25 +969,184 @@ func _input(event: InputEvent) -> void:
 		var ek2 := event as InputEventKey
 		if ek2.ctrl_pressed:
 			return
-		match ek2.keycode:
-			KEY_UP, KEY_W:
-				get_viewport().set_input_as_handled()
-				_on_arrow_pressed(CMD_FORWARD)
-			KEY_DOWN, KEY_S:
-				get_viewport().set_input_as_handled()
-				_on_arrow_pressed(CMD_BACKWARD)
-			KEY_LEFT, KEY_A:
-				get_viewport().set_input_as_handled()
-				_on_arrow_pressed(CMD_LEFT)
-			KEY_RIGHT, KEY_D:
-				get_viewport().set_input_as_handled()
-				_on_arrow_pressed(CMD_RIGHT)
-			KEY_BACKSPACE:
-				get_viewport().set_input_as_handled()
-				_on_undo_pressed()
-			KEY_R:
-				get_viewport().set_input_as_handled()
-				_on_reset_pressed()
-			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
-				get_viewport().set_input_as_handled()
-				_on_run_pressed()
+		if event.is_action_pressed("move_up", false) or ek2.keycode == KEY_UP:
+			get_viewport().set_input_as_handled()
+			_on_arrow_pressed(CMD_FORWARD)
+		elif event.is_action_pressed("move_down", false) or ek2.keycode == KEY_DOWN:
+			get_viewport().set_input_as_handled()
+			_on_arrow_pressed(CMD_BACKWARD)
+		elif event.is_action_pressed("move_left", false) or ek2.keycode == KEY_LEFT:
+			get_viewport().set_input_as_handled()
+			_on_arrow_pressed(CMD_LEFT)
+		elif event.is_action_pressed("move_right", false) or ek2.keycode == KEY_RIGHT:
+			get_viewport().set_input_as_handled()
+			_on_arrow_pressed(CMD_RIGHT)
+		elif ek2.keycode == KEY_BACKSPACE:
+			get_viewport().set_input_as_handled()
+			_on_undo_pressed()
+		elif ek2.keycode == KEY_R:
+			get_viewport().set_input_as_handled()
+			_on_reset_pressed()
+		elif ek2.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+			get_viewport().set_input_as_handled()
+			_on_run_pressed()
+
+func _nama_singkat_cmd(cmd: String) -> String:
+	var meta: Dictionary = CMD_META.get(cmd, {})
+	return str(meta.get("label", cmd))
+
+func _format_ringkas_perintah(cmds: Array[String], jumlah_ambil: int) -> String:
+	var batas: int = mini(cmds.size(), maxi(1, jumlah_ambil))
+	var bagian: Array[String] = []
+	var i: int = 0
+	while i < batas:
+		var cmd: String = cmds[i]
+		var ulang: int = 1
+		while i + ulang < batas and cmds[i + ulang] == cmd:
+			ulang += 1
+		var lbl: String = _nama_singkat_cmd(cmd)
+		if ulang > 1:
+			bagian.append("%s (%dx)" % [lbl, ulang])
+		else:
+			bagian.append(lbl)
+		i += ulang
+	return " -> ".join(bagian)
+
+func _cari_jalur_terpendek(awal_pos: Vector2i, awal_dir: String) -> Array[String]:
+	if awal_pos == goal_pos:
+		return []
+	var kunci_awal: String = "%d,%d,%s" % [awal_pos.x, awal_pos.y, awal_dir]
+	var antrian: Array[Dictionary] = [{"pos": awal_pos, "dir": awal_dir, "kunci": kunci_awal}]
+	var visited: Dictionary = {kunci_awal: true}
+	var parent_map: Dictionary = {}
+	var head: int = 0
+	var kunci_tujuan: String = ""
+
+	while head < antrian.size():
+		var cur: Dictionary = antrian[head]
+		head += 1
+		var p: Vector2i = cur["pos"]
+		var d: String = str(cur["dir"])
+		var k_cur: String = str(cur["kunci"])
+
+		var kandidat: Array[Dictionary] = [
+			{"cmd": CMD_FORWARD, "pos": p + _vektor_arah(d), "dir": d, "cek_sel": true},
+			{"cmd": CMD_BACKWARD, "pos": p - _vektor_arah(d), "dir": d, "cek_sel": true},
+			{"cmd": CMD_LEFT, "pos": p, "dir": _putar_kiri(d), "cek_sel": false},
+			{"cmd": CMD_RIGHT, "pos": p, "dir": _putar_kanan(d), "cek_sel": false}
+		]
+		for cand in kandidat:
+			var np: Vector2i = cand["pos"]
+			if bool(cand["cek_sel"]) and not _apakah_sel_valid(np):
+				continue
+			var nd: String = str(cand["dir"])
+			var nk: String = "%d,%d,%s" % [np.x, np.y, nd]
+			if visited.has(nk):
+				continue
+			visited[nk] = true
+			parent_map[nk] = {"prev": k_cur, "cmd": str(cand["cmd"])}
+			if np == goal_pos:
+				kunci_tujuan = nk
+				break
+			antrian.append({"pos": np, "dir": nd, "kunci": nk})
+		if kunci_tujuan != "":
+			break
+
+	if kunci_tujuan == "":
+		return []
+	var hasil: Array[String] = []
+	var jejak: String = kunci_tujuan
+	while jejak != kunci_awal and parent_map.has(jejak):
+		var info: Dictionary = parent_map[jejak]
+		hasil.append(str(info["cmd"]))
+		jejak = str(info["prev"])
+	hasil.reverse()
+	return hasil
+
+func dapatkan_hint_spesifik() -> String:
+	if _is_solved:
+		return "Simulasi arcade sudah berhasil! Tutup layar ini lalu bicara dengan petugas keamanan di sebelah kanan."
+
+	var jalur_awal: Array[String] = _cari_jalur_terpendek(start_pos, start_dir)
+	if jalur_awal.is_empty():
+		return "Amati arah hadap karakter mini dan cari jalur bebas balok rintangan menuju Kunci Emas."
+
+	var jumlah_awal_tampil: int = clampi(int(ceil(float(jalur_awal.size()) * 0.55)), 2, 5)
+	if jalur_awal.size() <= 3:
+		jumlah_awal_tampil = maxi(1, jalur_awal.size() - 1)
+
+	if command_queue.is_empty():
+		var cuplikan: String = _format_ringkas_perintah(jalur_awal, jumlah_awal_tampil)
+		return "Rute terpendek butuh [color=#ffff77]%d langkah[/color] (batas %d). Awali dengan: [color=#ffff77]%s[/color], lalu lanjutkan menuju Kunci Emas!" % [
+			jalur_awal.size(),
+			max_steps,
+			cuplikan
+		]
+
+	# Simulasikan urutan perintah pemain saat ini
+	var sim_pos: Vector2i = start_pos
+	var sim_dir: String = start_dir
+	var idx_tabrak: int = -1
+	var sampai_goal: bool = false
+	for i in range(command_queue.size()):
+		var cmd: String = command_queue[i]
+		if cmd == CMD_LEFT:
+			sim_dir = _putar_kiri(sim_dir)
+		elif cmd == CMD_RIGHT:
+			sim_dir = _putar_kanan(sim_dir)
+		elif cmd == CMD_FORWARD or cmd == CMD_BACKWARD:
+			var step_vec := _vektor_arah(sim_dir)
+			if cmd == CMD_BACKWARD:
+				step_vec = -step_vec
+			var next_pos := sim_pos + step_vec
+			if not _apakah_sel_valid(next_pos):
+				idx_tabrak = i
+				break
+			sim_pos = next_pos
+		if sim_pos == goal_pos:
+			sampai_goal = true
+			break
+
+	if sampai_goal:
+		return "Urutan %d langkahmu sudah tepat mencapai Kunci Emas! Langsung tekan tombol [color=#ffff77]> RUN[/color]!" % command_queue.size()
+
+	if idx_tabrak >= 0:
+		var cmd_salah: String = _nama_singkat_cmd(command_queue[idx_tabrak])
+		var jalur_perbaikan: Array[String] = _cari_jalur_terpendek(sim_pos, sim_dir)
+		if not jalur_perbaikan.is_empty() and idx_tabrak + jalur_perbaikan.size() <= max_steps:
+			var ambil_b: int = clampi(int(ceil(float(jalur_perbaikan.size()) * 0.6)), 2, 5)
+			var teks_b: String = _format_ringkas_perintah(jalur_perbaikan, ambil_b)
+			return "Langkah ke-%d ([color=#ff6666]%s[/color]) menabrak rintangan! Hapus sampai langkah ke-%d, lalu lanjutkan: [color=#ffff77]%s[/color] (sisa %d langkah)." % [
+				idx_tabrak + 1,
+				cmd_salah,
+				idx_tabrak,
+				teks_b,
+				jalur_perbaikan.size()
+			]
+		var cuplikan_reset: String = _format_ringkas_perintah(jalur_awal, jumlah_awal_tampil)
+		return "Langkah ke-%d ([color=#ff6666]%s[/color]) menabrak dan rutenya terlalu panjang. Tekan RESET lalu mulai dengan: [color=#ffff77]%s[/color] (optimal %d langkah)." % [
+			idx_tabrak + 1,
+			cmd_salah,
+			cuplikan_reset,
+			jalur_awal.size()
+		]
+
+	var jalur_lanjut: Array[String] = _cari_jalur_terpendek(sim_pos, sim_dir)
+	var sisa_slot: int = max_steps - command_queue.size()
+	if not jalur_lanjut.is_empty() and jalur_lanjut.size() <= sisa_slot:
+		var ambil_c: int = clampi(int(ceil(float(jalur_lanjut.size()) * 0.6)), 2, 5)
+		var teks_c: String = _format_ringkas_perintah(jalur_lanjut, ambil_c)
+		return "Urutan %d langkahmu aman! Dari posisi sekarang, lanjutkan: [color=#ffff77]%s[/color] (butuh %d langkah lagi dari %d slot tersisa)." % [
+			command_queue.size(),
+			teks_c,
+			jalur_lanjut.size(),
+			sisa_slot
+		]
+
+	var cuplikan_ulang: String = _format_ringkas_perintah(jalur_awal, jumlah_awal_tampil)
+	return "Urutan %d langkahmu terlalu jauh untuk batas %d slot. Tekan RESET lalu mulai dengan: [color=#ffff77]%s[/color] (rute terpendek %d langkah)." % [
+		command_queue.size(),
+		max_steps,
+		cuplikan_ulang,
+		jalur_awal.size()
+	]

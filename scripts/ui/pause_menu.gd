@@ -87,21 +87,23 @@ func _apakah_ada_ui_interaksi_terbuka() -> bool:
 				return true
 	return false
 
-func _apakah_ui_terbuka(nama_ui: String) -> bool:
+func _cari_node_ui(nama_ui: String) -> Node:
 	var tree := get_tree()
 	if tree == null:
-		return false
+		return null
 	var cs := tree.current_scene
 	if cs:
 		var node := cs.find_child(nama_ui, true, false)
-		if node and "visible" in node and node.visible:
-			return true
+		if node:
+			return node
 	var root := tree.root
 	if root:
-		var node := root.find_child(nama_ui, true, false)
-		if node and "visible" in node and node.visible:
-			return true
-	return false
+		return root.find_child(nama_ui, true, false)
+	return null
+
+func _apakah_ui_terbuka(nama_ui: String) -> bool:
+	var node := _cari_node_ui(nama_ui)
+	return node != null and "visible" in node and bool(node.get("visible"))
 
 func _dapatkan_tipe_lantai() -> String:
 	var cs := get_tree().current_scene
@@ -122,10 +124,10 @@ func _apakah_tampilan_puzzle_khusus_terbuka() -> bool:
 	var tipe := _dapatkan_tipe_lantai()
 	match tipe:
 		"lantai_1":
-			# Khusus lantai 1: listrik (FuseboxUI), gear (KatrolUI), atau saat di dalam ruang cabang
+			# Khusus lantai 1: tersedia di ruang utama, ruang cabang, maupun saat membuka FuseboxUI/KatrolUI
 			var cs := get_tree().current_scene
 			var sp := cs.scene_file_path.to_lower() if cs else ""
-			if "room_1" in sp or "room_2" in sp or "room_3" in sp:
+			if "room_1" in sp or "room_2" in sp or "room_3" in sp or "main_room" in sp:
 				return true
 			return _apakah_ui_terbuka("FuseboxUI") or _apakah_ui_terbuka("KatrolUI")
 		"lantai_2":
@@ -360,23 +362,63 @@ func _dapatkan_info_hint() -> Dictionary:
 
 	# ----------------------------------------------------
 	# LANTAI 1 (DEKOMPOSISI)
-	# Listrik sendiri, gear sendiri
+	# Dinamis membaca posisi kabel / roda gigi aktif & progres tugas ruang
 	# ----------------------------------------------------
 	if tipe == "lantai_1":
 		if _apakah_ui_terbuka("FuseboxUI"):
+			var fb_ui := _cari_node_ui("FuseboxUI")
+			var teks_fb := "Hubungkan setiap kabel kiri ke terminal kanan yang warnanya sama, lalu tarik sakelar utama ke ON!"
+			if fb_ui and fb_ui.has_method("dapatkan_hint_spesifik"):
+				teks_fb = str(fb_ui.dapatkan_hint_spesifik())
 			return {
 				"kunci": "lantai_1_listrik",
-				"teks": "Hubungkan setiap kabel kiri ke terminal kanan yang warnanya sama. Tarik tuas sakelar utama ke posisi ON setelah semua lampu menyala hijau!"
+				"teks": teks_fb
 			}
 		elif _apakah_ui_terbuka("KatrolUI"):
+			var kt_ui := _cari_node_ui("KatrolUI")
+			var teks_kt := "Klik roda gigi berkarat untuk melepasnya, lalu pasang roda gigi pengganti sesuai ukuran porosnya!"
+			if kt_ui and kt_ui.has_method("dapatkan_hint_spesifik"):
+				teks_kt = str(kt_ui.dapatkan_hint_spesifik())
 			return {
 				"kunci": "lantai_1_katrol",
-				"teks": "Lepas roda gigi berkarat ke baki penampung, lalu pasang roda gigi baru sesuai ukuran porosnya agar katrol kembali berputar!"
+				"teks": teks_kt
 			}
 		else:
+			var sp_l1 := cs.scene_file_path.to_lower()
+			var teks_nav := ""
+			if "room_1" in sp_l1:
+				if not Global.lantai1_power_fixed:
+					teks_nav = "Dekati [color=#ffff77]Panel Listrik[/color] di dinding atas lalu tekan F. Tekan H saat panel terbuka untuk tahu pasangan baris kabel yang belum tersambung!"
+				else:
+					teks_nav = "Panel Listrik sudah aktif! Keluar lewat pintu bawah ke lorong utama untuk lanjut tugas lain."
+			elif "room_2" in sp_l1:
+				if not Global.lantai1_gear_fixed:
+					teks_nav = "Dekati [color=#ffff77]Mesin Katrol[/color] di atas ruangan lalu tekan F. Tekan H saat panel terbuka untuk tahu urutan roda gigi di baki kanan!"
+				else:
+					teks_nav = "Mesin Katrol sudah berputar normal! Keluar lewat pintu bawah kembali ke lorong utama."
+			elif "room_3" in sp_l1:
+				if not Global.lantai1_has_keycard and not Global.lantai1_card_scanned:
+					teks_nav = "Ambil [color=#ffff77]Kartu Akses (Keycard)[/color] di ruangan ini dengan menekan F, lalu pindai di Scanner sebelah kanan Lift lorong utama!"
+				else:
+					teks_nav = "Kartu Akses sudah di tanganmu! Kembali ke lorong utama dan pindai di [color=#ffff77]Scanner sebelah kanan Lift[/color]."
+			else:
+				var sisa_tugas: Array[String] = []
+				if not Global.lantai1_power_fixed:
+					sisa_tugas.append("Pintu 1 (Panel Listrik)")
+				if not Global.lantai1_gear_fixed:
+					sisa_tugas.append("Pintu 2 (Mesin Katrol)")
+				if not Global.lantai1_card_scanned:
+					if Global.lantai1_has_keycard:
+						sisa_tugas.append("Scanner kanan Lift (pindai Keycard)")
+					else:
+						sisa_tugas.append("Pintu 3 (ambil Keycard)")
+				if sisa_tugas.is_empty():
+					teks_nav = "Semua 3 cabang tugas sudah selesai dan Lift terbuka! Dekati Lift di tengah atas lalu tekan F."
+				else:
+					teks_nav = "Tugas tersisa di lantai ini: [color=#ffff77]%s[/color]. Cek juga Monitor Diagnosis di kiri Lift untuk melihat pohon tugas!" % ", ".join(sisa_tugas)
 			return {
 				"kunci": "lantai_1_umum",
-				"teks": "Buka panel listrik atau mesin katrol untuk melihat petunjuk pengerjaannya!"
+				"teks": teks_nav
 			}
 
 	# ----------------------------------------------------
@@ -389,7 +431,7 @@ func _dapatkan_info_hint() -> Dictionary:
 		var kunci_pola: String = "lantai_2_pola_" + deret
 		var teks_pola := ""
 		if hint_pola != "":
-			teks_pola = "Perhatikan keteraturan deret bilangannya:\n[color=#ffff77]" + hint_pola + "[/color]\nPilih pintu dengan angka yang benar!"
+			teks_pola = "Perhatikan keteraturan deret bilangannya: [color=#ffff77]" + hint_pola + "[/color] Pilih pintu dengan angka yang benar!"
 		else:
 			teks_pola = "Perhatikan keteraturan selisih angka di hologram, lalu pilih pintu dengan angka berikutnya!"
 		return {
@@ -399,43 +441,66 @@ func _dapatkan_info_hint() -> Dictionary:
 
 	# ----------------------------------------------------
 	# LANTAI 3 (ABSTRAKSI)
-	# Buku sendiri, papan tulis sendiri, pc sendiri, keypad sendiri
+	# Spesifik per soal aktif & per objek (Papan Tulis, Buku, Komputer, Keypad)
 	# ----------------------------------------------------
 	elif tipe == "lantai_3":
+		var soal_l3: Dictionary = {}
+		if "soal_aktif" in cs and cs.get("soal_aktif") is Dictionary:
+			soal_l3 = cs.get("soal_aktif") as Dictionary
+		var hints_l3: Dictionary = soal_l3.get("hints", {}) as Dictionary
+		var hint_ringkas_l3: String = str(soal_l3.get("hint", ""))
+
 		if _apakah_ui_terbuka("WhiteboardUI"):
+			var teks_wb: String = str(hints_l3.get("papan_tulis", ""))
+			if teks_wb == "":
+				teks_wb = hint_ringkas_l3 if hint_ringkas_l3 != "" else "Fokus pada syarat Digit Pertama di Papan Tulis dan abaikan angka teknis pengalih!"
 			return {
 				"kunci": "lantai_3_papan_tulis",
-				"teks": "Fokus hanya pada petunjuk Digit Pertama! Abaikan angka frekuensi, suhu, maupun hambatan kabel."
+				"teks": teks_wb
 			}
 		elif _apakah_ui_terbuka("BukuUI"):
+			var teks_bk: String = str(hints_l3.get("buku", ""))
+			if teks_bk == "":
+				teks_bk = hint_ringkas_l3 if hint_ringkas_l3 != "" else "Cek halaman kiri untuk Digit Kedua dan halaman kanan untuk Digit Ketiga!"
 			return {
 				"kunci": "lantai_3_buku",
-				"teks": "Catat angka yang merujuk pada Digit Kedua dan Ketiga PIN pintu! Abaikan titik didih atau kapasitas rak."
+				"teks": teks_bk
 			}
 		elif _apakah_ui_terbuka("KomputerUI"):
+			var teks_pc: String = str(hints_l3.get("komputer", ""))
+			if teks_pc == "":
+				teks_pc = hint_ringkas_l3 if hint_ringkas_l3 != "" else "Catat status aktif di bagian atas komputer dan ambil syarat Digit Keempat di bagian bawah!"
 			return {
 				"kunci": "lantai_3_pc",
-				"teks": "Periksa pesan di komputer untuk menemukan Digit Keempat PIN! Abaikan info memori dan port jaringan."
+				"teks": teks_pc
 			}
 		elif _apakah_ui_terbuka("KeypadUI"):
+			var teks_kp: String = str(hints_l3.get("keypad", ""))
+			if teks_kp == "":
+				teks_kp = hint_ringkas_l3 if hint_ringkas_l3 != "" else "Gabungkan Digit 1 (Papan Tulis), Digit 2 & 3 (Buku), serta Digit 4 (Komputer) secara berurutan!"
 			return {
 				"kunci": "lantai_3_keypad",
-				"teks": "Gabungkan keempat digit dari Papan Tulis, Buku, dan Komputer secara berurutan ke Keypad pintu!"
+				"teks": teks_kp
 			}
 		else:
 			return {
 				"kunci": "lantai_3_umum",
-				"teks": "Buka salah satu soal (Papan Tulis, Buku, Komputer, atau Keypad) untuk melihat petunjuknya!"
+				"teks": "Periksa 3 sumber kode: [color=#ffff77]Papan Tulis (Digit 1), Buku di rak (Digit 2 & 3), dan Komputer di kiri (Digit 4 + status aktif)[/color]. Buka salah satunya lalu tekan H untuk petunjuk khusus soal ini!"
 			}
 
 	# ----------------------------------------------------
 	# LANTAI 4 (ALGORITMA)
+	# Dinamis menghitung rute optimal BFS + mengecek antrean perintah pemain
 	# ----------------------------------------------------
 	elif tipe == "lantai_4":
 		if _apakah_ui_terbuka("ArcadeUI"):
+			var arc_ui := _cari_node_ui("ArcadeUI")
+			var teks_arc := "Susun perintah langkah demi langkah agar karakter mini mengambil Kunci Emas tanpa menabrak rintangan!"
+			if arc_ui and arc_ui.has_method("dapatkan_hint_spesifik"):
+				teks_arc = str(arc_ui.dapatkan_hint_spesifik())
 			return {
 				"kunci": "lantai_4_algo",
-				"teks": "Susun perintah langkah demi langkah agar karakter mini mengambil Kunci Emas tanpa menabrak rintangan!"
+				"teks": teks_arc
 			}
 		var bg := cs.find_child("BodyguardNPC", true, false)
 		if bg and "_task_selesai" in bg and bool(bg.get("_task_selesai")):
@@ -445,7 +510,7 @@ func _dapatkan_info_hint() -> Dictionary:
 			}
 		return {
 			"kunci": "lantai_4_umum",
-			"teks": "Buka terminal mesin arcade game untuk melihat petunjuk penyusunan langkah!"
+			"teks": "Dekati [color=#ffff77]Mesin Arcade[/color] di tengah ruangan lalu tekan F. Jika bingung menyusun arah, tekan H saat layar Arcade terbuka untuk petunjuk langkah rute terpendek!"
 		}
 
 	return {
@@ -483,14 +548,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		buka_pause()
 
 func _input(event: InputEvent) -> void:
-	if not _sedang_pause:
+	if _sedang_pause:
+		if _sub_popup_aktif == popup_pengaturan and popup_pengaturan and popup_pengaturan.has_method("sedang_menunggu_tombol") and popup_pengaturan.sedang_menunggu_tombol():
+			return
+		if _apakah_tombol_pause_ditekan(event):
+			get_viewport().set_input_as_handled()
+			if _sub_popup_aktif != null:
+				_on_tutup_sub_popup()
+			else:
+				lanjutkan_permainan()
 		return
-	if _apakah_tombol_pause_ditekan(event):
-		get_viewport().set_input_as_handled()
-		if _sub_popup_aktif != null:
-			_on_tutup_sub_popup()
-		else:
-			lanjutkan_permainan()
+
+	if not _hud_aktif or _sedang_dialog_hint or Global.sedang_cutscene or Global.apakah_dialog_aktif():
+		return
+	if InputMap.has_action("hint") and event.is_action_pressed("hint", false):
+		var focus_owner := get_viewport().gui_get_focus_owner()
+		if focus_owner is LineEdit or focus_owner is TextEdit:
+			return
+		if _apakah_tampilan_puzzle_khusus_terbuka() and not _apakah_puzzle_selesai():
+			get_viewport().set_input_as_handled()
+			_hint_tersedia = true
+			_on_btn_hint_pressed()
 
 func _on_btn_pause_pressed() -> void:
 	if not _sedang_pause and not _sedang_dialog_hint:
@@ -603,6 +681,8 @@ func _on_konfirmasi_keluar_ya() -> void:
 		ScoreManager.timer_aktif = false
 	if Global.has_method("reset_lantai_1"):
 		Global.reset_lantai_1()
+	Global.soal_aktif_lantai_2 = {}
+	Global.kesulitan_aktif_lantai_2 = ""
 	if Global.has_method("transisi_ke_scene"):
 		Global.transisi_ke_scene("res://scenes/ui/main_menu.tscn", "", 0.38)
 	else:

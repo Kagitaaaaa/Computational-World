@@ -2,6 +2,8 @@ extends Area2D
 
 @onready var anim_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var detail_ui: CanvasLayer = $hologram_detail
+@onready var detail_overlay: ColorRect = get_node_or_null("hologram_detail/Overlay")
+@onready var detail_panel: TextureRect = get_node_or_null("hologram_detail/Panel_BG")
 @onready var label_judul: Label = $hologram_detail/Label_Judul
 @onready var label_deret: Label = $hologram_detail/Label_Deret
 @onready var label_petunjuk: Label = get_node_or_null("hologram_detail/Label_Petunjuk")
@@ -9,6 +11,7 @@ extends Area2D
 var player_node: CharacterBody2D = null
 var player_di_dekat: CharacterBody2D = null
 var sedang_dibuka: bool = false
+var _frame_buka: int = -10
 var teks_judul: String = ""
 var teks_deret: String = ""
 var teks_hint: String = ""
@@ -23,6 +26,10 @@ func _ready() -> void:
 	if detail_ui:
 		detail_ui.add_to_group("ui_popup_interaksi")
 		detail_ui.visible = false
+	if detail_panel:
+		detail_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if detail_overlay and not detail_overlay.gui_input.is_connected(_on_overlay_gui_input):
+		detail_overlay.gui_input.connect(_on_overlay_gui_input)
 
 	if get_parent():
 		player_node = get_parent().get_node_or_null("Player") as CharacterBody2D
@@ -105,7 +112,8 @@ func _perbarui_tampilan_label() -> void:
 	if label_deret:
 		label_deret.text = teks_deret
 	if label_petunjuk:
-		label_petunjuk.text = "Tekan [F] untuk menutup hologram"
+		label_petunjuk.visible = false
+		label_petunjuk.text = ""
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is CharacterBody2D and body.name == "Player":
@@ -139,15 +147,29 @@ func _process(delta: float) -> void:
 		return
 
 	if Input.is_action_just_pressed("action"):
-		if sedang_dibuka:
-			tutup_hologram()
-		else:
+		if not sedang_dibuka:
 			buka_hologram()
+
+func _on_overlay_gui_input(event: InputEvent) -> void:
+	if not sedang_dibuka or not Global.boleh_interaksi():
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var di_dalam_panel := false
+		if detail_panel:
+			var r := detail_panel.get_global_rect()
+			var visual_rect := Rect2(
+				r.position + Vector2(r.size.x * 0.071, r.size.y * 0.085),
+				Vector2(r.size.x * 0.812, r.size.y * 0.874)
+			)
+			di_dalam_panel = visual_rect.has_point(event.global_position)
+		if not di_dalam_panel:
+			get_viewport().set_input_as_handled()
+			tutup_hologram()
 
 func _input(event: InputEvent) -> void:
 	if not sedang_dibuka or not Global.boleh_interaksi():
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel", false) or (event.is_action_pressed("action", false) and Engine.get_process_frames() > _frame_buka):
 		get_viewport().set_input_as_handled()
 		tutup_hologram()
 
@@ -164,6 +186,8 @@ func buka_hologram() -> void:
 			return
 
 	sedang_dibuka = true
+	_frame_buka = Engine.get_process_frames()
+	ScoreManager.picu_mulai_waktu_stage("Hologram")
 	Global.mainkan_sfx_id("hologram_on", -2.0)
 	if detail_ui:
 		detail_ui.visible = true
@@ -232,6 +256,7 @@ func _jalankan_tutorial_hologram(player: CharacterBody2D) -> void:
 
 func tutup_hologram() -> void:
 	sedang_dibuka = false
+	Global.tandai_popup_ditutup()
 	Global.mainkan_ui_sfx("ui_close", -2.0)
 	if detail_ui:
 		detail_ui.add_to_group("ui_popup_interaksi")

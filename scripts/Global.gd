@@ -1,8 +1,20 @@
 extends Node
 
+signal kontrol_berubah
+
 const FONT_PIXEL: FontFile = preload("res://assets/fonts/Pixeltype.ttf")
 const SCENE_PAUSE_MENU: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
 const PATH_PENGATURAN := "user://pengaturan.cfg"
+
+const CONTROL_ACTIONS: Array[Dictionary] = [
+	{"action": "move_up", "label": "ATAS", "default_key": KEY_W},
+	{"action": "move_down", "label": "BAWAH", "default_key": KEY_S},
+	{"action": "move_left", "label": "KIRI", "default_key": KEY_A},
+	{"action": "move_right", "label": "KANAN", "default_key": KEY_D},
+	{"action": "sprint", "label": "LARI", "default_key": KEY_SHIFT},
+	{"action": "action", "label": "INTERAKSI", "default_key": KEY_F},
+	{"action": "hint", "label": "HINT", "default_key": KEY_H},
+]
 
 const BUS_BGM := "BGM"
 const BUS_BGM_DUCK := "BGM_Duck"
@@ -85,10 +97,17 @@ var lantai1_gear_fixed: bool = false
 var lantai1_has_keycard: bool = false
 var lantai1_card_scanned: bool = false
 var lantai1_lift_opened: bool = false
+var lantai1_fusebox_layout: Dictionary = {}
+var lantai1_katrol_layout: Dictionary = {}
+
+var _dek_variasi_soal: Dictionary = {}
+var _terakhir_variasi_soal: Dictionary = {}
 
 var sedang_cutscene: bool = false
 var _frame_tutup_dialog: int = -10
+var _frame_tutup_popup: int = -10
 var main_menu_intro_dari_credits: bool = false
+var lewati_tutorial: bool = false
 
 # Tutorial & Cutscene progress flags
 var tutorial_lorong_awal_done: bool = false
@@ -146,6 +165,7 @@ var _tween_banner: Tween = null
 var _last_scene_id: int = 0
 var _sedang_transisi_manual: bool = false
 var _volume: Dictionary = {BUS_BGM: 80.0, BUS_SFX: 80.0}
+var _controls: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -172,6 +192,27 @@ func _exit_tree() -> void:
 	_loop_players.clear()
 
 func muat_data_json_kesulitan(path_json: String, fallback_res: JSON, kesulitan: String) -> Array:
+	var data := _muat_dict_json(path_json, fallback_res)
+	if data.is_empty():
+		return []
+	if data.has(kesulitan):
+		var arr: Variant = data.get(kesulitan, [])
+		if arr is Array:
+			return (arr as Array).duplicate(true)
+	return []
+
+func muat_data_json_subgrup(path_json: String, fallback_res: JSON, subgrup: String, kesulitan: String) -> Array:
+	var data := _muat_dict_json(path_json, fallback_res)
+	if data.is_empty():
+		return []
+	var bag: Variant = data.get(subgrup, null)
+	if typeof(bag) == TYPE_DICTIONARY and (bag as Dictionary).has(kesulitan):
+		var arr: Variant = (bag as Dictionary).get(kesulitan, [])
+		if arr is Array:
+			return (arr as Array).duplicate(true)
+	return []
+
+func _muat_dict_json(path_json: String, fallback_res: JSON) -> Dictionary:
 	var data: Variant = null
 	if FileAccess.file_exists(path_json):
 		var file := FileAccess.open(path_json, FileAccess.READ)
@@ -182,13 +223,36 @@ func muat_data_json_kesulitan(path_json: String, fallback_res: JSON, kesulitan: 
 				data = parsed
 	if typeof(data) != TYPE_DICTIONARY and fallback_res != null and typeof(fallback_res.data) == TYPE_DICTIONARY:
 		data = (fallback_res.data as Dictionary).duplicate(true)
-	if typeof(data) == TYPE_DICTIONARY and (data as Dictionary).has(kesulitan):
-		var arr: Variant = (data as Dictionary).get(kesulitan, [])
-		if arr is Array:
-			return (arr as Array).duplicate(true)
-	if typeof(data) != TYPE_DICTIONARY:
-		push_error("File/resource puzzle tidak valid atau tidak ditemukan: " + path_json)
-	return []
+	if typeof(data) == TYPE_DICTIONARY:
+		return data as Dictionary
+	push_error("File/resource puzzle tidak valid atau tidak ditemukan: " + path_json)
+	return {}
+
+func pilih_variasi_acak(kunci_grup: String, daftar: Array) -> Dictionary:
+	if daftar.is_empty():
+		return {}
+	if daftar.size() == 1:
+		return (daftar[0] as Dictionary).duplicate(true)
+
+	var dek: Array = _dek_variasi_soal.get(kunci_grup, [])
+	if dek.is_empty():
+		randomize()
+		var indeks_baru: Array = []
+		for i in range(daftar.size()):
+			indeks_baru.append(i)
+		indeks_baru.shuffle()
+		var terakhir: int = int(_terakhir_variasi_soal.get(kunci_grup, -1))
+		if indeks_baru.size() > 1 and int(indeks_baru[0]) == terakhir:
+			var swap_idx: int = 1 + (randi() % (indeks_baru.size() - 1))
+			var tmp: int = int(indeks_baru[0])
+			indeks_baru[0] = indeks_baru[swap_idx]
+			indeks_baru[swap_idx] = tmp
+		dek = indeks_baru
+
+	var idx_terpilih: int = clampi(int(dek.pop_front()), 0, daftar.size() - 1)
+	_dek_variasi_soal[kunci_grup] = dek
+	_terakhir_variasi_soal[kunci_grup] = idx_terpilih
+	return (daftar[idx_terpilih] as Dictionary).duplicate(true)
 
 func _siapkan_audio_players() -> void:
 	if _bgm_a == null:
@@ -569,6 +633,9 @@ func simpan_pengaturan() -> void:
 	var cfg := ConfigFile.new()
 	for nama in _volume:
 		cfg.set_value("audio", nama, _volume[nama])
+	for item in CONTROL_ACTIONS:
+		var act: String = str(item["action"])
+		cfg.set_value("controls", act, int(_controls.get(act, int(item["default_key"]))))
 	cfg.save(PATH_PENGATURAN)
 
 func _muat_pengaturan() -> void:
@@ -576,6 +643,106 @@ func _muat_pengaturan() -> void:
 	var ok := cfg.load(PATH_PENGATURAN) == OK
 	for nama in _volume.keys():
 		atur_volume(nama, cfg.get_value("audio", nama, _volume[nama]) if ok else _volume[nama])
+	_controls.clear()
+	for item in CONTROL_ACTIONS:
+		var act: String = str(item["action"])
+		var def_key: int = int(item["default_key"])
+		var saved_key: int = int(cfg.get_value("controls", act, def_key)) if ok else def_key
+		if saved_key == KEY_NONE or saved_key == KEY_ESCAPE or saved_key == KEY_UNKNOWN:
+			saved_key = def_key
+		_controls[act] = saved_key
+		_terapkan_tombol_ke_inputmap(act, saved_key)
+
+func _terapkan_tombol_ke_inputmap(action_name: String, physical_key: int) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	var hapus: Array[InputEvent] = []
+	for ev in InputMap.action_get_events(action_name):
+		if ev == null or ev is InputEventKey:
+			hapus.append(ev)
+	for ev in hapus:
+		if ev != null:
+			InputMap.action_erase_event(action_name, ev)
+	var key_ev := InputEventKey.new()
+	key_ev.physical_keycode = physical_key as Key
+	key_ev.keycode = KEY_NONE
+	InputMap.action_add_event(action_name, key_ev)
+
+func ambil_keycode_kontrol(action_name: String) -> int:
+	if _controls.has(action_name):
+		return int(_controls[action_name])
+	for item in CONTROL_ACTIONS:
+		if str(item["action"]) == action_name:
+			return int(item["default_key"])
+	return KEY_NONE
+
+func ambil_nama_tombol(action_name: String) -> String:
+	return nama_keycode_singkat(ambil_keycode_kontrol(action_name))
+
+func nama_keycode_singkat(code: int) -> String:
+	match code:
+		KEY_SHIFT: return "SHIFT"
+		KEY_CTRL: return "CTRL"
+		KEY_ALT: return "ALT"
+		KEY_SPACE: return "SPASI"
+		KEY_ENTER, KEY_KP_ENTER: return "ENTER"
+		KEY_TAB: return "TAB"
+		KEY_BACKSPACE: return "BKSP"
+		KEY_UP: return "UP"
+		KEY_DOWN: return "DOWN"
+		KEY_LEFT: return "LEFT"
+		KEY_RIGHT: return "RIGHT"
+		_:
+			var s := OS.get_keycode_string(code as Key).strip_edges().to_upper()
+			return s if s != "" else "?"
+
+func format_prompt_aksi() -> String:
+	return "[Tekan %s]" % ambil_nama_tombol("action")
+
+func ubah_tombol_kontrol(action_name: String, physical_key: int) -> Dictionary:
+	var valid_action := false
+	for item in CONTROL_ACTIONS:
+		if str(item["action"]) == action_name:
+			valid_action = true
+			break
+	if not valid_action:
+		return {"ok": false, "pesan": "Aksi tidak dikenal!"}
+	if physical_key in [KEY_NONE, KEY_UNKNOWN, KEY_ESCAPE, KEY_META, KEY_CAPSLOCK, KEY_PRINT, KEY_PAUSE]:
+		return {"ok": false, "pesan": "Tombol tersebut tidak dapat digunakan!"}
+
+	var old_key: int = ambil_keycode_kontrol(action_name)
+	if old_key == physical_key:
+		return {"ok": true, "swapped_label": "", "pesan": "Tombol tetap %s." % nama_keycode_singkat(physical_key)}
+
+	var swapped_label := ""
+	for item in CONTROL_ACTIONS:
+		var other_act: String = str(item["action"])
+		if other_act != action_name and ambil_keycode_kontrol(other_act) == physical_key:
+			_controls[other_act] = old_key
+			_terapkan_tombol_ke_inputmap(other_act, old_key)
+			swapped_label = str(item["label"])
+			break
+
+	_controls[action_name] = physical_key
+	_terapkan_tombol_ke_inputmap(action_name, physical_key)
+	simpan_pengaturan()
+	kontrol_berubah.emit()
+	if swapped_label != "":
+		return {
+			"ok": true,
+			"swapped_label": swapped_label,
+			"pesan": "Disimpan! Ditukar dengan %s." % swapped_label
+		}
+	return {"ok": true, "swapped_label": "", "pesan": "Kontrol diperbarui: %s" % nama_keycode_singkat(physical_key)}
+
+func reset_kontrol_default() -> void:
+	for item in CONTROL_ACTIONS:
+		var act: String = str(item["action"])
+		var def_key: int = int(item["default_key"])
+		_controls[act] = def_key
+		_terapkan_tombol_ke_inputmap(act, def_key)
+	simpan_pengaturan()
+	kontrol_berubah.emit()
 
 func _bangun_pause_ui() -> void:
 	if _pause_menu_layer == null:
@@ -609,6 +776,9 @@ func reset_progres_baru() -> void:
 	kesulitan_aktif_lantai_2 = ""
 	reset_lantai_1("")
 	sedang_cutscene = false
+	_frame_tutup_dialog = -10
+	_frame_tutup_popup = -10
+	lewati_tutorial = false
 	tutorial_lorong_awal_done = false
 	tutorial_lorong_lift_done = false
 	tutorial_room1_listrik_done = false
@@ -648,6 +818,8 @@ func reset_lantai_1(kesulitan_baru: String = "") -> void:
 	lantai1_has_keycard = false
 	lantai1_card_scanned = false
 	lantai1_lift_opened = false
+	lantai1_fusebox_layout = {}
+	lantai1_katrol_layout = {}
 
 func _bangun_transition_ui() -> void:
 	if _transition_layer != null:
@@ -863,10 +1035,14 @@ func apakah_dialog_aktif() -> bool:
 		return db.apakah_tampil()
 	return false
 
+func tandai_popup_ditutup() -> void:
+	_frame_tutup_popup = Engine.get_process_frames()
+
 func boleh_interaksi() -> bool:
 	if sedang_cutscene or apakah_dialog_aktif():
 		return false
-	return (Engine.get_process_frames() - _frame_tutup_dialog) > 2
+	var frame := Engine.get_process_frames()
+	return (frame - _frame_tutup_dialog) > 2 and (frame - _frame_tutup_popup) > 2
 
 func bekukan_player_node(player: CharacterBody2D, bekukan: bool) -> void:
 	if player == null or not is_instance_valid(player):
@@ -892,6 +1068,16 @@ func jalankan_dialog_baris(speaker: String, text: String, partner: String = "", 
 	await db.tampilkan_dialog_async(speaker, text, partner, show_portraits)
 	_frame_tutup_dialog = Engine.get_process_frames()
 	ScoreManager.set_jeda_cutscene(false)
+
+func jalankan_dialog_pilihan(speaker: String, text: String, pilihan: Array[String], partner: String = "", show_portraits: bool = true) -> int:
+	var db := dapatkan_dialogue_box()
+	if db == null or not db.has_method("tampilkan_pilihan_async"):
+		return 0
+	ScoreManager.set_jeda_cutscene(true)
+	var hasil: int = await db.tampilkan_pilihan_async(speaker, text, pilihan, partner, show_portraits)
+	_frame_tutup_dialog = Engine.get_process_frames()
+	ScoreManager.set_jeda_cutscene(false)
+	return hasil
 
 func _deteksi_partner_percakapan(lines: Array) -> String:
 	for entry in lines:

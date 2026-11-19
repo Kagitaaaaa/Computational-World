@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://c3keypadui" path="res://scenes/ui/keypad_ui.tscn" id="3_ui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
-size = Vector2(58, 70)
+size = Vector2(64, 74)
 
 [node name="DoorKeypad" type="Area2D" unique_id=28318972]
 script = ExtResource("1_script")
@@ -18,7 +18,7 @@ scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_sprite")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=710646521]
-position = Vector2(1, 74)
+position = Vector2(0, 76)
 shape = SubResource("RectangleShape2D_interact")
 
 [node name="KeypadUI" parent="." unique_id=7156897 instance=ExtResource("3_ui")]

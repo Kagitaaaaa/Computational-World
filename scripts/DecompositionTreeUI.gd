@@ -9,6 +9,8 @@ const TEX_ROOT_GREEN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/d
 const TEX_LAMP_RED: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/lamp_red.png")
 const TEX_LAMP_GREEN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/lamp_green.png")
 
+@onready var dim_overlay: ColorRect = $DimOverlay
+@onready var main_panel: Control = $MainPanel
 @onready var root_box: NinePatchRect = $MainPanel/TreeArea/RootNode
 @onready var root_lamp: TextureRect = $MainPanel/TreeArea/RootNode/LampRoot
 @onready var root_title: Label = $MainPanel/TreeArea/RootNode/LabelRootTitle
@@ -41,8 +43,12 @@ const COLOR_GREEN_LINE := Color(0.24, 0.86, 0.43, 1.0)
 const COLOR_RED_TEXT := Color(1.0, 0.48, 0.45, 1.0)
 const COLOR_GREEN_TEXT := Color(0.45, 1.0, 0.62, 1.0)
 
+var _frame_open: int = -10
+
 func _ready() -> void:
 	add_to_group("ui_popup_interaksi")
+	if dim_overlay and not dim_overlay.gui_input.is_connected(_on_dim_overlay_gui_input):
+		dim_overlay.gui_input.connect(_on_dim_overlay_gui_input)
 	if btn_close and not btn_close.pressed.is_connected(close_ui):
 		btn_close.pressed.connect(close_ui)
 	var mgr := ElevatorManager.get_manager(self)
@@ -53,6 +59,8 @@ func _ready() -> void:
 func open_ui() -> void:
 	_sync_from_manager()
 	visible = true
+	_frame_open = Engine.get_process_frames()
+	ScoreManager.picu_mulai_waktu_stage("DecompositionTreeUI")
 	Global.mainkan_sfx_id("monitor_open", -2.0)
 	if Global.apakah_lantai_tutorial() and not Global.tutorial_ui_diagnosis_done:
 		Global.tutorial_ui_diagnosis_done = true
@@ -70,9 +78,25 @@ func _jalankan_tutorial_interface() -> void:
 func close_ui() -> void:
 	if not visible:
 		return
+	Global.tandai_popup_ditutup()
 	Global.mainkan_ui_sfx("ui_close", -2.0)
 	visible = false
 	ui_closed.emit()
+
+func _on_dim_overlay_gui_input(event: InputEvent) -> void:
+	if not visible or not Global.boleh_interaksi():
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if main_panel == null or not main_panel.get_global_rect().has_point(event.global_position):
+			get_viewport().set_input_as_handled()
+			close_ui()
+
+func _input(event: InputEvent) -> void:
+	if not visible or not Global.boleh_interaksi():
+		return
+	if event.is_action_pressed("ui_cancel", false) or (event.is_action_pressed("action", false) and Engine.get_process_frames() > _frame_open):
+		get_viewport().set_input_as_handled()
+		close_ui()
 
 func _sync_from_manager() -> void:
 	var mgr := ElevatorManager.get_manager(self)

@@ -334,6 +334,35 @@ func _jalankan_perkenalan_profesor() -> void:
 	if not is_inside_tree():
 		return
 
+	var opsi_tutorial: Array[String] = [
+		"Ikut sesi latihan dulu (Lantai 1 - Tutorial)",
+		"Langsung ujian utama (Lantai 2 - Easy)"
+	]
+	var pilihan: int = await Global.jalankan_dialog_pilihan(
+		"Resepsionis (Intan)",
+		"Oh iya, sebelum pintunya aku buka, kamu mau ikut sesi latihan dulu di Lantai 1 biar paham cara mainnya, atau mau langsung ke ujian utama di Lantai 2? Tenang, Lantai 1 tidak memengaruhi nilai akhir kok.",
+		opsi_tutorial
+	)
+	if not is_inside_tree():
+		return
+
+	Global.lewati_tutorial = (pilihan == 1)
+
+	if Global.lewati_tutorial:
+		await Global.jalankan_dialog_baris("MC", "Langsung ke ujian utama di Lantai 2 saja, Kak! Aku sudah siap.", "intan")
+		if not is_inside_tree():
+			return
+		await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Wah, mantap dan percaya diri sekali! Oke, aku arahkan pintu masuknya langsung ke Lantai 2 ya. Ingat, timer penilaian mulai berjalan begitu kamu membuka panel puzzle pertama di tiap lantai.")
+		if not is_inside_tree():
+			return
+	else:
+		await Global.jalankan_dialog_baris("MC", "Ikut sesi latihan di Lantai 1 dulu saja, Kak! Biar lebih paham mekanismenya sebelum ujian.", "intan")
+		if not is_inside_tree():
+			return
+		await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Pilihan tepat! Sesi latihan di Lantai 1 cocok banget buat pemanasan. Aku bukakan akses pintunya sekarang ya.")
+		if not is_inside_tree():
+			return
+
 	# Kamera Pan & Zoom ke Pintu Masuk Ujian di samping Meja Resepsionis
 	await Global.kamera_pan_zoom(player, Vector2(888.0, 145.0), Vector2(1.22, 1.22), 0.78)
 	if not is_inside_tree():
@@ -348,14 +377,17 @@ func _jalankan_perkenalan_profesor() -> void:
 	if not is_inside_tree():
 		return
 
-	await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Kalau sudah siap, silakan masuk lewat pintu di samping meja resepsionis itu untuk memulai tahap pertama.")
+	if Global.lewati_tutorial:
+		await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Pintunya sudah terhubung langsung ke Lantai 2. Silakan masuk kalau sudah siap, semoga dapat nilai terbaik ya Kak {nama_mc}!")
+	else:
+		await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Kalau sudah siap, silakan masuk lewat pintu di samping meja resepsionis itu untuk memulai tahap latihan bersama Prof. Reza.")
 	if not is_inside_tree():
 		return
 	await Global.kamera_kembali_ke_player(player, 0.68)
 	if not is_inside_tree():
 		return
 
-	await Global.jalankan_dialog_baris("MC", "Baik, Kak! Saya siap!", "intan")
+	await Global.jalankan_dialog_baris("MC", "Baik, Kak! Terima kasih, saya siap!", "intan")
 	if not is_inside_tree():
 		return
 
@@ -376,4 +408,5 @@ func _on_pintu_ujian_interacted(_obj: Node) -> void:
 	if player and player.has_node("AnimatedSprite2D"):
 		player.get_node("AnimatedSprite2D").play("action_up")
 	Global.target_door_name = "Spawn_Masuk"
-	await Global.transisi_ke_scene("res://scenes/levels/lantai_1_tutorial/dekomposisi/main_room.tscn", "Spawn_Masuk", 0.42)
+	var scene_tujuan: String = "res://scenes/levels/lantai_2_easy/dekomposisi/main_room.tscn" if Global.lewati_tutorial else "res://scenes/levels/lantai_1_tutorial/dekomposisi/main_room.tscn"
+	await Global.transisi_ke_scene(scene_tujuan, "Spawn_Masuk", 0.42)

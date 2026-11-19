@@ -1,53 +1,56 @@
 [gd_scene format=3 uid="uid://d1lgpfgsfioif"]
 
 [ext_resource type="Script" path="res://scripts/SecurityDoor.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/door_frame.png" id="2_frame"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/door_panel_left.png" id="3_left"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/door_panel_right.png" id="4_right"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/door_lamp_red.png" id="5_lamp"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/door_interior.png" id="6_interior"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/security_door_interior.png" id="2_interior"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/security_door_left.png" id="3_left"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/security_door_right.png" id="4_right"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/security_door_frame.png" id="5_frame"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/security_lift_lamp_red.png" id="6_lamp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
-size = Vector2(112, 26)
+size = Vector2(142, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
-size = Vector2(116, 150)
+size = Vector2(124, 120)
 
 [node name="SecurityDoor" type="Node2D"]
 script = ExtResource("1_script")
 
-[node name="Interior" type="Sprite2D" parent="."]
-texture_filter = 1
-position = Vector2(0, 12)
-texture = ExtResource("6_interior")
+[node name="Visuals" type="Node2D" parent="."]
+scale = Vector2(0.5, 0.5)
 
-[node name="DoorLeft" type="Sprite2D" parent="."]
+[node name="Interior" type="Sprite2D" parent="Visuals"]
 texture_filter = 1
-position = Vector2(-27, 12)
+position = Vector2(0, 20)
+texture = ExtResource("2_interior")
+
+[node name="DoorLeft" type="Sprite2D" parent="Visuals"]
+texture_filter = 1
+position = Vector2(-57, 20)
 texture = ExtResource("3_left")
 
-[node name="DoorRight" type="Sprite2D" parent="."]
+[node name="DoorRight" type="Sprite2D" parent="Visuals"]
 texture_filter = 1
-position = Vector2(27, 12)
+position = Vector2(57, 20)
 texture = ExtResource("4_right")
 
-[node name="DoorFrame" type="Sprite2D" parent="."]
+[node name="DoorFrame" type="Sprite2D" parent="Visuals"]
 texture_filter = 1
-texture = ExtResource("2_frame")
+texture = ExtResource("5_frame")
 
-[node name="IndicatorLamp" type="Sprite2D" parent="."]
+[node name="IndicatorLamp" type="Sprite2D" parent="Visuals"]
 texture_filter = 1
-position = Vector2(0, -67.5)
-texture = ExtResource("5_lamp")
+position = Vector2(0, -140)
+texture = ExtResource("6_lamp")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(0, 66)
+position = Vector2(0, 62)
 shape = SubResource("RectangleShape2D_solid")
 
 [node name="ExitArea" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitArea"]
-position = Vector2(0, 56)
+position = Vector2(0, 74)
 shape = SubResource("RectangleShape2D_exit")

@@ -5,86 +5,296 @@
 			"judul": "Latihan: Lengkapi Deret Angka",
 			"deret": "1,  2,  3,  4,  5,  ?",
 			"jawaban": "6",
-			"pilihan": ["5", "6", "7", "8"],
+			"pilihan": [
+				"4",
+				"6",
+				"7",
+				"8"
+			],
 			"hint": "Urutan angka berhitung naik 1: setelah angka 5 adalah 6."
+		},
+		{
+			"id": "tutorial_2",
+			"judul": "Latihan: Lengkapi Deret Angka",
+			"deret": "2,  4,  6,  8,  10,  ?",
+			"jawaban": "12",
+			"pilihan": [
+				"11",
+				"12",
+				"14",
+				"16"
+			],
+			"hint": "Deret bilangan genap: setiap angka berikutnya bertambah 2."
+		},
+		{
+			"id": "tutorial_3",
+			"judul": "Latihan: Lengkapi Deret Angka",
+			"deret": "10,  9,  8,  7,  6,  ?",
+			"jawaban": "5",
+			"pilihan": [
+				"3",
+				"4",
+				"5",
+				"7"
+			],
+			"hint": "Urutan menghitung mundur: setiap langkah berkurang 1."
+		},
+		{
+			"id": "tutorial_4",
+			"judul": "Latihan: Lengkapi Deret Angka",
+			"deret": "3,  6,  9,  12,  15,  ?",
+			"jawaban": "18",
+			"pilihan": [
+				"16",
+				"17",
+				"18",
+				"21"
+			],
+			"hint": "Kelipatan 3: setiap langkah bertambah 3."
+		},
+		{
+			"id": "tutorial_5",
+			"judul": "Latihan: Lengkapi Deret Angka",
+			"deret": "10,  20,  30,  40,  50,  ?",
+			"jawaban": "60",
+			"pilihan": [
+				"55",
+				"60",
+				"65",
+				"70"
+			],
+			"hint": "Kelipatan 10: setiap langkah bertambah 10."
 		}
 	],
 	"easy": [
 		{
 			"id": "easy_1",
-			"judul": "Lengkapi Deret Angka (Mudah)",
+			"judul": "Lengkapi Deret Angka",
 			"deret": "4,  8,  12,  16,  20,  ?",
 			"jawaban": "24",
-			"pilihan": ["22", "24", "26", "28"],
-			"hint": "Perhatikan selisih antar angka: setiap langkah selalu ditambah 4."
+			"pilihan": [
+				"22",
+				"24",
+				"26",
+				"28"
+			],
+			"hint": "Selisih tetap antar angka adalah tambah 4 (+4) di tiap langkah."
 		},
 		{
 			"id": "easy_2",
-			"judul": "Lengkapi Deret Angka (Mudah)",
+			"judul": "Lengkapi Deret Angka",
 			"deret": "30,  27,  24,  21,  18,  ?",
 			"jawaban": "15",
-			"pilihan": ["12", "14", "15", "16"],
-			"hint": "Angka semakin mengecil secara teratur: setiap langkah dikurangi 3."
+			"pilihan": [
+				"12",
+				"14",
+				"15",
+				"16"
+			],
+			"hint": "Nilai deret menyusut tetap sebesar kurang 3 (-3) di tiap langkah."
 		},
 		{
 			"id": "easy_3",
-			"judul": "Lengkapi Deret Angka (Mudah)",
-			"deret": "5,  10,  15,  20,  25,  ?",
-			"jawaban": "30",
-			"pilihan": ["28", "30", "35", "40"],
-			"hint": "Kelipatan 5: setiap angka berikutnya ditambah 5."
+			"judul": "Lengkapi Deret Angka",
+			"deret": "7,  13,  19,  25,  31,  ?",
+			"jawaban": "37",
+			"pilihan": [
+				"35",
+				"36",
+				"37",
+				"39"
+			],
+			"hint": "Hitung selisih tetap dari satu angka ke angka berikutnya (+6)."
+		},
+		{
+			"id": "easy_4",
+			"judul": "Lengkapi Deret Angka",
+			"deret": "52,  45,  38,  31,  24,  ?",
+			"jawaban": "17",
+			"pilihan": [
+				"15",
+				"16",
+				"17",
+				"19"
+			],
+			"hint": "Angka turun dengan pengurangan yang selalu sama (-7)."
+		},
+		{
+			"id": "easy_5",
+			"judul": "Lengkapi Deret Angka",
+			"deret": "9,  17,  25,  33,  41,  ?",
+			"jawaban": "49",
+			"pilihan": [
+				"47",
+				"48",
+				"49",
+				"51"
+			],
+			"hint": "Tambahkan selisih yang sama dari suku pertama hingga terakhir (+8)."
 		}
 	],
 	"medium": [
 		{
 			"id": "medium_1",
-			"judul": "Lengkapi Deret Angka (Sedang)",
-			"deret": "3,  6,  12,  24,  48,  ?",
-			"jawaban": "96",
-			"pilihan": ["72", "84", "92", "96", "102", "108"],
-			"hint": "Ini adalah deret geometri: setiap angka dikalikan 2 untuk mendapat angka berikutnya."
+			"judul": "Lengkapi Deret Angka",
+			"deret": "2,  4,  8,  14,  22,  ?",
+			"jawaban": "32",
+			"pilihan": [
+				"28",
+				"30",
+				"32",
+				"34",
+				"36",
+				"40"
+			],
+			"hint": "Selisih antar suku membesar teratur: +2, +4, +6, +8, lalu +10."
 		},
 		{
 			"id": "medium_2",
-			"judul": "Lengkapi Deret Angka (Sedang)",
-			"deret": "2,  4,  8,  14,  22,  ?",
-			"jawaban": "32",
-			"pilihan": ["28", "30", "32", "34", "36", "40"],
-			"hint": "Cek selisih antar angka: +2, +4, +6, +8. Maka selisih berikutnya adalah +10."
+			"judul": "Lengkapi Deret Angka",
+			"deret": "2,  5,  7,  12,  19,  31,  ?",
+			"jawaban": "50",
+			"pilihan": [
+				"43",
+				"48",
+				"49",
+				"50",
+				"52",
+				"55"
+			],
+			"hint": "Setiap angka berasal dari penjumlahan dua angka sebelumnya (19 + 31)."
 		},
 		{
 			"id": "medium_3",
-			"judul": "Lengkapi Deret Angka (Sedang)",
-			"deret": "2,  3,  5,  8,  13,  21,  ?",
-			"jawaban": "34",
-			"pilihan": ["29", "31", "32", "34", "35", "38"],
-			"hint": "Deret Fibonacci: jumlahkan dua angka sebelumnya (13 + 21)."
+			"judul": "Lengkapi Deret Angka",
+			"deret": "60,  57,  51,  42,  30,  ?",
+			"jawaban": "15",
+			"pilihan": [
+				"12",
+				"15",
+				"18",
+				"20",
+				"21",
+				"24"
+			],
+			"hint": "Pengurangan semakin besar beraturan: -3, -6, -9, -12, lalu -15."
+		},
+		{
+			"id": "medium_4",
+			"judul": "Lengkapi Deret Angka",
+			"deret": "3,  7,  14,  18,  36,  40,  ?",
+			"jawaban": "80",
+			"pilihan": [
+				"44",
+				"64",
+				"72",
+				"76",
+				"80",
+				"84"
+			],
+			"hint": "Operasinya bergantian setiap langkah: tambah 4, lalu kali 2."
+		},
+		{
+			"id": "medium_5",
+			"judul": "Lengkapi Deret Angka",
+			"deret": "4,  9,  7,  12,  10,  15,  ?",
+			"jawaban": "13",
+			"pilihan": [
+				"11",
+				"12",
+				"13",
+				"14",
+				"18",
+				"20"
+			],
+			"hint": "Pola naik-turun bergantian: +5 lalu -2 secara berulang."
 		}
 	],
 	"hard": [
 		{
 			"id": "hard_1",
-			"judul": "Lengkapi Deret Angka (Sulit)",
-			"deret": "1,  4,  9,  16,  25,  36,  ?",
-			"jawaban": "49",
-			"pilihan": ["42", "45", "48", "49", "52", "56", "60", "64"],
-			"hint": "Deret bilangan kuadrat: 1², 2², 3², 4², 5², 6², maka selanjutnya adalah 7²."
+			"judul": "Lengkapi Deret Angka",
+			"deret": "3,  6,  11,  18,  27,  38,  ?",
+			"jawaban": "51",
+			"pilihan": [
+				"45",
+				"47",
+				"49",
+				"51",
+				"53",
+				"55",
+				"57",
+				"61"
+			],
+			"hint": "Selisihnya bilangan ganjil berurutan (+3, +5, +7, +9, +11, +13), atau n² + 2."
 		},
 		{
 			"id": "hard_2",
-			"judul": "Lengkapi Deret Angka (Sulit)",
+			"judul": "Lengkapi Deret Angka",
 			"deret": "2,  5,  11,  23,  47,  ?",
 			"jawaban": "95",
-			"pilihan": ["89", "91", "93", "94", "95", "96", "97", "99"],
-			"hint": "Kalikan angka sebelumnya dengan 2, lalu tambahkan 1 (47 x 2 + 1)."
+			"pilihan": [
+				"89",
+				"91",
+				"93",
+				"94",
+				"95",
+				"96",
+				"97",
+				"99"
+			],
+			"hint": "Kalikan suku sebelumnya dengan 2 lalu tambah 1 (47 × 2 + 1)."
 		},
 		{
 			"id": "hard_3",
-			"judul": "Lengkapi Deret Angka (Sulit)",
-			"deret": "10,  2,  20,  4,  30,  8,  40,  ?",
-			"jawaban": "16",
-			"pilihan": ["10", "12", "14", "16", "20", "32", "48", "50"],
-			"hint": "Ada 2 deret berselang-seling: posisi ganjil bertambah 10 (10, 20, 30, 40), posisi genap dikali 2 (2, 4, 8, ?)."
+			"judul": "Lengkapi Deret Angka",
+			"deret": "10,  3,  22,  6,  34,  12,  46,  ?",
+			"jawaban": "24",
+			"pilihan": [
+				"16",
+				"18",
+				"20",
+				"24",
+				"28",
+				"36",
+				"52",
+				"58"
+			],
+			"hint": "Ada dua deret berselang-seling: urutan ganjil +12, sedangkan urutan genap ×2."
+		},
+		{
+			"id": "hard_4",
+			"judul": "Lengkapi Deret Angka",
+			"deret": "2,  4,  12,  14,  42,  44,  ?",
+			"jawaban": "132",
+			"pilihan": [
+				"46",
+				"88",
+				"126",
+				"128",
+				"130",
+				"132",
+				"134",
+				"138"
+			],
+			"hint": "Dua operasi bergantian berulang: +2 kemudian ×3."
+		},
+		{
+			"id": "hard_5",
+			"judul": "Lengkapi Deret Angka",
+			"deret": "4,  5,  8,  14,  24,  39,  ?",
+			"jawaban": "60",
+			"pilihan": [
+				"54",
+				"56",
+				"58",
+				"59",
+				"60",
+				"62",
+				"64",
+				"68"
+			],
+			"hint": "Cek selisih tingkat pertama (+1, +3, +6, +10, +15): setiap loncatan bertambah +2, +3, +4, +5, lalu +6 (+21)."
 		}
 	]
 }

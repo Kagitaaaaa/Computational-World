@@ -3,6 +3,9 @@ extends CanvasLayer
 signal dialog_dibuka
 signal dialog_ditutup
 signal dialog_selesai_ketik
+signal pilihan_dipilih(indeks: int)
+
+const FONT_PIXEL: FontFile = preload("res://assets/fonts/Pixeltype.ttf")
 
 @onready var modal_blocker: ColorRect = get_node_or_null("ModalBlocker")
 @onready var container_root: Control = $Container
@@ -86,6 +89,17 @@ var _active_voice: String = "mc"
 var _voice_cooldown: float = 0.0
 var _voice_seq_idx: int = 0
 
+var _choice_box: VBoxContainer = null
+var _choice_buttons: Array[Button] = []
+var _daftar_pilihan_aktif: Array[String] = []
+var _menunggu_pilihan: bool = false
+var _pilihan_tampil: bool = false
+var _indeks_pilihan: int = 0
+var _hasil_pilihan: int = 0
+var _sb_choice_normal: StyleBoxFlat = null
+var _sb_choice_active: StyleBoxFlat = null
+var _sb_choice_empty: StyleBoxEmpty = null
+
 # Dukungan bawaan DialogueManager addon
 var dialogue_line: Variant:
 	set(value):
@@ -107,6 +121,9 @@ func _ready() -> void:
 		modal_blocker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if label_indikator:
 		label_indikator.visible = false
+	if _choice_box:
+		_choice_box.visible = false
+	_pilihan_tampil = false
 
 	if voice_player:
 		voice_player.bus = &"Voice"
@@ -119,6 +136,116 @@ func _ready() -> void:
 		dialogue_label.started_typing.connect(_on_started_typing)
 		dialogue_label.finished_typing.connect(_on_finished_typing)
 		dialogue_label.spoke.connect(_on_dialogue_spoke)
+
+	_siapkan_wadah_pilihan()
+
+func _siapkan_wadah_pilihan() -> void:
+	_sb_choice_normal = StyleBoxFlat.new()
+	_sb_choice_normal.bg_color = Color(0.04, 0.04, 0.06, 0.96)
+	_sb_choice_normal.border_color = Color(0.82, 0.82, 0.85, 1.0)
+	_sb_choice_normal.set_border_width_all(4)
+	_sb_choice_normal.set_corner_radius_all(2)
+	_sb_choice_normal.content_margin_left = 18.0
+	_sb_choice_normal.content_margin_right = 18.0
+	_sb_choice_normal.content_margin_top = 10.0
+	_sb_choice_normal.content_margin_bottom = 10.0
+
+	_sb_choice_active = StyleBoxFlat.new()
+	_sb_choice_active.bg_color = Color(0.14, 0.11, 0.04, 0.98)
+	_sb_choice_active.border_color = Color(1.0, 0.86, 0.24, 1.0)
+	_sb_choice_active.set_border_width_all(4)
+	_sb_choice_active.set_corner_radius_all(2)
+	_sb_choice_active.content_margin_left = 18.0
+	_sb_choice_active.content_margin_right = 18.0
+	_sb_choice_active.content_margin_top = 10.0
+	_sb_choice_active.content_margin_bottom = 10.0
+
+	_sb_choice_empty = StyleBoxEmpty.new()
+
+	_choice_box = VBoxContainer.new()
+	_choice_box.name = "ChoiceBox"
+	_choice_box.anchor_left = 0.0
+	_choice_box.anchor_right = 1.0
+	_choice_box.anchor_top = 0.0
+	_choice_box.anchor_bottom = 0.0
+	_choice_box.offset_left = 220.0
+	_choice_box.offset_right = -220.0
+	_choice_box.offset_top = -178.0
+	_choice_box.offset_bottom = -14.0
+	_choice_box.alignment = BoxContainer.ALIGNMENT_END
+	_choice_box.z_index = 10
+	_choice_box.visible = false
+	_choice_box.add_theme_constant_override("separation", 10)
+	container_root.add_child(_choice_box)
+
+func _bangun_tombol_pilihan() -> void:
+	if _choice_box == null:
+		return
+	for c in _choice_box.get_children():
+		_choice_box.remove_child(c)
+		c.queue_free()
+	_choice_buttons.clear()
+
+	for i in range(_daftar_pilihan_aktif.size()):
+		var btn := Button.new()
+		btn.name = "BtnPilihan_%d" % i
+		btn.custom_minimum_size = Vector2(0, 50)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.add_theme_font_override("font", FONT_PIXEL)
+		btn.add_theme_font_size_override("font_size", 32)
+		btn.add_theme_stylebox_override("focus", _sb_choice_empty)
+		var idx: int = i
+		btn.mouse_entered.connect(func() -> void: _sorot_pilihan(idx, true))
+		btn.pressed.connect(func() -> void: _konfirmasi_pilihan(idx))
+		_choice_box.add_child(btn)
+		_choice_buttons.append(btn)
+
+	_indeks_pilihan = 0
+	_perbarui_visual_pilihan()
+	_pilihan_tampil = true
+	_choice_box.visible = true
+	_choice_box.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(_choice_box, "modulate:a", 1.0, 0.14)
+
+func _perbarui_visual_pilihan() -> void:
+	for i in range(_choice_buttons.size()):
+		var btn := _choice_buttons[i]
+		var aktif := (i == _indeks_pilihan)
+		var teks_asli := _daftar_pilihan_aktif[i] if i < _daftar_pilihan_aktif.size() else ""
+		btn.text = ("> " + teks_asli) if aktif else ("  " + teks_asli)
+		var sb: StyleBox = _sb_choice_active if aktif else _sb_choice_normal
+		var fc: Color = Color(1.0, 0.94, 0.55, 1.0) if aktif else Color(0.95, 0.95, 0.97, 1.0)
+		btn.add_theme_stylebox_override("normal", sb)
+		btn.add_theme_stylebox_override("hover", _sb_choice_active)
+		btn.add_theme_stylebox_override("pressed", _sb_choice_active)
+		btn.add_theme_color_override("font_color", fc)
+		btn.add_theme_color_override("font_hover_color", Color(1.0, 0.94, 0.55, 1.0))
+		btn.add_theme_color_override("font_pressed_color", Color(1.0, 0.98, 0.78, 1.0))
+
+func _sorot_pilihan(idx: int, mainkan_sfx: bool) -> void:
+	if not _pilihan_tampil or _choice_buttons.is_empty():
+		return
+	var baru := clampi(idx, 0, _choice_buttons.size() - 1)
+	if baru != _indeks_pilihan:
+		_indeks_pilihan = baru
+		if mainkan_sfx:
+			Global.mainkan_ui_sfx("ui_hover", -4.0, 0.03)
+		_perbarui_visual_pilihan()
+
+func _konfirmasi_pilihan(idx: int) -> void:
+	if not _menunggu_pilihan or not _pilihan_tampil:
+		return
+	_hasil_pilihan = clampi(idx, 0, maxi(0, _daftar_pilihan_aktif.size() - 1))
+	_menunggu_pilihan = false
+	_pilihan_tampil = false
+	_daftar_pilihan_aktif.clear()
+	if _choice_box:
+		_choice_box.visible = false
+	pilihan_dipilih.emit(_hasil_pilihan)
+	tutup_dialog()
 
 func _process(delta: float) -> void:
 	if not _sedang_tampil:
@@ -137,11 +264,19 @@ func _on_started_typing() -> void:
 	_voice_cooldown = 0.0
 	if label_indikator:
 		label_indikator.visible = false
+	if _choice_box:
+		_choice_box.visible = false
+	_pilihan_tampil = false
 
 func _on_finished_typing() -> void:
 	_sedang_mengetik = false
-	if label_indikator:
-		label_indikator.visible = true
+	if _menunggu_pilihan and not _daftar_pilihan_aktif.is_empty():
+		if label_indikator:
+			label_indikator.visible = false
+		_bangun_tombol_pilihan()
+	else:
+		if label_indikator:
+			label_indikator.visible = true
 	dialog_selesai_ketik.emit()
 
 func _on_dialogue_spoke(letter: String, _letter_index: int, _speed: float) -> void:
@@ -256,8 +391,21 @@ func _perbarui_tekstur_potret() -> void:
 		avatar_right.texture = PORTRAITS.get(_right_char, null) as Texture2D
 
 func tampilkan_dialog_async(nama_karakter: String = "Prof. Reza Auditzy", teks: String = "", partner: String = "", show_portraits: bool = true) -> void:
+	_menunggu_pilihan = false
+	_pilihan_tampil = false
+	_daftar_pilihan_aktif.clear()
 	tampilkan_dialog(nama_karakter, teks, Callable(), partner, show_portraits)
 	await dialog_ditutup
+
+func tampilkan_pilihan_async(nama_karakter: String, teks: String, pilihan: Array[String], partner: String = "", show_portraits: bool = true) -> int:
+	_hasil_pilihan = 0
+	_daftar_pilihan_aktif = pilihan.duplicate()
+	_menunggu_pilihan = not _daftar_pilihan_aktif.is_empty()
+	_pilihan_tampil = false
+	_indeks_pilihan = 0
+	tampilkan_dialog(nama_karakter, teks, Callable(), partner, show_portraits)
+	await dialog_ditutup
+	return _hasil_pilihan
 
 func _rapikan_teks_dialog(raw: String) -> String:
 	var s := raw.replace("{nama_mc}", Global.get_player_name())
@@ -299,6 +447,9 @@ func tampilkan_dialog(nama_karakter: String = "Prof. Reza Auditzy", teks: String
 
 	if label_indikator:
 		label_indikator.visible = false
+	if _choice_box:
+		_choice_box.visible = false
+	_pilihan_tampil = false
 
 	# Posisi tetap diam di bawah tanpa animasi naik turun, cukup fade-in halus
 	if _tween_anim and _tween_anim.is_running():
@@ -335,6 +486,11 @@ func tutup_dialog() -> void:
 	Global.mainkan_ui_sfx("ui_click", -5.0, 0.04)
 	_sedang_tampil = false
 	_sedang_mengetik = false
+	_menunggu_pilihan = false
+	_pilihan_tampil = false
+	_daftar_pilihan_aktif.clear()
+	if _choice_box:
+		_choice_box.visible = false
 	if modal_blocker:
 		modal_blocker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -356,6 +512,25 @@ func _input(event: InputEvent) -> void:
 	if not _sedang_tampil:
 		return
 
+	# Saat tombol pilihan tampil: biarkan event mouse langsung mencapai tombol pilihan!
+	if _menunggu_pilihan:
+		if event is InputEventMouseButton or event is InputEventMouseMotion or event is InputEventScreenTouch:
+			return
+		get_viewport().set_input_as_handled()
+		if _sedang_mengetik or not _pilihan_tampil:
+			return
+		if event is InputEventKey and event.pressed and not event.echo:
+			var total := _choice_buttons.size()
+			if total <= 0:
+				return
+			if event.keycode == KEY_UP or event.is_action_pressed("move_up", false):
+				_sorot_pilihan((_indeks_pilihan - 1 + total) % total, true)
+			elif event.keycode == KEY_DOWN or event.is_action_pressed("move_down", false):
+				_sorot_pilihan((_indeks_pilihan + 1) % total, true)
+			elif event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_F, KEY_E] or event.is_action_pressed("action", false):
+				_konfirmasi_pilihan(_indeks_pilihan)
+		return
+
 	# Konsumsi seluruh input agar tidak tembus ke game, puzzle, atau kontrol lainnya
 	get_viewport().set_input_as_handled()
 
@@ -369,5 +544,5 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenTouch and event.pressed:
 		tutup_dialog()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_F, KEY_E, KEY_ESCAPE]:
+		if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_F, KEY_E, KEY_ESCAPE] or event.is_action_pressed("action", false):
 			tutup_dialog()

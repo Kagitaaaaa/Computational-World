@@ -123,8 +123,7 @@ func _muat_dan_pasang_soal() -> void:
 		push_error("Data soal kosong untuk tingkat kesulitan: " + tingkat_kesulitan)
 		return
 
-	randomize()
-	soal_aktif = daftar_soal[randi() % daftar_soal.size()].duplicate(true)
+	soal_aktif = Global.pilih_variasi_acak("lantai3_" + tingkat_kesulitan, daftar_soal)
 
 	if whiteboard_obj and whiteboard_obj.has_method("atur_konten") and soal_aktif.has("papan_tulis"):
 		var pt: Dictionary = soal_aktif["papan_tulis"]

@@ -16,6 +16,7 @@ var sedang_membuka_ui: bool = false
 var _prompt_root: Node2D = null
 var _prompt_label: Label = null
 var _waktu_anim: float = 0.0
+var _frame_buka_popup: int = -10
 
 func _ready() -> void:
 	add_to_group("interactable_objects")
@@ -24,8 +25,12 @@ func _ready() -> void:
 	if not body_exited.is_connected(_on_area_body_exited):
 		body_exited.connect(_on_area_body_exited)
 	_buat_indikator_prompt()
+	if Global.has_signal("kontrol_berubah") and not Global.kontrol_berubah.is_connected(_segarkan_teks_prompt):
+		Global.kontrol_berubah.connect(_segarkan_teks_prompt)
 	_perbarui_visibilitas_prompt()
+	_perbarui_y_sort()
 	_ready_custom()
+	_segarkan_teks_prompt()
 
 func _ready_custom() -> void:
 	pass
@@ -36,10 +41,18 @@ func _on_interact() -> void:
 func _tutup_popup_aktif() -> void:
 	pass
 
+func _format_prompt_dinamis(teks: String) -> String:
+	if teks == "[Tekan F]":
+		return Global.format_prompt_aksi()
+	return teks.replace("[Tekan F]", Global.format_prompt_aksi())
+
+func _segarkan_teks_prompt() -> void:
+	if _prompt_label:
+		_prompt_label.text = _format_prompt_dinamis(prompt_text)
+
 func set_prompt_text(teks_baru: String) -> void:
 	prompt_text = teks_baru
-	if _prompt_label:
-		_prompt_label.text = prompt_text
+	_segarkan_teks_prompt()
 
 func _buat_indikator_prompt() -> void:
 	if has_node("PromptIndicator"):
@@ -73,7 +86,7 @@ func _buat_indikator_prompt() -> void:
 
 	_prompt_label = Label.new()
 	_prompt_label.name = "PromptLabel"
-	_prompt_label.text = prompt_text
+	_prompt_label.text = _format_prompt_dinamis(prompt_text)
 	if font_pixel:
 		_prompt_label.add_theme_font_override("font", font_pixel)
 	_prompt_label.add_theme_font_size_override("font_size", 22)
@@ -132,6 +145,10 @@ func _perbarui_visibilitas_prompt() -> void:
 
 func set_player_frozen(bekukan: bool) -> void:
 	sedang_membuka_ui = bekukan
+	if bekukan:
+		_frame_buka_popup = Engine.get_process_frames()
+	else:
+		Global.tandai_popup_ditutup()
 	_perbarui_visibilitas_prompt()
 	if player_di_dekat:
 		if bekukan:
@@ -151,7 +168,8 @@ func _perbarui_y_sort() -> void:
 	if p:
 		var y_kaki_player: float = p.global_position.y + (105.0 * p.scale.y)
 		var y_alas_objek: float = global_position.y + (y_sort_baseline_offset * scale.y)
-		z_index = 4 if y_kaki_player < y_alas_objek else 1
+		var pz: int = p.z_index
+		z_index = (pz + 2) if y_kaki_player < y_alas_objek else (pz - 1)
 
 func _process(delta: float) -> void:
 	_perbarui_y_sort()
@@ -169,7 +187,8 @@ func _process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("action"):
 		if sedang_membuka_ui:
-			_tutup_popup_aktif()
+			if Engine.get_process_frames() > _frame_buka_popup:
+				_tutup_popup_aktif()
 		elif _apakah_interaksi_utama():
 			_on_interact()
 

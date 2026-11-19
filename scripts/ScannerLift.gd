@@ -26,6 +26,7 @@ func _perbarui_visual() -> void:
 		set_prompt_text("[Terverifikasi]")
 
 func _on_interact() -> void:
+	ScoreManager.picu_mulai_waktu_stage("ScannerLift")
 	var mgr := ElevatorManager.get_manager(self)
 	var berhasil: bool = false
 	if mgr:

@@ -172,6 +172,6 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		tutup_sertifikat()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_ESCAPE, KEY_F]:
+		if event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_ESCAPE, KEY_F] or event.is_action_pressed("action", false):
 			get_viewport().set_input_as_handled()
 			tutup_sertifikat()

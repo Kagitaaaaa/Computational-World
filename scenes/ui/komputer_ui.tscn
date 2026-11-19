@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/KomputerUI.gd" id="1_compui"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/ui/popup_pc.png" id="2_frame"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/ui/btn_close.png" id="3_close"]
 [ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="4_font"]
 
 [node name="KomputerUI" type="CanvasLayer"]
@@ -15,7 +14,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.04, 0.08, 0.75)
+color = Color(0.02, 0.04, 0.08, 0.78)
 
 [node name="MainPanel" type="TextureRect" parent="DimOverlay"]
 texture_filter = 1
@@ -26,42 +25,46 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -430.0
-offset_top = -270.0
+offset_top = -278.0
 offset_right = 430.0
-offset_bottom = 270.0
+offset_bottom = 262.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_frame")
 
 [node name="LabelJudul" type="Label" parent="DimOverlay/MainPanel"]
 layout_mode = 0
-offset_left = 60.0
-offset_top = 64.0
-offset_right = 800.0
-offset_bottom = 104.0
-theme_override_colors/font_color = Color(0.28, 0.95, 0.48, 1)
+offset_left = 108.0
+offset_top = 114.0
+offset_right = 754.0
+offset_bottom = 152.0
+theme_override_colors/font_color = Color(0.62, 0.96, 1, 1)
 theme_override_fonts/font = ExtResource("4_font")
 theme_override_font_sizes/font_size = 30
-text = "TERMINAL SENTRAL // MAINFRAME OS"
-horizontal_alignment = 1
+text = "> TERMINAL SENTRAL // MAINFRAME OS"
 vertical_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="DimOverlay/MainPanel"]
+layout_mode = 0
+offset_left = 108.0
+offset_top = 154.0
+offset_right = 754.0
+offset_bottom = 156.0
+mouse_filter = 2
+color = Color(0.24, 0.76, 0.86, 0.65)
 
 [node name="TextIsi" type="RichTextLabel" parent="DimOverlay/MainPanel"]
 layout_mode = 0
-offset_left = 68.0
-offset_top = 114.0
-offset_right = 792.0
-offset_bottom = 445.0
-theme_override_colors/default_color = Color(0.24, 0.88, 0.45, 1)
+offset_left = 108.0
+offset_top = 166.0
+offset_right = 754.0
+offset_bottom = 424.0
+theme_override_colors/default_color = Color(0.48, 0.92, 0.96, 1)
+theme_override_constants/line_separation = 10
 theme_override_fonts/normal_font = ExtResource("4_font")
-theme_override_font_sizes/normal_font_size = 26
+theme_override_fonts/bold_font = ExtResource("4_font")
+theme_override_font_sizes/normal_font_size = 24
+theme_override_font_sizes/bold_font_size = 24
 bbcode_enabled = true
-text = "[STATUS: ONLINE]\nMemuat konsol..."
-
-[node name="BtnClose" type="TextureButton" parent="DimOverlay/MainPanel"]
-layout_mode = 0
-offset_left = 798.0
-offset_top = 18.0
-offset_right = 842.0
-offset_bottom = 62.0
-texture_normal = ExtResource("3_close")
+text = "[STATUS: ONLINE]
+Memuat konsol..."

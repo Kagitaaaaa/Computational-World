@@ -94,8 +94,7 @@ func _muat_dan_pasang_soal() -> void:
 		push_error("Data soal kosong untuk Lantai 4 tingkat kesulitan: " + tingkat_kesulitan)
 		return
 
-	randomize()
-	soal_aktif = daftar_soal[randi() % daftar_soal.size()].duplicate(true)
+	soal_aktif = Global.pilih_variasi_acak("lantai4_" + tingkat_kesulitan, daftar_soal)
 	if arcade_obj and arcade_obj.has_method("konfigurasi_puzzle"):
 		arcade_obj.konfigurasi_puzzle(soal_aktif)
 

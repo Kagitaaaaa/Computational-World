@@ -183,6 +183,8 @@ func _mainkan_intro_dari_credits() -> void:
 func _input(event: InputEvent) -> void:
 	if _sedang_intro or Global.apakah_dialog_aktif():
 		return
+	if _popup_aktif == popup_pengaturan and popup_pengaturan and popup_pengaturan.has_method("sedang_menunggu_tombol") and popup_pengaturan.sedang_menunggu_tombol():
+		return
 	if _popup_aktif and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_tutup_popup()

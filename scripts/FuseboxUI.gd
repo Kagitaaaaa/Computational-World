@@ -3,6 +3,9 @@ extends CanvasLayer
 signal puzzle_completed
 signal ui_closed
 
+const PATH_DATA_PUZZLE := "res://resources/puzzle_data/lantai_1_dekomposisi.json"
+const DATA_PUZZLE_RES: JSON = preload(PATH_DATA_PUZZLE)
+
 const TEX_LED_OFF: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/fusebox/led_off.png")
 const TEX_LED_ON: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/fusebox/led_on.png")
 const TEX_BREAKER_OFF: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/fusebox/breaker_off.png")
@@ -69,6 +72,8 @@ const WIRE_COLORS: Dictionary = {
 
 @export_enum("tutorial", "easy", "medium", "hard") var difficulty: String = "easy"
 
+@onready var dim_overlay: ColorRect = $DimOverlay
+@onready var main_panel: Control = $MainPanel
 @onready var board: Control = $MainPanel/FuseboxBoard
 @onready var wire_canvas: Control = $MainPanel/FuseboxBoard/WireCanvas
 @onready var breaker_btn: TextureButton = $MainPanel/FuseboxBoard/BreakerButton
@@ -86,6 +91,7 @@ var _leds_right: Array[TextureRect] = []
 var _terms_left: Array[TextureRect] = []
 var _terms_right: Array[TextureRect] = []
 var _dynamic_container: Control = null
+var _active_layout_id: String = ""
 
 var connected_wires: Dictionary = {}
 var breaker_on: bool = false
@@ -96,9 +102,12 @@ var _active_index: int = -1
 var _active_color: String = ""
 var _is_dragging: bool = false
 var _mouse_board_pos: Vector2 = Vector2.ZERO
+var _frame_open: int = -10
 
 func _ready() -> void:
 	add_to_group("ui_popup_interaksi")
+	if dim_overlay and not dim_overlay.gui_input.is_connected(_on_dim_overlay_gui_input):
+		dim_overlay.gui_input.connect(_on_dim_overlay_gui_input)
 	for child_name in [
 		"LedLeft0", "LedLeft1", "LedLeft2",
 		"LedRight0", "LedRight1", "LedRight2",
@@ -129,10 +138,26 @@ func set_difficulty(diff_baru: String) -> void:
 	var key := diff_baru.to_lower()
 	if not DIFFICULTY_LAYOUTS.has(key):
 		key = "easy"
-	if difficulty != key or _terms_left.is_empty():
+	var perlu_rebuild := (difficulty != key or _terms_left.is_empty())
+	if not perlu_rebuild and Global.lantai1_kesulitan_aktif == key and Global.lantai1_fusebox_layout.is_empty():
+		perlu_rebuild = true
+	if perlu_rebuild:
 		difficulty = key
 		if is_node_ready():
 			_bangun_terminal_sesuai_kesulitan()
+
+func _ambil_konfig_kabel() -> Dictionary:
+	if Global.lantai1_kesulitan_aktif == difficulty and not Global.lantai1_fusebox_layout.is_empty():
+		return Global.lantai1_fusebox_layout
+	var daftar: Array = Global.muat_data_json_subgrup(PATH_DATA_PUZZLE, DATA_PUZZLE_RES, "fusebox", difficulty)
+	var terpilih: Dictionary = {}
+	if not daftar.is_empty():
+		terpilih = Global.pilih_variasi_acak("lantai1_fusebox_" + difficulty, daftar)
+	else:
+		terpilih = (DIFFICULTY_LAYOUTS.get(difficulty, DIFFICULTY_LAYOUTS["easy"]) as Dictionary).duplicate(true)
+	if Global.lantai1_kesulitan_aktif == difficulty:
+		Global.lantai1_fusebox_layout = terpilih.duplicate(true)
+	return terpilih
 
 func _bangun_terminal_sesuai_kesulitan() -> void:
 	if _dynamic_container == null:
@@ -150,7 +175,8 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 	_right_order.clear()
 	connected_wires.clear()
 
-	var cfg: Dictionary = DIFFICULTY_LAYOUTS.get(difficulty, DIFFICULTY_LAYOUTS["easy"])
+	var cfg: Dictionary = _ambil_konfig_kabel()
+	_active_layout_id = str(cfg.get("id", difficulty))
 	for c_name in cfg["left"]:
 		_left_order.append(str(c_name))
 		connected_wires[str(c_name)] = false
@@ -214,8 +240,11 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 
 func open_ui() -> void:
 	var mgr := ElevatorManager.get_manager(self)
-	if mgr and mgr.tingkat_kesulitan != difficulty:
-		set_difficulty(mgr.tingkat_kesulitan)
+	if mgr:
+		if mgr.tingkat_kesulitan != difficulty or (Global.lantai1_kesulitan_aktif == difficulty and Global.lantai1_fusebox_layout.is_empty()):
+			set_difficulty(mgr.tingkat_kesulitan)
+		elif Global.lantai1_kesulitan_aktif == difficulty and not Global.lantai1_fusebox_layout.is_empty() and str(Global.lantai1_fusebox_layout.get("id", "")) != _active_layout_id:
+			_bangun_terminal_sesuai_kesulitan()
 
 	if (mgr and mgr.power_fixed) or Global.lantai1_power_fixed:
 		for k in connected_wires.keys():
@@ -227,6 +256,8 @@ func open_ui() -> void:
 	_is_dragging = false
 	_perbarui_visual()
 	visible = true
+	_frame_open = Engine.get_process_frames()
+	ScoreManager.picu_mulai_waktu_stage("FuseboxUI")
 	Global.mainkan_ui_sfx("ui_open", -2.0)
 	if Global.apakah_lantai_tutorial() and not Global.tutorial_ui_fusebox_done:
 		Global.tutorial_ui_fusebox_done = true
@@ -244,6 +275,7 @@ func _jalankan_tutorial_interface() -> void:
 func close_ui() -> void:
 	if not visible:
 		return
+	Global.tandai_popup_ditutup()
 	_active_side = ""
 	_active_index = -1
 	_active_color = ""
@@ -254,8 +286,20 @@ func close_ui() -> void:
 	Global.mainkan_ui_sfx("ui_close", -2.0)
 	ui_closed.emit()
 
+func _on_dim_overlay_gui_input(event: InputEvent) -> void:
+	if not visible or _closing_after_win or _is_dragging or not Global.boleh_interaksi():
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if main_panel == null or not main_panel.get_global_rect().has_point(event.global_position):
+			get_viewport().set_input_as_handled()
+			close_ui()
+
 func _input(event: InputEvent) -> void:
 	if not visible or not Global.boleh_interaksi():
+		return
+	if not _closing_after_win and (event.is_action_pressed("ui_cancel", false) or (event.is_action_pressed("action", false) and Engine.get_process_frames() > _frame_open)):
+		get_viewport().set_input_as_handled()
+		close_ui()
 		return
 	if event is InputEventMouseMotion and _active_side != "":
 		_mouse_board_pos = board.get_local_mouse_position()
@@ -472,3 +516,25 @@ func _gambar_kabel_melengkung(p0: Vector2, p1: Vector2, color_name: String, seda
 		for p in pts:
 			pts_hi.append(p + Vector2(0, -2))
 		wire_canvas.draw_polyline(pts_hi, cfg["light"], 3.0, false)
+
+func dapatkan_hint_spesifik() -> String:
+	if breaker_on:
+		return "Panel listrik sudah aktif! Tutup panel ini lalu kembali ke lorong utama untuk tugas berikutnya."
+	var pasangan_belum: Array[String] = []
+	for idx_l in range(_left_order.size()):
+		var warna: String = _left_order[idx_l]
+		if not bool(connected_wires.get(warna, false)):
+			var idx_r: int = _right_order.find(warna)
+			if idx_r >= 0:
+				pasangan_belum.append("%s (kiri baris %d -> kanan baris %d)" % [warna.to_upper(), idx_l + 1, idx_r + 1])
+	if pasangan_belum.is_empty():
+		return "Semua %d kabel sudah tersambung hijau! Langkah terakhir: klik [color=#ffff77]Sakelar Utama (Breaker)[/color] di sisi kanan panel ke posisi ON." % _left_order.size()
+	var daftar_tampil: Array[String] = []
+	for i in range(mini(pasangan_belum.size(), 2)):
+		daftar_tampil.append(pasangan_belum[i])
+	var ekor: String = " dan %d kabel lainnya" % (pasangan_belum.size() - 2) if pasangan_belum.size() > 2 else ""
+	return "Masih ada %d kabel belum tersambung. Hubungkan [color=#ffff77]%s[/color]%s, lalu tekan Sakelar Utama ke ON!" % [
+		pasangan_belum.size(),
+		", ".join(daftar_tampil),
+		ekor
+	]

@@ -9,12 +9,13 @@
 [ext_resource type="Texture2D" uid="uid://bgl67feagdjci" path="res://assets/ui_ux/tombol/Btn_Merah_Pressed.png" id="7_mp"]
 [ext_resource type="Texture2D" uid="uid://cexp3doifgwen" path="res://assets/ui_ux/tombol/Slider_Grabber.png" id="8_grab"]
 [ext_resource type="Texture2D" uid="uid://d0kba61egy4vt" path="res://assets/ui_ux/tombol/Slider_Grabber_Highlight.png" id="9_grabh"]
+[ext_resource type="Script" path="res://scripts/ui/SettingsPanel.gd" id="10_setpnl"]
 
 [sub_resource type="StyleBoxTexture" id="sb_panel"]
-content_margin_left = 51.0
-content_margin_top = 43.0
-content_margin_right = 51.0
-content_margin_bottom = 71.0
+content_margin_left = 48.0
+content_margin_top = 38.0
+content_margin_right = 44.0
+content_margin_bottom = 66.0
 texture = ExtResource("4_panel")
 texture_margin_left = 27.0
 texture_margin_top = 27.0
@@ -83,6 +84,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("10_setpnl")
 
 [node name="BgGelap" type="ColorRect" parent="." unique_id=1212380005]
 layout_mode = 1
@@ -108,36 +110,66 @@ mouse_filter = 2
 theme_override_constants/separation = -43
 
 [node name="Panel" type="PanelContainer" parent="Center/Susun" unique_id=1945956515]
-custom_minimum_size = Vector2(660, 340)
+custom_minimum_size = Vector2(720, 470)
 layout_mode = 2
 theme_override_styles/panel = SubResource("sb_panel")
 
 [node name="VBox" type="VBoxContainer" parent="Center/Susun/Panel" unique_id=492265678]
 layout_mode = 2
-theme_override_constants/separation = 30
-alignment = 1
+theme_override_constants/separation = 14
 
 [node name="Judul" type="Label" parent="Center/Susun/Panel/VBox" unique_id=2007775695]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 60
+theme_override_font_sizes/font_size = 56
 text = "PENGATURAN"
 horizontal_alignment = 1
 
-[node name="BarisMusik" type="HBoxContainer" parent="Center/Susun/Panel/VBox" unique_id=1816299745]
+[node name="ScrollKonten" type="ScrollContainer" parent="Center/Susun/Panel/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="Label" type="Label" parent="Center/Susun/Panel/VBox/BarisMusik" unique_id=1668822188]
-custom_minimum_size = Vector2(170, 0)
+[node name="MarginScroll" type="MarginContainer" parent="Center/Susun/Panel/VBox/ScrollKonten"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="ListKonten" type="VBoxContainer" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="HeaderAudio" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "AUDIO"
+
+[node name="GarisAudio" type="ColorRect" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.55, 0.35, 0.1, 0.45)
+
+[node name="BarisMusik" type="HBoxContainer" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten" unique_id=1816299745]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Label" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisMusik" unique_id=1668822188]
+custom_minimum_size = Vector2(210, 42)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 42
 text = "MUSIK"
+vertical_alignment = 1
 
-[node name="Slider" type="HSlider" parent="Center/Susun/Panel/VBox/BarisMusik" unique_id=859830109 node_paths=PackedStringArray("label_persen")]
+[node name="Slider" type="HSlider" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisMusik" unique_id=859830109 node_paths=PackedStringArray("label_persen")]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -151,28 +183,30 @@ value = 80.0
 script = ExtResource("3_volsl")
 label_persen = NodePath("../Persen")
 
-[node name="Persen" type="Label" parent="Center/Susun/Panel/VBox/BarisMusik" unique_id=567939808]
-custom_minimum_size = Vector2(80, 0)
+[node name="Persen" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisMusik" unique_id=567939808]
+custom_minimum_size = Vector2(78, 42)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 42
 text = "80%"
 horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="BarisSfx" type="HBoxContainer" parent="Center/Susun/Panel/VBox" unique_id=1643333048]
+[node name="BarisSfx" type="HBoxContainer" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten" unique_id=1643333048]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 18
 
-[node name="Label" type="Label" parent="Center/Susun/Panel/VBox/BarisSfx" unique_id=1171621490]
-custom_minimum_size = Vector2(170, 0)
+[node name="Label" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisSfx" unique_id=1171621490]
+custom_minimum_size = Vector2(210, 42)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 42
 text = "EFEK SUARA"
+vertical_alignment = 1
 
-[node name="Slider" type="HSlider" parent="Center/Susun/Panel/VBox/BarisSfx" unique_id=1813749423 node_paths=PackedStringArray("label_persen")]
+[node name="Slider" type="HSlider" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisSfx" unique_id=1813749423 node_paths=PackedStringArray("label_persen")]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -187,14 +221,72 @@ script = ExtResource("3_volsl")
 bus_name = "SFX"
 label_persen = NodePath("../Persen")
 
-[node name="Persen" type="Label" parent="Center/Susun/Panel/VBox/BarisSfx" unique_id=961777855]
-custom_minimum_size = Vector2(80, 0)
+[node name="Persen" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisSfx" unique_id=961777855]
+custom_minimum_size = Vector2(78, 42)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 42
 text = "80%"
 horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="JarakBagian" type="Control" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="HeaderKontrol" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "KONTROL"
+
+[node name="GarisKontrol" type="ColorRect" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.55, 0.35, 0.1, 0.45)
+
+[node name="DaftarKontrol" type="VBoxContainer" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="FooterKontrol" type="HBoxContainer" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LabelInfoKontrol" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/FooterKontrol"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.42, 0.25, 0.05, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Klik tombol untuk ubah kontrol"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnResetKontrol" type="Button" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/FooterKontrol"]
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("sb_merah_normal")
+theme_override_styles/pressed = SubResource("sb_merah_pressed")
+theme_override_styles/hover = SubResource("sb_merah_hover")
+theme_override_styles/hover_pressed = SubResource("sb_merah_pressed")
+theme_override_styles/focus = SubResource("sb_kosong")
+text = "RESET DEFAULT"
+script = ExtResource("2_anbtn")
 
 [node name="BtnTutup" type="Button" parent="Center/Susun" unique_id=436236851]
 custom_minimum_size = Vector2(210, 60)
@@ -206,6 +298,9 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 46
 theme_override_styles/normal = SubResource("sb_merah_normal")

@@ -14,25 +14,25 @@ const KONFIG_KESULITAN: Dictionary = {
 		"poin_maksimal": 20,
 		"poin_minimal": 4,
 		"penalti_salah": 2,
-		"penalti_clue": 1,
+		"penalti_clue": 3,
 		"penalti_waktu_per_interval": 1,
-		"interval_detik_penalti_level": 8.0,
+		"interval_detik_penalti_level": 7.0,
 		"maks_penalti_waktu": 6
 	},
 	"medium": {
 		"poin_maksimal": 30,
 		"poin_minimal": 6,
-		"penalti_salah": 4,
-		"penalti_clue": 2,
+		"penalti_salah": 3,
+		"penalti_clue": 5,
 		"penalti_waktu_per_interval": 1,
-		"interval_detik_penalti_level": 6.0,
-		"maks_penalti_waktu": 9
+		"interval_detik_penalti_level": 5.0,
+		"maks_penalti_waktu": 10
 	},
 	"hard": {
 		"poin_maksimal": 50,
 		"poin_minimal": 10,
-		"penalti_salah": 6,
-		"penalti_clue": 3,
+		"penalti_salah": 5,
+		"penalti_clue": 8,
 		"penalti_waktu_per_interval": 1,
 		"interval_detik_penalti_level": 5.0,
 		"maks_penalti_waktu": 15
@@ -41,19 +41,19 @@ const KONFIG_KESULITAN: Dictionary = {
 
 const KONFIG_CABANG: Dictionary = {
 	"dekomposisi": {
-		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 45, "medium": 60, "hard": 75},
+		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 12, "medium": 16, "hard": 22},
 		"bobot_salah_default": 0.5
 	},
 	"pola": {
-		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 15, "medium": 22, "hard": 30},
+		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 4, "medium": 6, "hard": 10},
 		"bobot_salah_default": 1.0
 	},
 	"abstraksi": {
-		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 30, "medium": 45, "hard": 60},
+		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 10, "medium": 14, "hard": 20},
 		"bobot_salah_default": 1.0
 	},
 	"algoritma": {
-		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 25, "medium": 35, "hard": 50},
+		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 8, "medium": 12, "hard": 18},
 		"bobot_salah_default": 1.0
 	}
 }
@@ -94,6 +94,7 @@ var persentase_ct: Dictionary = {
 var _sertifikat_terakhir: Dictionary = {}
 
 var timer_aktif: bool = false
+var timer_menunggu_interaksi: bool = false
 var timer_dijeda_transisi: bool = false
 var timer_dijeda_cutscene: bool = false
 var cabang_aktif: String = ""
@@ -112,7 +113,7 @@ func _ready() -> void:
 	muat_sertifikat_terakhir()
 
 func _process(delta: float) -> void:
-	if get_tree().paused or not timer_aktif or timer_dijeda_transisi or timer_dijeda_cutscene:
+	if get_tree().paused or not timer_aktif or timer_menunggu_interaksi or timer_dijeda_transisi or timer_dijeda_cutscene:
 		return
 
 	waktu_berjalan += delta
@@ -141,6 +142,7 @@ func set_jeda_cutscene(dijeda: bool) -> void:
 
 func batalkan_stage() -> void:
 	timer_aktif = false
+	timer_menunggu_interaksi = false
 	timer_dijeda_transisi = false
 	timer_dijeda_cutscene = false
 	cabang_aktif = ""
@@ -189,13 +191,14 @@ func mulai_stage(cabang: String, kesulitan: String) -> void:
 	jumlah_clue = 0
 	hint_dibuka.clear()
 	timer_aktif = true
+	timer_menunggu_interaksi = true
 
 	var cfg: Dictionary = KONFIG_KESULITAN[kesulitan_aktif]
 	var toleransi: int = _ambil_waktu_toleransi(cabang_aktif, kesulitan_aktif)
 	var interval: float = _ambil_interval_penalti(cabang_aktif, kesulitan_aktif)
 	print("==========================================================")
-	print("[DEBUG SKOR] MULAI STAGE BARU: %s - %s" % [cabang_aktif.to_upper(), kesulitan_aktif.to_upper()])
-	print("[DEBUG SKOR] Poin Maks: %d | Toleransi Jalan: %d dtk | Penalti Waktu: -%d tiap %.1f dtk (Cap: -%d) | Poin Min: %d" % [
+	print("[DEBUG SKOR] MULAI STAGE BARU: %s - %s (Timer menunggu interaksi interface pertama)" % [cabang_aktif.to_upper(), kesulitan_aktif.to_upper()])
+	print("[DEBUG SKOR] Poin Maks: %d | Toleransi: %d dtk | Penalti Waktu: -%d tiap %.1f dtk (Cap: -%d) | Poin Min: %d" % [
 		int(cfg["poin_maksimal"]),
 		toleransi,
 		int(cfg["penalti_waktu_per_interval"]),
@@ -204,6 +207,13 @@ func mulai_stage(cabang: String, kesulitan: String) -> void:
 		int(cfg["poin_minimal"])
 	])
 	print("==========================================================")
+
+func picu_mulai_waktu_stage(sumber: String = "") -> void:
+	if not timer_aktif or not timer_menunggu_interaksi:
+		return
+	timer_menunggu_interaksi = false
+	var tag: String = sumber if sumber != "" else "interface"
+	print("[DEBUG SKOR] TIMER STAGE AKTIF: %s (%s) — dipicu oleh %s" % [cabang_aktif.to_upper(), kesulitan_aktif.to_upper(), tag])
 
 func _ambil_waktu_toleransi(cabang: String, kesulitan: String) -> int:
 	if KONFIG_CABANG.has(cabang):
@@ -267,6 +277,7 @@ func hitung_persentase_saat_ini() -> float:
 func catat_salah(bobot_kustom: float = -1.0) -> int:
 	if not KONFIG_KESULITAN.has(kesulitan_aktif):
 		return 0
+	picu_mulai_waktu_stage("catat_salah")
 	var cfg: Dictionary = KONFIG_KESULITAN[kesulitan_aktif]
 	var dasar_salah: int = int(cfg.get("penalti_salah", 0))
 	var bobot: float = bobot_kustom if bobot_kustom >= 0.0 else _ambil_bobot_salah_default(cabang_aktif)
@@ -291,6 +302,7 @@ func catat_salah(bobot_kustom: float = -1.0) -> int:
 func gunakan_clue(maks_clue: int = MAKS_CLUE_BERBAYAR_PER_STAGE) -> bool:
 	if not KONFIG_KESULITAN.has(kesulitan_aktif):
 		return false
+	picu_mulai_waktu_stage("clue")
 	if jumlah_clue >= maks_clue:
 		print("[DEBUG SKOR] Clue berbayar sudah mencapai batas maksimal (%d/%d)!" % [jumlah_clue, maks_clue])
 		return false
@@ -339,6 +351,7 @@ func reset_hint_terbuka() -> void:
 
 func selesaikan_stage() -> int:
 	timer_aktif = false
+	timer_menunggu_interaksi = false
 	var cfg: Dictionary = KONFIG_KESULITAN.get(kesulitan_aktif, KONFIG_KESULITAN["easy"])
 	var skor_akhir: int = hitung_skor_saat_ini()
 	var poin_maks_stage: int = int(cfg["poin_maksimal"])

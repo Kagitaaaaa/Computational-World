@@ -5,30 +5,30 @@
 [ext_resource type="PackedScene" uid="uid://c3bukuui" path="res://scenes/ui/buku_ui.tscn" id="4_ui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
-size = Vector2(360, 84)
+size = Vector2(324, 74)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
-size = Vector2(346, 46)
+size = Vector2(320, 58)
 
 [node name="BukuObject" type="Area2D"]
 script = ExtResource("1_script")
 prompt_text = "[Tekan F]"
-prompt_offset = Vector2(0, -100)
-y_sort_baseline_offset = 82.0
+prompt_offset = Vector2(0, -108)
+y_sort_baseline_offset = 88.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1
-scale = Vector2(0.72, 0.72)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_sprite")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 86)
+position = Vector2(0, 108)
 shape = SubResource("RectangleShape2D_interact")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(0, 64)
+position = Vector2(0, 68)
 shape = SubResource("RectangleShape2D_solid")
 
 [node name="BukuUI" parent="." instance=ExtResource("4_ui")]

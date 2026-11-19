@@ -2,34 +2,41 @@
 
 [ext_resource type="Script" path="res://scripts/PCObject.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/pc_desk.png" id="2_sprite"]
-[ext_resource type="PackedScene" path="res://scenes/ui/komputer_ui.tscn" id="3_ui"]
+[ext_resource type="PackedScene" uid="uid://c3komputerui" path="res://scenes/ui/komputer_ui.tscn" id="3_ui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
-size = Vector2(170, 184)
+size = Vector2(196, 240)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
-size = Vector2(118, 162)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_desk"]
+size = Vector2(88, 212)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_chair"]
+size = Vector2(66, 98)
 
 [node name="PCObject" type="Area2D"]
 script = ExtResource("1_script")
 prompt_text = "[Tekan F]"
-prompt_offset = Vector2(0, -90)
-y_sort_baseline_offset = 76.0
+prompt_offset = Vector2(0, -138)
+y_sort_baseline_offset = 66.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1
-scale = Vector2(0.78, 0.78)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_sprite")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(14, 6)
+position = Vector2(22, 8)
 shape = SubResource("RectangleShape2D_interact")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="."]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
-position = Vector2(-6, 6)
-shape = SubResource("RectangleShape2D_solid")
+[node name="DeskCollision" type="CollisionShape2D" parent="StaticBody2D"]
+position = Vector2(-38, 4)
+shape = SubResource("RectangleShape2D_desk")
+
+[node name="ChairCollision" type="CollisionShape2D" parent="StaticBody2D"]
+position = Vector2(40, 14)
+shape = SubResource("RectangleShape2D_chair")
 
 [node name="KomputerUI" parent="." instance=ExtResource("3_ui")]
 visible = false

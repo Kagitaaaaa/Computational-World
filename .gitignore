@@ -10,6 +10,9 @@ Thumbs.db
 # Scratch & Temporary render / test files
 scratch/
 *.tmp
+build/
+*.exe
+*.pck
 
 # AI Agent customizations and skills
 .agents/

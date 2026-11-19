@@ -9,27 +9,31 @@
 [ext_resource type="PackedScene" uid="uid://bsyd3pat1h3yd" path="res://scenes/objects/DoorKeypadObject.tscn" id="7_kp"]
 [ext_resource type="PackedScene" uid="uid://d1lgpfgsfioif" path="res://scenes/objects/SecurityDoor.tscn" id="8_door"]
 [ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="9_plyr"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/carpet_charcoal.png" id="10_carpet"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/world/wall_poster_holo.png" id="11_poster"]
+[ext_resource type="PackedScene" uid="uid://c3tanamanl3" path="res://scenes/objects/TanamanLantai3.tscn" id="12_plant"]
+[ext_resource type="PackedScene" uid="uid://c3kabinetkanan" path="res://scenes/objects/KabinetKanan.tscn" id="13_cabinet"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top_left"]
-size = Vector2(900, 40)
+size = Vector2(896, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top_right"]
-size = Vector2(60, 40)
+size = Vector2(100, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door_back"]
 size = Vector2(160, 30)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bot_wall"]
-size = Vector2(440, 24)
+size = Vector2(454, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_corridor_side"]
-size = Vector2(20, 68)
+size = Vector2(20, 90)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_corridor_bot"]
-size = Vector2(200, 16)
+size = Vector2(230, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_side"]
-size = Vector2(30, 460)
+size = Vector2(30, 620)
 
 [node name="Lantai3Medium" type="Node2D" unique_id=1547138165]
 script = ExtResource("1_mgr")
@@ -47,92 +51,122 @@ color = Color(0, 0, 0, 1)
 metadata/_edit_lock_ = true
 
 [node name="Map_Lantai3" type="Sprite2D" parent="." unique_id=173166574]
+z_index = -2
 texture_filter = 1
 position = Vector2(640, 360)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_map")
 metadata/_edit_lock_ = true
 
 [node name="DarkOverlay" type="Sprite2D" parent="Map_Lantai3" unique_id=628636676]
 script = ExtResource("3_dark")
-radius_deteksi_luar = 14.0
+radius_deteksi_luar = 32.0
 radius_fade = 32.0
+
+[node name="Karpet" type="Sprite2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(656, 442)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("10_carpet")
+
+[node name="WallPoster" type="Sprite2D" parent="."]
+z_index = 0
+texture_filter = 1
+position = Vector2(159, 115)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("11_poster")
 
 [node name="StaticBody2D_TopWallLeft" type="StaticBody2D" parent="." unique_id=1492525191]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D_TopWallLeft" unique_id=1492233799]
-position = Vector2(550, 200)
+position = Vector2(534, 205)
 shape = SubResource("RectangleShape2D_top_left")
 
 [node name="StaticBody2D_TopWallRight" type="StaticBody2D" parent="." unique_id=1076420658]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D_TopWallRight" unique_id=632238410]
-position = Vector2(1150, 200)
+position = Vector2(1144, 205)
 shape = SubResource("RectangleShape2D_top_right")
 
 [node name="StaticBody2D_LiftBack" type="StaticBody2D" parent="." unique_id=1322276667]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D_LiftBack" unique_id=949641836]
-position = Vector2(1060, 110)
+position = Vector2(1038, 110)
 shape = SubResource("RectangleShape2D_door_back")
 
 [node name="StaticBody2D_BottomLeft" type="StaticBody2D" parent="." unique_id=1709426269]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D_BottomLeft" unique_id=2093218988]
-position = Vector2(320, 644)
+position = Vector2(313, 668)
 shape = SubResource("RectangleShape2D_bot_wall")
 
 [node name="StaticBody2D_BottomRight" type="StaticBody2D" parent="." unique_id=1178710019]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D_BottomRight" unique_id=1847922753]
-position = Vector2(960, 644)
+position = Vector2(967, 668)
 shape = SubResource("RectangleShape2D_bot_wall")
 
 [node name="StaticBody2D_CorridorLeft" type="StaticBody2D" parent="." unique_id=189217374]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D_CorridorLeft" unique_id=1936435142]
-position = Vector2(530, 666)
+position = Vector2(530, 668)
 shape = SubResource("RectangleShape2D_corridor_side")
 
 [node name="StaticBody2D_CorridorRight" type="StaticBody2D" parent="." unique_id=1631343775]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D_CorridorRight" unique_id=2011045293]
-position = Vector2(750, 666)
+position = Vector2(750, 668)
 shape = SubResource("RectangleShape2D_corridor_side")
 
 [node name="StaticBody2D_CorridorBottom" type="StaticBody2D" parent="." unique_id=937259802]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D_CorridorBottom" unique_id=2057751586]
-position = Vector2(640, 705)
+position = Vector2(640, 710)
 shape = SubResource("RectangleShape2D_corridor_bot")
 
 [node name="StaticBody2D_LeftWall" type="StaticBody2D" parent="." unique_id=385899841]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D_LeftWall" unique_id=495773308]
-position = Vector2(79, 420)
+position = Vector2(93, 350)
 shape = SubResource("RectangleShape2D_wall_side")
 
 [node name="StaticBody2D_RightWall" type="StaticBody2D" parent="." unique_id=1525516287]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D_RightWall" unique_id=1683169765]
-position = Vector2(1201, 420)
+position = Vector2(1187, 350)
 shape = SubResource("RectangleShape2D_wall_side")
 
 [node name="Whiteboard" parent="." unique_id=333460133 instance=ExtResource("4_wb")]
-position = Vector2(310, 139)
+position = Vector2(345, 138)
 
 [node name="PCObject" parent="." unique_id=959157489 instance=ExtResource("5_pc")]
-position = Vector2(168, 415)
+position = Vector2(204, 408)
 
 [node name="BukuObject" parent="." unique_id=1682412652 instance=ExtResource("6_bk")]
-position = Vector2(699, 167)
+position = Vector2(696, 164)
 
 [node name="DoorKeypad" parent="." unique_id=606841150 instance=ExtResource("7_kp")]
-position = Vector2(958, 147)
+position = Vector2(930, 148)
 
 [node name="SecurityDoor" parent="." unique_id=1507761857 instance=ExtResource("8_door")]
-position = Vector2(1060, 134)
-scale = Vector2(1.12, 1.12)
+position = Vector2(1038, 144)
 custom_target_scene = "res://scenes/levels/lantai_3_medium/algoritma_room.tscn"
+
+[node name="KabinetKanan" parent="." instance=ExtResource("13_cabinet")]
+position = Vector2(1140, 412)
+
+[node name="TanamanSudut_TL" parent="." instance=ExtResource("12_plant")]
+position = Vector2(132, 198)
+
+[node name="TanamanSudut_TR" parent="." instance=ExtResource("12_plant")]
+position = Vector2(1150, 198)
+
+[node name="TanamanSudut_BL" parent="." instance=ExtResource("12_plant")]
+position = Vector2(132, 572)
+
+[node name="TanamanSudut_BR" parent="." instance=ExtResource("12_plant")]
+position = Vector2(1150, 572)
 
 [node name="Spawn_Masuk" type="Marker2D" parent="." unique_id=910513075]
 position = Vector2(640, 580)

@@ -33,6 +33,7 @@ func _on_interact() -> void:
 	if not interaction_enabled:
 		return
 	interaction_enabled = false
+	ScoreManager.picu_mulai_waktu_stage("KeycardItem")
 	Global.mainkan_sfx_id("keycard_pickup", 0.0)
 	var mgr := ElevatorManager.get_manager(self)
 	if mgr:

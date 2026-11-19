@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://baq2ycd5phwe" path="res://scenes/ui/whiteboard_ui.tscn" id="3_ui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
-size = Vector2(258, 75)
+size = Vector2(284, 72)
 
 [node name="Whiteboard" type="Area2D" unique_id=292614076]
 script = ExtResource("1_script")
@@ -14,12 +14,11 @@ auto_y_sort = false
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=739565899]
 texture_filter = 1
-position = Vector2(-3.999998, -1.9999981)
-scale = Vector2(0.61929685, 0.574375)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_sprite")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=586639201]
-position = Vector2(-4, 78)
+position = Vector2(0, 96)
 shape = SubResource("RectangleShape2D_interact")
 
 [node name="WhiteboardUI" parent="." unique_id=2057694974 instance=ExtResource("3_ui")]

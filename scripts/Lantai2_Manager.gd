@@ -78,8 +78,12 @@ func _muat_dan_pasang_soal() -> void:
 		if daftar_soal.is_empty():
 			push_error("Data soal kosong untuk tingkat kesulitan: " + tingkat_kesulitan)
 			return
-		randomize()
-		soal_aktif = daftar_soal[randi() % daftar_soal.size()].duplicate(true)
+		soal_aktif = Global.pilih_variasi_acak("lantai2_" + tingkat_kesulitan, daftar_soal)
+		if tingkat_kesulitan != "tutorial" and soal_aktif.has("pilihan"):
+			var pil_awal: Array = (soal_aktif["pilihan"] as Array).duplicate()
+			randomize()
+			pil_awal.shuffle()
+			soal_aktif["pilihan"] = pil_awal
 		Global.kesulitan_aktif_lantai_2 = tingkat_kesulitan
 		Global.soal_aktif_lantai_2 = soal_aktif.duplicate(true)
 

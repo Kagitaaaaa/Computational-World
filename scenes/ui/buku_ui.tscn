@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/BukuUI.gd" id="1_bkui"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/ui/popup_book.png" id="2_frame"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_3/ui/btn_close.png" id="3_close"]
 [ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="4_font"]
 
 [node name="BukuUI" type="CanvasLayer"]
@@ -15,7 +14,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.04, 0.08, 0.75)
+color = Color(0.02, 0.04, 0.08, 0.78)
 
 [node name="MainPanel" type="TextureRect" parent="DimOverlay"]
 texture_filter = 1
@@ -26,9 +25,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -430.0
-offset_top = -270.0
+offset_top = -278.0
 offset_right = 430.0
-offset_bottom = 270.0
+offset_bottom = 262.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_frame")
@@ -36,73 +35,73 @@ texture = ExtResource("2_frame")
 [node name="LeftPage" type="Control" parent="DimOverlay/MainPanel"]
 layout_mode = 1
 anchors_preset = 0
-offset_left = 46.0
-offset_top = 34.0
-offset_right = 405.0
-offset_bottom = 495.0
+offset_left = 84.0
+offset_top = 56.0
+offset_right = 392.0
+offset_bottom = 446.0
 
 [node name="LabelJudul1" type="Label" parent="DimOverlay/MainPanel/LeftPage"]
 layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 345.0
-offset_bottom = 48.0
-theme_override_colors/font_color = Color(0.32, 0.18, 0.09, 1)
+offset_left = 4.0
+offset_top = 6.0
+offset_right = 304.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
 theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "JURNAL LABORATORIUM"
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="TextIsi1" type="RichTextLabel" parent="DimOverlay/MainPanel/LeftPage"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 58.0
-offset_right = 345.0
-offset_bottom = 445.0
-theme_override_colors/default_color = Color(0.24, 0.16, 0.10, 1)
+offset_left = 6.0
+offset_top = 52.0
+offset_right = 302.0
+offset_bottom = 384.0
+theme_override_colors/default_color = Color(0.2, 0.13, 0.08, 1)
+theme_override_constants/line_separation = 10
 theme_override_fonts/normal_font = ExtResource("4_font")
-theme_override_font_sizes/normal_font_size = 24
+theme_override_fonts/bold_font = ExtResource("4_font")
+theme_override_font_sizes/normal_font_size = 22
+theme_override_font_sizes/bold_font_size = 22
 bbcode_enabled = true
 text = "Memuat entri halaman kiri..."
 
 [node name="RightPage" type="Control" parent="DimOverlay/MainPanel"]
 layout_mode = 1
 anchors_preset = 0
-offset_left = 455.0
-offset_top = 34.0
-offset_right = 814.0
-offset_bottom = 495.0
+offset_left = 468.0
+offset_top = 56.0
+offset_right = 776.0
+offset_bottom = 446.0
 
 [node name="LabelJudul2" type="Label" parent="DimOverlay/MainPanel/RightPage"]
 layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 345.0
-offset_bottom = 48.0
-theme_override_colors/font_color = Color(0.32, 0.18, 0.09, 1)
+offset_left = 4.0
+offset_top = 6.0
+offset_right = 304.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
 theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "MANUAL ENKRIPSI"
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="TextIsi2" type="RichTextLabel" parent="DimOverlay/MainPanel/RightPage"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 58.0
-offset_right = 345.0
-offset_bottom = 445.0
-theme_override_colors/default_color = Color(0.24, 0.16, 0.10, 1)
+offset_left = 6.0
+offset_top = 52.0
+offset_right = 302.0
+offset_bottom = 384.0
+theme_override_colors/default_color = Color(0.2, 0.13, 0.08, 1)
+theme_override_constants/line_separation = 10
 theme_override_fonts/normal_font = ExtResource("4_font")
-theme_override_font_sizes/normal_font_size = 24
+theme_override_fonts/bold_font = ExtResource("4_font")
+theme_override_font_sizes/normal_font_size = 22
+theme_override_font_sizes/bold_font_size = 22
 bbcode_enabled = true
 text = "Memuat entri halaman kanan..."
-
-[node name="BtnClose" type="TextureButton" parent="DimOverlay/MainPanel"]
-layout_mode = 0
-offset_left = 798.0
-offset_top = 18.0
-offset_right = 842.0
-offset_bottom = 62.0
-texture_normal = ExtResource("3_close")

@@ -13,6 +13,7 @@ const FONT_PIXEL: FontFile = preload("res://assets/fonts/Pixeltype.ttf")
 var player_di_dekat: CharacterBody2D = null
 var sedang_masuk: bool = false
 var _prompt_holder: Node2D = null
+var _prompt_label: Label = null
 var _bob_time: float = 0.0
 var _anchor_pos: Vector2 = Vector2.ZERO
 
@@ -51,7 +52,7 @@ func _buat_prompt_ui() -> void:
 	_prompt_holder.add_child(arrow)
 
 	var lbl := Label.new()
-	lbl.text = "[Tekan F]"
+	lbl.text = Global.format_prompt_aksi()
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.position = Vector2(-56, -21)
@@ -60,6 +61,13 @@ func _buat_prompt_ui() -> void:
 	lbl.add_theme_font_size_override("font_size", 22)
 	lbl.add_theme_color_override("font_color", Color(0.92, 0.98, 1.0, 1.0))
 	_prompt_holder.add_child(lbl)
+	_prompt_label = lbl
+	if Global.has_signal("kontrol_berubah") and not Global.kontrol_berubah.is_connected(_segarkan_prompt):
+		Global.kontrol_berubah.connect(_segarkan_prompt)
+
+func _segarkan_prompt() -> void:
+	if _prompt_label:
+		_prompt_label.text = Global.format_prompt_aksi()
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is CharacterBody2D and body.name == "Player":
