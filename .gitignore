@@ -17,8 +17,9 @@ build/
 # AI Agent customizations and skills
 .agents/
 
-# Python cache
+# Python cache & offline asset generator scripts
 __pycache__/
 *.pyc
+scripts/generate_*.py
 
 
