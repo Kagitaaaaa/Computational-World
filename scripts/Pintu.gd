@@ -89,7 +89,7 @@ func _process(delta: float) -> void:
 		_prompt_holder.position = _anchor_pos + Vector2(0, sin(_bob_time) * 3.0)
 
 	if player_di_dekat != null and not sedang_masuk and Global.boleh_interaksi():
-		if Input.is_action_just_pressed("action"):
+		if Global.apakah_aksi_ditekan_dunia():
 			masuk_pintu()
 
 func masuk_pintu() -> void:

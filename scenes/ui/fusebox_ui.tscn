@@ -3,9 +3,6 @@
 [ext_resource type="Script" path="res://scripts/FuseboxUI.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/ui/panel_frame.png" id="2_frame"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/ui/title_plate.png" id="3_title"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/ui/btn_close.png" id="4_close"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/ui/btn_close_hover.png" id="5_close_h"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/ui/btn_close_pressed.png" id="6_close_p"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/fusebox/fusebox_bg.png" id="7_bg"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/fusebox/wire_end_merah.png" id="8_w_red"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/fusebox/wire_end_biru.png" id="9_w_blue"]
@@ -61,16 +58,6 @@ theme_override_font_sizes/font_size = 34
 text = "CABANG 1: PANEL PUSAT LISTRIK"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="BtnClose" type="TextureButton" parent="MainPanel"]
-texture_filter = 1
-offset_left = 732.0
-offset_top = 26.0
-offset_right = 776.0
-offset_bottom = 70.0
-texture_normal = ExtResource("4_close")
-texture_pressed = ExtResource("6_close_p")
-texture_hover = ExtResource("5_close_h")
 
 [node name="FuseboxBoard" type="TextureRect" parent="MainPanel"]
 texture_filter = 1

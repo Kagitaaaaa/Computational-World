@@ -71,7 +71,7 @@ func _jalankan_dialog_prof_lantai_1(player: CharacterBody2D) -> void:
 		},
 		{
 			"speaker": "MC",
-			"text": "Sudah, Prof! Dari memecah masalah, mengenali pola, menyaring petunjuk penting, sampai menyusun urutan langkah."
+			"text": "Sudah, Prof! Dari memecah masalah, menemukan keteraturan angka, menyaring petunjuk penting, sampai menyusun urutan langkah."
 		},
 		{
 			"speaker": "Prof. Reza Auditzy",

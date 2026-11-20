@@ -108,8 +108,7 @@ func open_door(mainkan_animasi: bool = true) -> void:
 
 	if lamp:
 		lamp.texture = TEX_LAMP_GREEN
-	# Pertahankan collision pintu tetap aktif agar pemain berhenti rapi di ambang lift
-	# dan tidak tembus menumpuk ke frame/dinding atas; masuk lift ditangani animasi _masuk_pintu() saat tekan F.
+	# Pertahankan collision pintu agar player berhenti di ambang sebelum masuk lewat _masuk_pintu().
 	if collider:
 		collider.set_deferred("disabled", false)
 	if _prompt_holder:
@@ -149,7 +148,7 @@ func _process(delta: float) -> void:
 	if not is_open or _sedang_transisi or _player_di_dekat == null or not Global.boleh_interaksi():
 		return
 
-	if Input.is_action_just_pressed("action"):
+	if Global.apakah_aksi_ditekan_dunia():
 		_masuk_pintu()
 
 func _masuk_pintu() -> void:

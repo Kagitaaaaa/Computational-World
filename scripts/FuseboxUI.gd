@@ -80,7 +80,6 @@ const WIRE_COLORS: Dictionary = {
 @onready var breaker_led: TextureRect = $MainPanel/FuseboxBoard/LedBreaker
 @onready var label_header: Label = $MainPanel/TitlePlate/LabelHeader
 @onready var label_status: Label = $MainPanel/LabelStatus
-@onready var btn_close: TextureButton = $MainPanel/BtnClose
 
 var _left_order: Array[String] = []
 var _right_order: Array[String] = []
@@ -127,8 +126,6 @@ func _ready() -> void:
 
 	if breaker_btn and not breaker_btn.pressed.is_connected(_on_breaker_pressed):
 		breaker_btn.pressed.connect(_on_breaker_pressed)
-	if btn_close and not btn_close.pressed.is_connected(close_ui):
-		btn_close.pressed.connect(close_ui)
 	if wire_canvas and not wire_canvas.draw.is_connected(_on_wire_canvas_draw):
 		wire_canvas.draw.connect(_on_wire_canvas_draw)
 
@@ -297,7 +294,7 @@ func _on_dim_overlay_gui_input(event: InputEvent) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or not Global.boleh_interaksi():
 		return
-	if not _closing_after_win and (event.is_action_pressed("ui_cancel", false) or (event.is_action_pressed("action", false) and Engine.get_process_frames() > _frame_open)):
+	if not _closing_after_win and (event.is_action_pressed("ui_cancel", false) or Global.apakah_event_tutup_ui_aksi(event, _frame_open)):
 		get_viewport().set_input_as_handled()
 		close_ui()
 		return

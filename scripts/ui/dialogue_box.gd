@@ -78,6 +78,7 @@ const VOICE_BLIP_INTERVAL: float = 0.056
 
 var _sedang_tampil: bool = false
 var _sedang_mengetik: bool = false
+var _input_terjeda: bool = false
 var _waktu_indikator: float = 0.0
 var _tween_anim: Tween = null
 var _callback_tutup: Callable = Callable()
@@ -100,7 +101,6 @@ var _sb_choice_normal: StyleBoxFlat = null
 var _sb_choice_active: StyleBoxFlat = null
 var _sb_choice_empty: StyleBoxEmpty = null
 
-# Dukungan bawaan DialogueManager addon
 var dialogue_line: Variant:
 	set(value):
 		dialogue_line = value
@@ -248,7 +248,7 @@ func _konfirmasi_pilihan(idx: int) -> void:
 	tutup_dialog()
 
 func _process(delta: float) -> void:
-	if not _sedang_tampil:
+	if not _sedang_tampil or _input_terjeda:
 		return
 
 	var dt := minf(delta, 0.05)
@@ -280,7 +280,7 @@ func _on_finished_typing() -> void:
 	dialog_selesai_ketik.emit()
 
 func _on_dialogue_spoke(letter: String, _letter_index: int, _speed: float) -> void:
-	if not _sedang_mengetik or not _sedang_tampil:
+	if not _sedang_mengetik or not _sedang_tampil or _input_terjeda:
 		return
 	if letter in [" ", "\n", "\t", ".", ",", "!", "?", ":", ";", "-", "\"", "'", "(", ")"]:
 		return
@@ -313,6 +313,49 @@ func start(with_dialogue_resource: Variant = null, cue: String = "", extra_game_
 
 func apakah_tampil() -> bool:
 	return _sedang_tampil
+
+func set_input_terjeda(terjeda: bool) -> void:
+	_input_terjeda = terjeda
+	if dialogue_label:
+		dialogue_label.process_mode = Node.PROCESS_MODE_DISABLED if terjeda else Node.PROCESS_MODE_INHERIT
+	if terjeda and voice_player and voice_player.playing:
+		voice_player.stop()
+
+func tutup_dialog_paksa() -> void:
+	var sempat_tampil := _sedang_tampil or visible
+	_sedang_tampil = false
+	_sedang_mengetik = false
+	_input_terjeda = false
+	_menunggu_pilihan = false
+	_pilihan_tampil = false
+	_daftar_pilihan_aktif.clear()
+	_callback_tutup = Callable()
+	if dialogue_label:
+		dialogue_label.process_mode = Node.PROCESS_MODE_INHERIT
+		dialogue_label.is_typing = false
+	if voice_player and voice_player.playing:
+		voice_player.stop()
+	if _tween_anim and _tween_anim.is_running():
+		_tween_anim.kill()
+	if _choice_box:
+		_choice_box.visible = false
+	if label_indikator:
+		label_indikator.visible = false
+	if modal_blocker:
+		modal_blocker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false
+	if sempat_tampil:
+		dialog_ditutup.emit()
+
+func _apakah_di_atas_tombol_passthrough(pos: Vector2) -> bool:
+	var tree := get_tree()
+	if tree == null:
+		return false
+	for node in tree.get_nodes_in_group("dialog_passthrough_button"):
+		if node is Control and is_instance_valid(node) and node.is_visible_in_tree():
+			if (node as Control).get_global_rect().has_point(pos):
+				return true
+	return false
 
 static func resolve_character_key(raw_speaker: String) -> String:
 	var n := raw_speaker.strip_edges().to_lower()
@@ -359,19 +402,18 @@ func _konfigurasi_potret(speaker_raw: String, partner_raw: String, show_portrait
 	_active_slot = ""
 
 	if show_portraits:
+		# MC selalu di kanan; lawan bicara di kiri.
 		if speaker_key == "mc":
-			# Aturan wajib: MC selalu di KANAN; lawan bicara (jika ada) di KIRI dan menghitam
 			_right_char = "mc"
 			_active_slot = "right"
 			if partner_key != "" and PORTRAITS.has(partner_key):
 				_left_char = partner_key
 		elif PORTRAITS.has(speaker_key):
-			# Pembicara selain MC (Prof, Intan, Wielino, Reva, Bodyguard) selalu di KIRI; MC di KANAN menghitam
 			_left_char = speaker_key
 			_right_char = "mc"
 			_active_slot = "left"
 		elif partner_key == "mc":
-			# Kasus khusus karakter tanpa splash art (misal Mamah di akhir prolog) berbicara ke MC
+			# Karakter tanpa splash art (misal Mamah) tetap tampilkan MC di kanan.
 			_right_char = "mc"
 			_active_slot = ""
 
@@ -409,7 +451,7 @@ func tampilkan_pilihan_async(nama_karakter: String, teks: String, pilihan: Array
 
 func _rapikan_teks_dialog(raw: String) -> String:
 	var s := raw.replace("{nama_mc}", Global.get_player_name())
-	# Ganti tanda baca Unicode non-ASCII (seperti em-dash '—') dengan ASCII murni agar Pixeltype.ttf tidak fallback ke font sistem yang tinggi barisnya 2x lipat!
+	# Ganti tanda baca non-ASCII agar Pixeltype.ttf tidak fallback ke font sistem.
 	s = s.replace("—", " - ").replace("–", " - ").replace("―", " - ").replace("−", "-")
 	s = s.replace("…", "...").replace("“", "\"").replace("”", "\"").replace("‘", "'").replace("’", "'")
 	s = s.replace("\r\n", " ").replace("\r", " ").replace("\n", " ").replace("\t", " ")
@@ -451,7 +493,6 @@ func tampilkan_dialog(nama_karakter: String = "Prof. Reza Auditzy", teks: String
 		_choice_box.visible = false
 	_pilihan_tampil = false
 
-	# Posisi tetap diam di bawah tanpa animasi naik turun, cukup fade-in halus
 	if _tween_anim and _tween_anim.is_running():
 		_tween_anim.kill()
 
@@ -462,7 +503,6 @@ func tampilkan_dialog(nama_karakter: String = "Prof. Reza Auditzy", teks: String
 	_tween_anim = create_tween()
 	_tween_anim.tween_property(container_root, "modulate:a", 1.0, 0.15)
 
-	# Integrasi resmi DialogueManager
 	if dialogue_label:
 		dialogue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		dialogue_label.justification_flags = TextServer.JUSTIFICATION_NONE
@@ -509,10 +549,13 @@ func tutup_dialog() -> void:
 	)
 
 func _input(event: InputEvent) -> void:
-	if not _sedang_tampil:
+	if not _sedang_tampil or _input_terjeda:
 		return
 
-	# Saat tombol pilihan tampil: biarkan event mouse langsung mencapai tombol pilihan!
+	if (event is InputEventMouseButton or event is InputEventMouseMotion or event is InputEventScreenTouch) and _apakah_di_atas_tombol_passthrough(event.position):
+		return
+
+	# Jangan serap event mouse saat tombol pilihan sedang tampil.
 	if _menunggu_pilihan:
 		if event is InputEventMouseButton or event is InputEventMouseMotion or event is InputEventScreenTouch:
 			return
@@ -531,14 +574,12 @@ func _input(event: InputEvent) -> void:
 				_konfirmasi_pilihan(_indeks_pilihan)
 		return
 
-	# Konsumsi seluruh input agar tidak tembus ke game, puzzle, atau kontrol lainnya
 	get_viewport().set_input_as_handled()
 
-	# Jika masih mengetik teks, pemain tidak bisa memencet apa pun (tidak bisa lewati/skip/tutup)
+	# Blokir skip/tutup selama teks masih diketik.
 	if _sedang_mengetik:
 		return
 
-	# Hanya setelah selesai membaca: tap / klik kiri atau tombol konfirmasi untuk menutup
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		tutup_dialog()
 	elif event is InputEventScreenTouch and event.pressed:

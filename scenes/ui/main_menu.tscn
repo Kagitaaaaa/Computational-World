@@ -14,6 +14,10 @@
 [ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Certificate.png" id="12_certbtn"]
 [ext_resource type="Texture2D" path="res://assets/ui_ux/credits/sky_transition_bg.png" id="13_skybg"]
 [ext_resource type="PackedScene" uid="uid://c5certui00001" path="res://scenes/ui/certificate_ui.tscn" id="14_certui"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/splash/building_intro_pan_bg.png" id="15_buildbg"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/splash/logo_na_studio.png" id="16_logona"]
+[ext_resource type="Script" path="res://scripts/ui/MainMenuAmbient.gd" id="17_ambient"]
+[ext_resource type="Script" path="res://scripts/ui/StartupStreetScene.gd" id="18_street"]
 
 [sub_resource type="StyleBoxEmpty" id="sb_kosong"]
 
@@ -56,6 +60,43 @@ mouse_filter = 2
 texture = ExtResource("2_wb0q5")
 expand_mode = 1
 stretch_mode = 6
+
+[node name="RooftopAmbient" type="Control" parent="BackdropPan"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("17_ambient")
+
+[node name="BuildingIntroBG" type="TextureRect" parent="BackdropPan"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = 1372.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("15_buildbg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="StreetIntroLayer" type="Control" parent="BackdropPan/BuildingIntroBG"]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("18_street")
 
 [node name="TombolMenu" type="MarginContainer" parent="." unique_id=1147864728]
 layout_mode = 0
@@ -159,6 +200,51 @@ visible = false
 
 [node name="CertificateUI" parent="." instance=ExtResource("14_certui")]
 visible = false
+
+[node name="StartupSplashLayer" type="CanvasLayer" parent="."]
+layer = 20
+visible = false
+
+[node name="SplashOverlay" type="Control" parent="StartupSplashLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BgMalam" type="ColorRect" parent="StartupSplashLayer/SplashOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Center" type="CenterContainer" parent="StartupSplashLayer/SplashOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ContentBox" type="VBoxContainer" parent="StartupSplashLayer/SplashOverlay/Center"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="LogoNA" type="TextureRect" parent="StartupSplashLayer/SplashOverlay/Center/ContentBox"]
+custom_minimum_size = Vector2(244, 328)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("16_logona")
+expand_mode = 1
+stretch_mode = 5
 
 [connection signal="pressed" from="TombolMenu/HBoxContainer/BtnExit" to="." method="_on_btn_exit_pressed"]
 [connection signal="pressed" from="TombolMenu/HBoxContainer/BtnSetting" to="." method="_on_btn_setting_pressed"]

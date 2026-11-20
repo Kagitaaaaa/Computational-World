@@ -90,8 +90,7 @@ func _ready_custom() -> void:
 		if frame_sprite:
 			frame_sprite.texture = TEX_BIG_DOOR_FRAME if use_big_door_style else TEX_FRAME_ON
 		set_prompt_text("[Tekan F]")
-		# Di ruang lift (always_unlocked), pintu mulai tertutup persis seperti referensi,
-		# dan baru bergeser terbuka saat pemain menekan F.
+		# Pintu lift mulai tertutup dan baru terbuka saat pemain menekan aksi.
 		_pintu_terbuka_visual = false
 		if door_left:
 			door_left.position.x = _get_closed_left_x()
@@ -157,13 +156,16 @@ func _on_interact() -> void:
 	if is_unlocked:
 		_jalankan_sekuens_masuk_lift(mgr)
 	elif mgr:
-		Global.mainkan_sfx_id("scanner_denied", -1.0)
-		Global.guncang_kamera_aktif(0.18, 4.5)
 		if mgr.tingkat_kesulitan == "tutorial" and not Global.tutorial_lorong_lift_done and mgr.has_method("jalankan_tutorial_diagnosis_jika_perlu"):
+			Global.mainkan_sfx_id("scanner_denied", -1.0)
+			Global.guncang_kamera_aktif(0.14, 5.0)
 			await mgr.jalankan_tutorial_diagnosis_jika_perlu()
 		else:
 			var sisa: int = 3 - mgr.get_completed_count()
-			mgr.tampilkan_notifikasi("[!] Pintu Terkunci! Masih ada %d tugas belum selesai. Cek Monitor Diagnosis di kiri!" % sisa, true)
+			if mgr.has_method("tampilkan_banner_alert"):
+				mgr.tampilkan_banner_alert("PINTU", "TERKUNCI", "Masih ada %d tugas belum selesai - Cek Monitor Diagnosis" % sisa)
+			else:
+				mgr.tampilkan_notifikasi("Pintu Terkunci! Masih ada %d tugas belum selesai." % sisa, true)
 
 func _jalankan_sekuens_masuk_lift(mgr: ElevatorManager) -> void:
 	_sedang_animasi_masuk = true
@@ -213,8 +215,7 @@ func _jalankan_sekuens_masuk_lift(mgr: ElevatorManager) -> void:
 		tw_walk.tween_property(p, "scale", base_scale * 0.90, walk_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await tw_walk.finished
 
-		# Animasi balik badan (nengok) & pintu menutup khusus untuk ruangan Lift sebenarnya (use_big_door_style == false).
-		# Untuk pintu besar di Lantai 1 (use_big_door_style == true), MC langsung masuk ke dalam pintu.
+		# Animasi balik badan hanya untuk ruang lift, bukan pintu besar Lantai 1.
 		if not use_big_door_style:
 			if anim_spr:
 				anim_spr.play("idle_down")

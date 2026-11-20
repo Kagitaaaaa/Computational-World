@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://boorylhx44c6y" path="res://scenes/characters/player/Player.tscn" id="15_player"]
 [ext_resource type="PackedScene" uid="uid://c0regformui01" path="res://scenes/ui/registration_form_ui.tscn" id="16_form"]
 [ext_resource type="Texture2D" path="res://assets/lobby/world/map_lobby_overlay.png" id="17_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/controls_guide_ui.tscn" id="18_ctrlguide"]
 
 [sub_resource type="AtlasTexture" id="Atlas_r0"]
 atlas = ExtResource("10_resep")
@@ -501,6 +502,8 @@ position = Vector2(512, 728)
 shape = SubResource("Shape_ent_bot")
 
 [node name="RegistrationFormUI" parent="." instance=ExtResource("16_form")]
+
+[node name="ControlsGuideUI" parent="." instance=ExtResource("18_ctrlguide")]
 
 [node name="TimeSkipLayer" type="CanvasLayer" parent="."]
 layer = 90

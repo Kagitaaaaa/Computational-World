@@ -5,8 +5,15 @@ signal status_changed(power: bool, gear: bool, card: bool)
 signal keycard_changed(owned: bool)
 signal elevator_unlocked()
 signal notification_requested(message: String, is_alert: bool)
+signal banner_queue_finished()
 
-@export_group("Status Dekomposisi Lift")
+const COLOR_BANNER_SUCCESS: Color = Color(0.48, 0.96, 0.54, 1.0)
+const COLOR_BANNER_INFO: Color = Color(0.46, 0.92, 1.0, 1.0)
+const COLOR_BANNER_ALERT: Color = Color(1.0, 0.28, 0.28, 1.0)
+const COLOR_OUTLINE_NORMAL: Color = Color(0.08, 0.1, 0.14, 0.96)
+const COLOR_OUTLINE_ALERT: Color = Color(0.18, 0.03, 0.04, 0.98)
+
+@export_group("Status Sistem Pintu")
 @export var power_fixed: bool = false:
 	set(value):
 		if power_fixed == value:
@@ -48,13 +55,16 @@ signal notification_requested(message: String, is_alert: bool)
 var lift_terbuka: bool = false
 var _sedang_memuat_state: bool = false
 var _hud_layer: CanvasLayer = null
-var _label_toast: Label = null
-var _panel_toast: PanelContainer = null
-var _tween_toast: Tween = null
+var _alert_ambience_rect: TextureRect = null
+var _tween_alert_ambience: Tween = null
 var _banner_selesai_holder: VBoxContainer = null
 var _label_selesai_judul: Label = null
 var _label_selesai_status: Label = null
+var _label_selesai_subteks: Label = null
 var _tween_banner_selesai: Tween = null
+var _banner_queue: Array[Dictionary] = []
+var _banner_aktif: Dictionary = {}
+var _sedang_tampil_banner: bool = false
 
 func _enter_tree() -> void:
 	add_to_group("elevator_manager")
@@ -119,19 +129,26 @@ func _atur_posisi_spawn_player() -> void:
 	var dest_pos: Vector2 = spawn_masuk.global_position if spawn_masuk else player.global_position
 	Global.mainkan_animasi_masuk_player(player, dest_pos + Vector2(0.0, 58.0), dest_pos, "up", 0.58)
 
+func cek_prasyarat_katrol() -> bool:
+	if tingkat_kesulitan == "hard" and not power_fixed:
+		ScoreManager.catat_salah()
+		tampilkan_banner_alert("DAYA BELUM AKTIF", "TERKUNCI", "Nyalakan Pusat Listrik (Pintu 1) sebelum menguji Mesin Katrol")
+		return false
+	return true
+
 func set_power_fixed(value: bool = true) -> void:
 	if power_fixed == value:
 		return
-	power_fixed = value
 	if value:
 		tampilkan_banner_selesai("CABANG LISTRIK", "SELESAI")
+	power_fixed = value
 
 func set_gear_fixed(value: bool = true) -> void:
 	if gear_fixed == value:
 		return
-	gear_fixed = value
 	if value:
 		tampilkan_banner_selesai("CABANG KATROL", "SELESAI")
+	gear_fixed = value
 
 func collect_keycard() -> void:
 	if has_keycard:
@@ -141,17 +158,23 @@ func collect_keycard() -> void:
 
 func try_scan_card() -> bool:
 	if card_scanned:
-		tampilkan_notifikasi("Otorisasi Kartu Akses sudah terverifikasi.", false)
+		tampilkan_banner_info("KARTU AKSES", "TERVERIFIKASI", "", 1.15)
 		return true
 	if not has_keycard:
 		ScoreManager.catat_salah()
-		Global.mainkan_sfx_id("scanner_denied", 0.0)
-		Global.guncang_kamera_aktif(0.20, 5.0)
-		tampilkan_notifikasi("[!] Akses Terkunci: Ambil Kartu Akses di Ruang Otorisasi (Pintu 3) terlebih dahulu!", true)
+		tampilkan_banner_alert("AKSES DITOLAK", "TERKUNCI", "Ambil Kartu Akses di Ruang Otorisasi (Pintu 3)")
 		return false
-	card_scanned = true
+	if tingkat_kesulitan == "medium" and not power_fixed:
+		ScoreManager.catat_salah()
+		tampilkan_banner_alert("DAYA BELUM AKTIF", "TERKUNCI", "Selesaikan Pintu 1 (Pusat Listrik) sebelum memindai Kartu Akses")
+		return false
+	if tingkat_kesulitan == "hard" and (not power_fixed or not gear_fixed):
+		ScoreManager.catat_salah()
+		tampilkan_banner_alert("SISTEM BELUM SIAP", "TERKUNCI", "Selesaikan Pintu 1 (Listrik) & Pintu 2 (Katrol) sebelum otorisasi akhir")
+		return false
 	Global.mainkan_sfx_id("scanner_ok", 0.0)
 	tampilkan_banner_selesai("CABANG AKSES", "SELESAI")
+	card_scanned = true
 	return true
 
 func gunakan_hint(maks_clue: int = 2) -> bool:
@@ -179,7 +202,7 @@ func _aktifkan_lift(mainkan_animasi: bool = true) -> void:
 	elevator_unlocked.emit()
 	if mainkan_animasi:
 		Global.mainkan_sfx_id("door_unlock", -1.0)
-		tampilkan_notifikasi("[★] SISTEM PULIH! Semua masalah teratasi, Pintu Lift Terbuka!", false)
+		tampilkan_banner_selesai("PINTU", "TERBUKA", 1.55)
 		var root_scene := get_tree().current_scene
 		if tingkat_kesulitan == "tutorial" and root_scene and root_scene.has_node("Pintu_2") and not Global.tutorial_lorong_beres_done:
 			Global.tutorial_lorong_beres_done = true
@@ -239,8 +262,8 @@ func _cek_tutorial_masuk() -> void:
 		if not is_inside_tree():
 			return
 		await Global.jalankan_percakapan([
-			{"speaker": "Prof. Reza Auditzy", "text": "Halo {nama_mc}, dengar suaraku kan? Aturan tes ini sangat simpel: kamu cukup terus maju naik ke lantai berikutnya sampai ruangan terakhir."},
-			{"speaker": "Prof. Reza Auditzy", "text": "Sekarang, coba periksa Lift atau Monitor Diagnosis di ujung lorong depanmu itu."},
+			{"speaker": "Prof. Reza Auditzy", "text": "Halo {nama_mc}, dengar suaraku kan? Aturan tes ini sangat simpel: kamu cukup terus maju melewati setiap ruangan sampai lantai terakhir."},
+			{"speaker": "Prof. Reza Auditzy", "text": "Sekarang, coba periksa Pintu Otomatis atau Monitor Diagnosis di ujung lorong depanmu itu."},
 		], player, false)
 		if not is_inside_tree():
 			return
@@ -279,7 +302,7 @@ func _cek_tutorial_masuk() -> void:
 			return
 		await Global.jalankan_dialog_baris(
 			"Prof. Reza Auditzy",
-			"Di ruangan ini, ambil Kartu Akses di atas meja, lalu gunakan pada Scanner di sebelah kanan pintu lift tadi."
+			"Di ruangan ini, ambil Kartu Akses di atas meja, lalu gunakan pada Scanner di sebelah kanan pintu utama tadi."
 		)
 		if not is_inside_tree():
 			return
@@ -303,8 +326,8 @@ func jalankan_tutorial_diagnosis_jika_perlu() -> void:
 	Global.bekukan_player_node(player, true)
 
 	await Global.jalankan_percakapan([
-		{"speaker": "Prof. Reza Auditzy", "text": "Nah, seperti yang kamu lihat, liftnya tidak mau terbuka. Meskipun tujuanmu hanya terus maju, di setiap lantai akan selalu ada masalah besar yang menghalangimu."},
-		{"speaker": "Prof. Reza Auditzy", "text": "Untuk memperbaiki lift ini, kamu harus menyelesaikan tiga permasalahan yang ada di lorong ini:"},
+		{"speaker": "Prof. Reza Auditzy", "text": "Nah, seperti yang kamu lihat, pintu otomatisnya tidak mau terbuka. Meskipun tujuanmu hanya terus maju, di setiap lantai akan selalu ada masalah besar yang menghalangimu."},
+		{"speaker": "Prof. Reza Auditzy", "text": "Untuk membuka pintu otomatis ini, kamu harus menyelesaikan tiga permasalahan yang ada di lorong ini:"},
 	], player, false)
 	if not is_inside_tree():
 		return
@@ -326,7 +349,7 @@ func jalankan_tutorial_diagnosis_jika_perlu() -> void:
 		return
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
-		"Kedua, Ruang Mesin Katrol di pintu tengah untuk memperbaiki penggerak lift yang macet."
+		"Kedua, Ruang Mesin Katrol di pintu tengah untuk memperbaiki penggerak pintu otomatis yang macet."
 	)
 	if not is_inside_tree():
 		return
@@ -337,7 +360,7 @@ func jalankan_tutorial_diagnosis_jika_perlu() -> void:
 		return
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
-		"Dan ketiga, Ruang Otorisasi Akses di pintu kanan untuk mendapatkan kartu akses keamanan lift."
+		"Dan ketiga, Ruang Otorisasi Akses di pintu kanan untuk mendapatkan kartu akses keamanan pintu."
 	)
 	if not is_inside_tree():
 		return
@@ -365,7 +388,17 @@ func _jalankan_tutorial_lorong_beres() -> void:
 	var player := _dapatkan_player_aktif()
 	Global.bekukan_player_node(player, true)
 
-	await get_tree().create_timer(0.5).timeout
+	# Tunggu antrean banner selesai agar tidak bertabrakan dengan dialog.
+	var batas_ms: int = Time.get_ticks_msec() + 5500
+	while is_inside_tree() and (_sedang_tampil_banner or not _banner_queue.is_empty()) and Time.get_ticks_msec() < batas_ms:
+		await get_tree().create_timer(0.12).timeout
+	if not is_inside_tree():
+		Global.sedang_cutscene = false
+		ScoreManager.set_jeda_cutscene(false)
+		return
+	sembunyikan_banner_langsung()
+
+	await get_tree().create_timer(0.18).timeout
 	if not is_inside_tree():
 		Global.sedang_cutscene = false
 		ScoreManager.set_jeda_cutscene(false)
@@ -373,7 +406,7 @@ func _jalankan_tutorial_lorong_beres() -> void:
 
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
-		"Kerja bagus! Semua sistem sudah aktif dan terverifikasi. Sekarang pintu lift sudah terbuka, silakan naik ke lantai berikutnya!"
+		"Kerja bagus! Semua sistem sudah aktif dan terverifikasi. Sekarang pintu otomatis sudah terbuka, silakan lanjut ke lantai berikutnya!"
 	)
 	if not is_inside_tree():
 		return
@@ -391,64 +424,187 @@ func _temukan_node_lift() -> Node:
 
 func masuk_ke_lift() -> void:
 	if not is_all_fixed():
-		tampilkan_notifikasi("[!] Lift masih mati! Periksa Monitor Diagnosis di samping Lift.", true)
+		tampilkan_banner_alert("PINTU", "TERKUNCI", "Periksa Monitor Diagnosis di samping Pintu")
 		return
 	ScoreManager.selesaikan_stage()
 	Global.target_door_name = target_door_berikutnya
 	if scene_berikutnya != "":
 		Global.transisi_ke_scene(scene_berikutnya, target_door_berikutnya, 0.45)
 
-func tampilkan_banner_selesai(judul: String, status: String = "SELESAI", durasi_hold: float = 1.8) -> void:
+func tampilkan_banner_selesai(judul: String, status: String = "SELESAI", durasi_hold: float = 1.45, subteks: String = "") -> void:
+	_antrekan_banner({
+		"judul": judul,
+		"status": status,
+		"subteks": subteks,
+		"tipe": "success",
+		"durasi_hold": durasi_hold,
+		"sfx": "stage_clear",
+	})
+
+func tampilkan_banner_info(judul: String, status: String, subteks: String = "", durasi_hold: float = 1.2) -> void:
+	_antrekan_banner({
+		"judul": judul,
+		"status": status,
+		"subteks": subteks,
+		"tipe": "info",
+		"durasi_hold": durasi_hold,
+		"sfx": "",
+	})
+
+func tampilkan_banner_alert(judul: String, status: String, subteks: String = "", durasi_hold: float = 1.35) -> void:
+	var pesan_gabung := "%s - %s%s" % [judul, status, (": " + subteks) if subteks != "" else ""]
+	notification_requested.emit(pesan_gabung, true)
+	_antrekan_banner({
+		"judul": judul,
+		"status": status,
+		"subteks": subteks,
+		"tipe": "alert",
+		"durasi_hold": durasi_hold,
+		"sfx": "scanner_denied",
+	})
+
+func tampilkan_notifikasi(pesan: String, is_alert: bool = false) -> void:
+	notification_requested.emit(pesan, is_alert)
+	var bersih := pesan.replace("[!]", "").replace("[★]", "").strip_edges()
+	if is_alert:
+		tampilkan_banner_alert("PERINGATAN", "TERKUNCI", bersih)
+	else:
+		tampilkan_banner_info("STATUS SISTEM", bersih.to_upper(), "", 1.35)
+
+func _antrekan_banner(item: Dictionary) -> void:
 	if _banner_selesai_holder == null or _label_selesai_judul == null or _label_selesai_status == null:
 		return
-	Global.mainkan_ui_sfx("stage_clear", -2.0)
+	var tipe: String = str(item.get("tipe", "success"))
+	if tipe == "alert":
+		# Segarkan alert aktif langsung tanpa menumpuk antrean.
+		if _sedang_tampil_banner and str(_banner_aktif.get("tipe", "")) == "alert":
+			if _tween_banner_selesai and _tween_banner_selesai.is_running():
+				_tween_banner_selesai.kill()
+			_sedang_tampil_banner = false
+			_tampilkan_banner_sekarang(item)
+			return
+		for i in range(_banner_queue.size() - 1, -1, -1):
+			if str(_banner_queue[i].get("tipe", "")) == "alert":
+				_banner_queue.remove_at(i)
+	_banner_queue.append(item)
+	if not _sedang_tampil_banner:
+		_proses_antrean_banner()
+
+func _proses_antrean_banner() -> void:
+	if _banner_queue.is_empty():
+		_sedang_tampil_banner = false
+		_banner_aktif = {}
+		banner_queue_finished.emit()
+		return
+	var next_item: Dictionary = _banner_queue.pop_front()
+	_tampilkan_banner_sekarang(next_item)
+
+func _tampilkan_banner_sekarang(item: Dictionary) -> void:
+	if _banner_selesai_holder == null or _label_selesai_judul == null or _label_selesai_status == null:
+		return
+	_sedang_tampil_banner = true
+	_banner_aktif = item
+
+	var tipe: String = str(item.get("tipe", "success"))
+	var is_alert: bool = (tipe == "alert")
+	var judul: String = str(item.get("judul", ""))
+	var status: String = str(item.get("status", ""))
+	var subteks: String = str(item.get("subteks", ""))
+	var durasi_hold: float = float(item.get("durasi_hold", 1.45))
+	var sfx_id: String = str(item.get("sfx", ""))
+
 	_label_selesai_judul.text = judul
 	_label_selesai_status.text = status
+	if _label_selesai_subteks:
+		_label_selesai_subteks.text = subteks
+		_label_selesai_subteks.visible = (subteks != "")
+
+	var warna_judul: Color = Color(1.0, 0.92, 0.92, 1.0) if is_alert else Color.WHITE
+	var warna_status: Color = COLOR_BANNER_ALERT if is_alert else (COLOR_BANNER_INFO if tipe == "info" else COLOR_BANNER_SUCCESS)
+	var warna_outline: Color = COLOR_OUTLINE_ALERT if is_alert else COLOR_OUTLINE_NORMAL
+	var warna_sub: Color = Color(1.0, 0.88, 0.88, 1.0) if is_alert else Color(0.90, 0.98, 0.92, 1.0)
+
+	_label_selesai_judul.add_theme_color_override("font_color", warna_judul)
+	_label_selesai_judul.add_theme_color_override("font_outline_color", warna_outline)
+	_label_selesai_status.add_theme_color_override("font_color", warna_status)
+	_label_selesai_status.add_theme_color_override("font_outline_color", warna_outline)
+	if _label_selesai_subteks:
+		_label_selesai_subteks.add_theme_color_override("font_color", warna_sub)
+		_label_selesai_subteks.add_theme_color_override("font_outline_color", warna_outline)
+
+	if sfx_id == "stage_clear":
+		Global.mainkan_ui_sfx("stage_clear", -2.0)
+	elif sfx_id != "":
+		Global.mainkan_sfx_id(sfx_id, 0.0)
+
+	if is_alert:
+		_picu_ambience_merah()
+		Global.guncang_kamera_aktif(0.14, 5.5)
 
 	if _tween_banner_selesai and _tween_banner_selesai.is_running():
 		_tween_banner_selesai.kill()
 
 	_banner_selesai_holder.visible = true
 	_banner_selesai_holder.modulate.a = 0.0
+	_banner_selesai_holder.reset_size()
+	_banner_selesai_holder.pivot_offset = _banner_selesai_holder.size * 0.5
+	_banner_selesai_holder.scale = Vector2(0.92, 0.92)
+
+	var hold_aktual: float = minf(durasi_hold, 1.25) if not _banner_queue.is_empty() else durasi_hold
+	var fade_in: float = 0.16 if is_alert else 0.28
+	var fade_out: float = 0.30 if not _banner_queue.is_empty() else 0.38
 
 	_tween_banner_selesai = create_tween()
-	_tween_banner_selesai.tween_property(_banner_selesai_holder, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_tween_banner_selesai.tween_interval(durasi_hold)
-	_tween_banner_selesai.tween_property(_banner_selesai_holder, "modulate:a", 0.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	_tween_banner_selesai.tween_callback(func():
+	_tween_banner_selesai.tween_property(_banner_selesai_holder, "modulate:a", 1.0, fade_in).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_tween_banner_selesai.parallel().tween_property(_banner_selesai_holder, "scale", Vector2.ONE, fade_in + 0.04).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_banner_selesai.tween_interval(hold_aktual)
+	_tween_banner_selesai.tween_property(_banner_selesai_holder, "modulate:a", 0.0, fade_out).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_tween_banner_selesai.tween_callback(func() -> void:
 		if is_instance_valid(_banner_selesai_holder):
 			_banner_selesai_holder.visible = false
 	)
+	_tween_banner_selesai.tween_interval(0.08)
+	_tween_banner_selesai.tween_callback(_proses_antrean_banner)
+
+func _picu_ambience_merah() -> void:
+	if _alert_ambience_rect == null:
+		return
+	if _tween_alert_ambience and _tween_alert_ambience.is_running():
+		_tween_alert_ambience.kill()
+	_alert_ambience_rect.visible = true
+	_alert_ambience_rect.modulate.a = 0.0
+	_tween_alert_ambience = create_tween()
+	_tween_alert_ambience.tween_property(_alert_ambience_rect, "modulate:a", 1.0, 0.06).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_tween_alert_ambience.tween_property(_alert_ambience_rect, "modulate:a", 0.0, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween_alert_ambience.tween_callback(func() -> void:
+		if is_instance_valid(_alert_ambience_rect):
+			_alert_ambience_rect.visible = false
+	)
 
 func sembunyikan_banner_langsung() -> void:
+	_banner_queue.clear()
+	_banner_aktif = {}
+	_sedang_tampil_banner = false
 	if _tween_banner_selesai and _tween_banner_selesai.is_running():
 		_tween_banner_selesai.kill()
 	if _banner_selesai_holder:
 		_banner_selesai_holder.visible = false
 		_banner_selesai_holder.modulate.a = 0.0
-	if _tween_toast and _tween_toast.is_running():
-		_tween_toast.kill()
-	if _panel_toast:
-		_panel_toast.visible = false
-		_panel_toast.modulate.a = 0.0
+		_banner_selesai_holder.scale = Vector2.ONE
+	if _tween_alert_ambience and _tween_alert_ambience.is_running():
+		_tween_alert_ambience.kill()
+	if _alert_ambience_rect:
+		_alert_ambience_rect.visible = false
+		_alert_ambience_rect.modulate.a = 0.0
 
-func tampilkan_notifikasi(pesan: String, is_alert: bool = false) -> void:
-	notification_requested.emit(pesan, is_alert)
-	if _label_toast == null or _panel_toast == null:
-		return
-	_label_toast.text = pesan
-	var style := _panel_toast.get_theme_stylebox("panel") as StyleBoxFlat
-	if style:
-		style.border_color = Color(0.95, 0.28, 0.25, 1.0) if is_alert else Color(0.23, 0.82, 0.94, 1.0)
-		_label_toast.modulate = Color(1.0, 0.82, 0.82, 1.0) if is_alert else Color(0.88, 0.98, 1.0, 1.0)
-	_panel_toast.visible = true
-	_panel_toast.modulate.a = 1.0
-	if _tween_toast and _tween_toast.is_running():
-		_tween_toast.kill()
-	_tween_toast = create_tween()
-	_tween_toast.tween_interval(3.0)
-	_tween_toast.tween_property(_panel_toast, "modulate:a", 0.0, 0.45)
-	_tween_toast.tween_callback(func(): _panel_toast.visible = false)
+func apakah_banner_aktif() -> bool:
+	return _sedang_tampil_banner
+
+func dapatkan_banner_aktif() -> Dictionary:
+	return _banner_aktif.duplicate()
+
+func dapatkan_jumlah_antrean_banner() -> int:
+	return _banner_queue.size()
 
 func _buat_toast_overlay() -> void:
 	if _hud_layer != null:
@@ -459,67 +615,58 @@ func _buat_toast_overlay() -> void:
 	_hud_layer.layer = 20
 	add_child(_hud_layer)
 
-	# Toast Panel Bawah (untuk Alert / Notifikasi Kecil)
-	_panel_toast = PanelContainer.new()
-	_panel_toast.name = "ToastPanel"
-	_panel_toast.anchors_preset = Control.PRESET_CENTER_BOTTOM
-	_panel_toast.anchor_left = 0.5
-	_panel_toast.anchor_right = 0.5
-	_panel_toast.anchor_top = 1.0
-	_panel_toast.anchor_bottom = 1.0
-	_panel_toast.offset_left = -380
-	_panel_toast.offset_right = 380
-	_panel_toast.offset_top = -76
-	_panel_toast.offset_bottom = -24
-	_panel_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel_toast.visible = false
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.58, 1.0])
+	grad.colors = PackedColorArray([
+		Color(0.88, 0.08, 0.10, 0.10),
+		Color(0.86, 0.06, 0.09, 0.24),
+		Color(0.82, 0.04, 0.07, 0.56),
+	])
+	var vig_tex := GradientTexture2D.new()
+	vig_tex.gradient = grad
+	vig_tex.fill = GradientTexture2D.FILL_RADIAL
+	vig_tex.fill_from = Vector2(0.5, 0.5)
+	vig_tex.fill_to = Vector2(1.0, 0.5)
+	vig_tex.width = 256
+	vig_tex.height = 256
 
-	var sb_toast := StyleBoxFlat.new()
-	sb_toast.bg_color = Color(0.05, 0.1, 0.18, 0.94)
-	sb_toast.set_border_width_all(2)
-	sb_toast.border_color = Color(0.23, 0.82, 0.94, 1.0)
-	sb_toast.set_corner_radius_all(4)
-	sb_toast.content_margin_left = 16
-	sb_toast.content_margin_right = 16
-	sb_toast.content_margin_top = 10
-	sb_toast.content_margin_bottom = 8
-	_panel_toast.add_theme_stylebox_override("panel", sb_toast)
-	_hud_layer.add_child(_panel_toast)
+	_alert_ambience_rect = TextureRect.new()
+	_alert_ambience_rect.name = "AlertRedAmbience"
+	_alert_ambience_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_alert_ambience_rect.texture = vig_tex
+	_alert_ambience_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_alert_ambience_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_alert_ambience_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_alert_ambience_rect.visible = false
+	_alert_ambience_rect.modulate.a = 0.0
+	_hud_layer.add_child(_alert_ambience_rect)
 
-	_label_toast = Label.new()
-	if font_pixel:
-		_label_toast.add_theme_font_override("font", font_pixel)
-	_label_toast.add_theme_font_size_override("font_size", 28)
-	_label_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label_toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel_toast.add_child(_label_toast)
+	var center_wrap := CenterContainer.new()
+	center_wrap.name = "BannerCenterWrap"
+	center_wrap.anchor_left = 0.0
+	center_wrap.anchor_right = 1.0
+	center_wrap.anchor_top = 0.26
+	center_wrap.anchor_bottom = 0.62
+	center_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_layer.add_child(center_wrap)
 
-	# Big Center Banner Selesai Cabang (Mockup Pixel Center)
 	_banner_selesai_holder = VBoxContainer.new()
 	_banner_selesai_holder.name = "BannerSelesaiHolder"
-	_banner_selesai_holder.anchors_preset = Control.PRESET_CENTER
-	_banner_selesai_holder.anchor_left = 0.5
-	_banner_selesai_holder.anchor_right = 0.5
-	_banner_selesai_holder.anchor_top = 0.44
-	_banner_selesai_holder.anchor_bottom = 0.44
-	_banner_selesai_holder.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_banner_selesai_holder.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_banner_selesai_holder.alignment = BoxContainer.ALIGNMENT_CENTER
-	_banner_selesai_holder.add_theme_constant_override("separation", 0)
+	_banner_selesai_holder.add_theme_constant_override("separation", 2)
 	_banner_selesai_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner_selesai_holder.visible = false
 	_banner_selesai_holder.modulate.a = 0.0
-	_hud_layer.add_child(_banner_selesai_holder)
+	center_wrap.add_child(_banner_selesai_holder)
 
 	_label_selesai_judul = Label.new()
 	_label_selesai_judul.name = "LabelJudul"
 	if font_pixel:
 		_label_selesai_judul.add_theme_font_override("font", font_pixel)
-	_label_selesai_judul.add_theme_font_size_override("font_size", 64)
+	_label_selesai_judul.add_theme_font_size_override("font_size", 62)
 	_label_selesai_judul.add_theme_color_override("font_color", Color.WHITE)
 	_label_selesai_judul.add_theme_constant_override("outline_size", 8)
-	_label_selesai_judul.add_theme_color_override("font_outline_color", Color(0.08, 0.1, 0.14, 0.95))
+	_label_selesai_judul.add_theme_color_override("font_outline_color", COLOR_OUTLINE_NORMAL)
 	_label_selesai_judul.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label_selesai_judul.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label_selesai_judul.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -529,11 +676,25 @@ func _buat_toast_overlay() -> void:
 	_label_selesai_status.name = "LabelStatus"
 	if font_pixel:
 		_label_selesai_status.add_theme_font_override("font", font_pixel)
-	_label_selesai_status.add_theme_font_size_override("font_size", 84)
-	_label_selesai_status.add_theme_color_override("font_color", Color(0.48, 0.96, 0.54)) # Hijau terang sesuai mockup
+	_label_selesai_status.add_theme_font_size_override("font_size", 82)
+	_label_selesai_status.add_theme_color_override("font_color", COLOR_BANNER_SUCCESS)
 	_label_selesai_status.add_theme_constant_override("outline_size", 10)
-	_label_selesai_status.add_theme_color_override("font_outline_color", Color(0.08, 0.1, 0.14, 0.95))
+	_label_selesai_status.add_theme_color_override("font_outline_color", COLOR_OUTLINE_NORMAL)
 	_label_selesai_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label_selesai_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label_selesai_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner_selesai_holder.add_child(_label_selesai_status)
+
+	_label_selesai_subteks = Label.new()
+	_label_selesai_subteks.name = "LabelSubteks"
+	if font_pixel:
+		_label_selesai_subteks.add_theme_font_override("font", font_pixel)
+	_label_selesai_subteks.add_theme_font_size_override("font_size", 30)
+	_label_selesai_subteks.add_theme_color_override("font_color", Color(1.0, 0.88, 0.88, 1.0))
+	_label_selesai_subteks.add_theme_constant_override("outline_size", 7)
+	_label_selesai_subteks.add_theme_color_override("font_outline_color", COLOR_OUTLINE_NORMAL)
+	_label_selesai_subteks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label_selesai_subteks.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_label_selesai_subteks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label_selesai_subteks.visible = false
+	_banner_selesai_holder.add_child(_label_selesai_subteks)

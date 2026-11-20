@@ -128,7 +128,7 @@ func _physics_process(delta: float) -> void:
 			anim.play(sit_anim)
 		return
 
-	if Input.is_action_pressed("action"):
+	if Input.is_action_pressed("action") and not (Global.apakah_tombol_mouse_kiri("action") and Global.apakah_klik_ui_hud_atau_tombol()):
 		velocity = Vector2.ZERO
 		anim.speed_scale = 1.0
 		_footstep_timer = 0.02
@@ -140,7 +140,6 @@ func _physics_process(delta: float) -> void:
 	var sedang_sprint: bool = direction != Vector2.ZERO and Input.is_action_pressed("sprint")
 	var pengali: float = sprint_multiplier if sedang_sprint else 1.0
 	velocity = direction * speed * pengali
-	# Animasi ikut dipercepat saat sprint
 	anim.speed_scale = pengali
 	
 	if direction != Vector2.ZERO:

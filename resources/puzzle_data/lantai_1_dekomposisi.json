@@ -3,129 +3,399 @@
 		"tutorial": [
 			{
 				"id": "fb_tut_1",
-				"left": ["merah", "biru"],
-				"right": ["biru", "merah"],
-				"y_centers": [150.0, 290.0]
+				"left": [
+					"merah",
+					"biru"
+				],
+				"right": [
+					"biru",
+					"merah"
+				],
+				"y_centers": [
+					150.0,
+					290.0
+				]
 			},
 			{
 				"id": "fb_tut_2",
-				"left": ["hijau", "kuning"],
-				"right": ["kuning", "hijau"],
-				"y_centers": [150.0, 290.0]
+				"left": [
+					"hijau",
+					"kuning"
+				],
+				"right": [
+					"kuning",
+					"hijau"
+				],
+				"y_centers": [
+					150.0,
+					290.0
+				]
 			},
 			{
 				"id": "fb_tut_3",
-				"left": ["biru", "ungu"],
-				"right": ["ungu", "biru"],
-				"y_centers": [150.0, 290.0]
+				"left": [
+					"biru",
+					"ungu"
+				],
+				"right": [
+					"ungu",
+					"biru"
+				],
+				"y_centers": [
+					150.0,
+					290.0
+				]
 			},
 			{
 				"id": "fb_tut_4",
-				"left": ["kuning", "merah"],
-				"right": ["merah", "kuning"],
-				"y_centers": [150.0, 290.0]
+				"left": [
+					"kuning",
+					"merah"
+				],
+				"right": [
+					"merah",
+					"kuning"
+				],
+				"y_centers": [
+					150.0,
+					290.0
+				]
 			},
 			{
 				"id": "fb_tut_5",
-				"left": ["ungu", "hijau"],
-				"right": ["hijau", "ungu"],
-				"y_centers": [150.0, 290.0]
+				"left": [
+					"ungu",
+					"hijau"
+				],
+				"right": [
+					"hijau",
+					"ungu"
+				],
+				"y_centers": [
+					150.0,
+					290.0
+				]
 			}
 		],
 		"easy": [
 			{
 				"id": "fb_easy_1",
-				"left": ["kuning", "biru", "merah"],
-				"right": ["biru", "merah", "kuning"],
-				"y_centers": [92.0, 220.0, 348.0]
+				"left": [
+					"kuning",
+					"biru",
+					"merah"
+				],
+				"right": [
+					"biru",
+					"merah",
+					"kuning"
+				],
+				"y_centers": [
+					92.0,
+					220.0,
+					348.0
+				]
 			},
 			{
 				"id": "fb_easy_2",
-				"left": ["merah", "hijau", "ungu"],
-				"right": ["ungu", "merah", "hijau"],
-				"y_centers": [92.0, 220.0, 348.0]
+				"left": [
+					"merah",
+					"hijau",
+					"ungu"
+				],
+				"right": [
+					"ungu",
+					"merah",
+					"hijau"
+				],
+				"y_centers": [
+					92.0,
+					220.0,
+					348.0
+				]
 			},
 			{
 				"id": "fb_easy_3",
-				"left": ["biru", "kuning", "hijau"],
-				"right": ["kuning", "hijau", "biru"],
-				"y_centers": [92.0, 220.0, 348.0]
+				"left": [
+					"biru",
+					"kuning",
+					"hijau"
+				],
+				"right": [
+					"kuning",
+					"hijau",
+					"biru"
+				],
+				"y_centers": [
+					92.0,
+					220.0,
+					348.0
+				]
 			},
 			{
 				"id": "fb_easy_4",
-				"left": ["ungu", "merah", "biru"],
-				"right": ["biru", "ungu", "merah"],
-				"y_centers": [92.0, 220.0, 348.0]
+				"left": [
+					"ungu",
+					"merah",
+					"biru"
+				],
+				"right": [
+					"biru",
+					"ungu",
+					"merah"
+				],
+				"y_centers": [
+					92.0,
+					220.0,
+					348.0
+				]
 			},
 			{
 				"id": "fb_easy_5",
-				"left": ["hijau", "ungu", "kuning"],
-				"right": ["kuning", "hijau", "ungu"],
-				"y_centers": [92.0, 220.0, 348.0]
+				"left": [
+					"hijau",
+					"ungu",
+					"kuning"
+				],
+				"right": [
+					"kuning",
+					"hijau",
+					"ungu"
+				],
+				"y_centers": [
+					92.0,
+					220.0,
+					348.0
+				]
 			}
 		],
 		"medium": [
 			{
 				"id": "fb_med_1",
-				"left": ["kuning", "biru", "merah", "ungu"],
-				"right": ["merah", "ungu", "kuning", "biru"],
-				"y_centers": [74.0, 172.0, 270.0, 368.0]
+				"left": [
+					"kuning",
+					"biru",
+					"merah",
+					"ungu"
+				],
+				"right": [
+					"merah",
+					"ungu",
+					"kuning",
+					"biru"
+				],
+				"y_centers": [
+					74.0,
+					172.0,
+					270.0,
+					368.0
+				]
 			},
 			{
 				"id": "fb_med_2",
-				"left": ["hijau", "merah", "ungu", "biru"],
-				"right": ["biru", "ungu", "hijau", "merah"],
-				"y_centers": [74.0, 172.0, 270.0, 368.0]
+				"left": [
+					"hijau",
+					"merah",
+					"ungu",
+					"biru"
+				],
+				"right": [
+					"biru",
+					"ungu",
+					"hijau",
+					"merah"
+				],
+				"y_centers": [
+					74.0,
+					172.0,
+					270.0,
+					368.0
+				]
 			},
 			{
 				"id": "fb_med_3",
-				"left": ["ungu", "kuning", "hijau", "merah"],
-				"right": ["kuning", "hijau", "merah", "ungu"],
-				"y_centers": [74.0, 172.0, 270.0, 368.0]
+				"left": [
+					"ungu",
+					"kuning",
+					"hijau",
+					"merah"
+				],
+				"right": [
+					"kuning",
+					"hijau",
+					"merah",
+					"ungu"
+				],
+				"y_centers": [
+					74.0,
+					172.0,
+					270.0,
+					368.0
+				]
 			},
 			{
 				"id": "fb_med_4",
-				"left": ["biru", "hijau", "kuning", "ungu"],
-				"right": ["ungu", "kuning", "biru", "hijau"],
-				"y_centers": [74.0, 172.0, 270.0, 368.0]
+				"left": [
+					"biru",
+					"hijau",
+					"kuning",
+					"ungu"
+				],
+				"right": [
+					"ungu",
+					"kuning",
+					"biru",
+					"hijau"
+				],
+				"y_centers": [
+					74.0,
+					172.0,
+					270.0,
+					368.0
+				]
 			},
 			{
 				"id": "fb_med_5",
-				"left": ["merah", "kuning", "biru", "hijau"],
-				"right": ["hijau", "biru", "merah", "kuning"],
-				"y_centers": [74.0, 172.0, 270.0, 368.0]
+				"left": [
+					"merah",
+					"kuning",
+					"biru",
+					"hijau"
+				],
+				"right": [
+					"hijau",
+					"biru",
+					"merah",
+					"kuning"
+				],
+				"y_centers": [
+					74.0,
+					172.0,
+					270.0,
+					368.0
+				]
 			}
 		],
 		"hard": [
 			{
 				"id": "fb_hard_1",
-				"left": ["kuning", "biru", "merah", "ungu", "hijau"],
-				"right": ["hijau", "merah", "ungu", "kuning", "biru"],
-				"y_centers": [62.0, 141.0, 220.0, 299.0, 378.0]
+				"left": [
+					"kuning",
+					"biru",
+					"merah",
+					"ungu",
+					"hijau"
+				],
+				"right": [
+					"hijau",
+					"merah",
+					"ungu",
+					"kuning",
+					"biru"
+				],
+				"y_centers": [
+					62.0,
+					141.0,
+					220.0,
+					299.0,
+					378.0
+				]
 			},
 			{
 				"id": "fb_hard_2",
-				"left": ["merah", "ungu", "hijau", "kuning", "biru"],
-				"right": ["biru", "hijau", "kuning", "merah", "ungu"],
-				"y_centers": [62.0, 141.0, 220.0, 299.0, 378.0]
+				"left": [
+					"merah",
+					"ungu",
+					"hijau",
+					"kuning",
+					"biru"
+				],
+				"right": [
+					"biru",
+					"hijau",
+					"kuning",
+					"merah",
+					"ungu"
+				],
+				"y_centers": [
+					62.0,
+					141.0,
+					220.0,
+					299.0,
+					378.0
+				]
 			},
 			{
 				"id": "fb_hard_3",
-				"left": ["biru", "hijau", "kuning", "merah", "ungu"],
-				"right": ["ungu", "kuning", "merah", "biru", "hijau"],
-				"y_centers": [62.0, 141.0, 220.0, 299.0, 378.0]
+				"left": [
+					"biru",
+					"hijau",
+					"kuning",
+					"merah",
+					"ungu"
+				],
+				"right": [
+					"ungu",
+					"kuning",
+					"merah",
+					"biru",
+					"hijau"
+				],
+				"y_centers": [
+					62.0,
+					141.0,
+					220.0,
+					299.0,
+					378.0
+				]
 			},
 			{
 				"id": "fb_hard_4",
-				"left": ["hijau", "kuning", "ungu", "biru", "merah"],
-				"right": ["kuning", "ungu", "biru", "merah", "hijau"],
-				"y_centers": [62.0, 141.0, 220.0, 299.0, 378.0]
+				"left": [
+					"hijau",
+					"kuning",
+					"ungu",
+					"biru",
+					"merah"
+				],
+				"right": [
+					"kuning",
+					"ungu",
+					"biru",
+					"merah",
+					"hijau"
+				],
+				"y_centers": [
+					62.0,
+					141.0,
+					220.0,
+					299.0,
+					378.0
+				]
 			},
 			{
 				"id": "fb_hard_5",
-				"left": ["ungu", "merah", "biru", "hijau", "kuning"],
-				"right": ["merah", "hijau", "kuning", "ungu", "biru"],
-				"y_centers": [62.0, 141.0, 220.0, 299.0, 378.0]
+				"left": [
+					"ungu",
+					"merah",
+					"biru",
+					"hijau",
+					"kuning"
+				],
+				"right": [
+					"merah",
+					"hijau",
+					"kuning",
+					"ungu",
+					"biru"
+				],
+				"y_centers": [
+					62.0,
+					141.0,
+					220.0,
+					299.0,
+					378.0
+				]
 			}
 		]
 	},
@@ -133,109 +403,244 @@
 		"tutorial": [
 			{
 				"id": "kt_tut_1",
-				"rusty_slots": [0],
-				"tray_order": [1, 0, 2]
+				"rusty_slots": [
+					0
+				],
+				"tray_order": [
+					1,
+					0,
+					2
+				]
 			},
 			{
 				"id": "kt_tut_2",
-				"rusty_slots": [1],
-				"tray_order": [2, 1, 0]
+				"rusty_slots": [
+					1
+				],
+				"tray_order": [
+					2,
+					1,
+					0
+				]
 			},
 			{
 				"id": "kt_tut_3",
-				"rusty_slots": [2],
-				"tray_order": [0, 2, 1]
+				"rusty_slots": [
+					2
+				],
+				"tray_order": [
+					0,
+					2,
+					1
+				]
 			},
 			{
 				"id": "kt_tut_4",
-				"rusty_slots": [0],
-				"tray_order": [2, 1, 0]
+				"rusty_slots": [
+					0
+				],
+				"tray_order": [
+					2,
+					1,
+					0
+				]
 			},
 			{
 				"id": "kt_tut_5",
-				"rusty_slots": [1],
-				"tray_order": [0, 2, 1]
+				"rusty_slots": [
+					1
+				],
+				"tray_order": [
+					0,
+					2,
+					1
+				]
 			}
 		],
 		"easy": [
 			{
 				"id": "kt_easy_1",
-				"rusty_slots": [1],
-				"tray_order": [0, 2, 1]
+				"rusty_slots": [
+					1
+				],
+				"tray_order": [
+					0,
+					2,
+					1
+				]
 			},
 			{
 				"id": "kt_easy_2",
-				"rusty_slots": [2],
-				"tray_order": [1, 0, 2]
+				"rusty_slots": [
+					2
+				],
+				"tray_order": [
+					1,
+					0,
+					2
+				]
 			},
 			{
 				"id": "kt_easy_3",
-				"rusty_slots": [0],
-				"tray_order": [2, 0, 1]
+				"rusty_slots": [
+					0
+				],
+				"tray_order": [
+					2,
+					0,
+					1
+				]
 			},
 			{
 				"id": "kt_easy_4",
-				"rusty_slots": [2],
-				"tray_order": [1, 2, 0]
+				"rusty_slots": [
+					2
+				],
+				"tray_order": [
+					1,
+					2,
+					0
+				]
 			},
 			{
 				"id": "kt_easy_5",
-				"rusty_slots": [1],
-				"tray_order": [2, 0, 1]
+				"rusty_slots": [
+					1
+				],
+				"tray_order": [
+					2,
+					0,
+					1
+				]
 			}
 		],
 		"medium": [
 			{
 				"id": "kt_med_1",
-				"rusty_slots": [0, 1],
-				"tray_order": [2, 0, 1]
+				"rusty_slots": [
+					0,
+					1
+				],
+				"tray_order": [
+					2,
+					0,
+					1
+				]
 			},
 			{
 				"id": "kt_med_2",
-				"rusty_slots": [0, 2],
-				"tray_order": [1, 2, 0]
+				"rusty_slots": [
+					0,
+					2
+				],
+				"tray_order": [
+					1,
+					2,
+					0
+				]
 			},
 			{
 				"id": "kt_med_3",
-				"rusty_slots": [1, 2],
-				"tray_order": [2, 1, 0]
+				"rusty_slots": [
+					1,
+					2
+				],
+				"tray_order": [
+					2,
+					1,
+					0
+				]
 			},
 			{
 				"id": "kt_med_4",
-				"rusty_slots": [0, 2],
-				"tray_order": [1, 0, 2]
+				"rusty_slots": [
+					0,
+					2
+				],
+				"tray_order": [
+					1,
+					0,
+					2
+				]
 			},
 			{
 				"id": "kt_med_5",
-				"rusty_slots": [1, 2],
-				"tray_order": [0, 2, 1]
+				"rusty_slots": [
+					1,
+					2
+				],
+				"tray_order": [
+					0,
+					2,
+					1
+				]
 			}
 		],
 		"hard": [
 			{
 				"id": "kt_hard_1",
-				"rusty_slots": [0, 1, 2],
-				"tray_order": [1, 2, 0]
+				"rusty_slots": [
+					0,
+					1,
+					2
+				],
+				"tray_order": [
+					1,
+					2,
+					0
+				]
 			},
 			{
 				"id": "kt_hard_2",
-				"rusty_slots": [0, 1, 2],
-				"tray_order": [2, 0, 1]
+				"rusty_slots": [
+					0,
+					1,
+					2
+				],
+				"tray_order": [
+					2,
+					0,
+					1
+				]
 			},
 			{
 				"id": "kt_hard_3",
-				"rusty_slots": [0, 1, 2],
-				"tray_order": [2, 1, 0]
+				"rusty_slots": [
+					0,
+					1,
+					2
+				],
+				"tray_order": [
+					2,
+					1,
+					0
+				]
 			},
 			{
 				"id": "kt_hard_4",
-				"rusty_slots": [0, 1, 2],
-				"tray_order": [1, 0, 2]
+				"rusty_slots": [
+					0,
+					1,
+					2
+				],
+				"tray_order": [
+					1,
+					0,
+					2
+				]
 			},
 			{
 				"id": "kt_hard_5",
-				"rusty_slots": [0, 1, 2],
-				"tray_order": [0, 2, 1]
+				"rusty_slots": [
+					0,
+					1,
+					2
+				],
+				"tray_order": [
+					0,
+					2,
+					1
+				]
 			}
 		]
 	}

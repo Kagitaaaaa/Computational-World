@@ -22,6 +22,8 @@ const COLOR_SHADOW := Color(0.0, 0.0, 0.0, 0.55)
 
 var _aksi_menunggu: String = ""
 var _tombol_aksi: Dictionary = {}
+var _frame_mulai_tangkap: int = -10
+var _waktu_mulai_tangkap_ms: int = 0
 
 var _sb_hijau_normal: StyleBoxTexture
 var _sb_hijau_hover: StyleBoxTexture
@@ -190,19 +192,27 @@ func _segarkan_tombol_kontrol() -> void:
 		if btn == null:
 			continue
 		if _aksi_menunggu == str(act):
-			btn.text = "TEKAN TOMBOL"
-			btn.add_theme_font_size_override("font_size", 30)
+			btn.text = "TEKAN / KLIK"
+			btn.add_theme_font_size_override("font_size", 28)
 			_terapkan_gaya_keycap(btn, true)
 		else:
-			btn.text = Global.ambil_nama_tombol(str(act))
-			btn.add_theme_font_size_override("font_size", 36)
+			var nama_btn := Global.ambil_nama_tombol(str(act))
+			btn.text = nama_btn
+			if nama_btn.length() >= 10:
+				btn.add_theme_font_size_override("font_size", 28)
+			elif nama_btn.length() >= 7:
+				btn.add_theme_font_size_override("font_size", 32)
+			else:
+				btn.add_theme_font_size_override("font_size", 36)
 			_terapkan_gaya_keycap(btn, false)
 
 func _mulai_tangkap_tombol(action_name: String) -> void:
 	_aksi_menunggu = action_name
+	_frame_mulai_tangkap = Engine.get_process_frames()
+	_waktu_mulai_tangkap_ms = Time.get_ticks_msec()
 	_segarkan_tombol_kontrol()
 	if label_info_kontrol:
-		label_info_kontrol.text = "Tekan tombol baru (ESC untuk batal)..."
+		label_info_kontrol.text = "Tekan keyboard / klik mouse (ESC batal)..."
 		label_info_kontrol.add_theme_color_override("font_color", Color(0.55, 0.26, 0.0, 1.0))
 
 func sedang_menunggu_tombol() -> bool:
@@ -214,7 +224,7 @@ func batal_tangkap_tombol() -> void:
 	_aksi_menunggu = ""
 	_segarkan_tombol_kontrol()
 	if label_info_kontrol:
-		label_info_kontrol.text = "Klik tombol untuk ubah kontrol"
+		label_info_kontrol.text = "Klik tombol untuk ubah kontrol (keyboard / mouse)"
 		label_info_kontrol.add_theme_color_override("font_color", COLOR_INK_SUB)
 
 func _on_reset_kontrol_pressed() -> void:
@@ -233,8 +243,23 @@ func _on_visibility_changed() -> void:
 			scroll_konten.scroll_vertical = 0
 		_segarkan_tombol_kontrol()
 		if label_info_kontrol:
-			label_info_kontrol.text = "Klik tombol untuk ubah kontrol"
+			label_info_kontrol.text = "Klik tombol untuk ubah kontrol (keyboard / mouse)"
 			label_info_kontrol.add_theme_color_override("font_color", COLOR_INK_SUB)
+
+func _selesaikan_tangkap_binding(binding_code: int) -> void:
+	var hasil: Dictionary = Global.ubah_tombol_kontrol(_aksi_menunggu, binding_code)
+	_aksi_menunggu = ""
+	_segarkan_tombol_kontrol()
+	if bool(hasil.get("ok", false)):
+		Global.mainkan_ui_sfx("ui_click", -1.0)
+		if label_info_kontrol:
+			label_info_kontrol.text = str(hasil.get("pesan", "Kontrol disimpan!"))
+			label_info_kontrol.add_theme_color_override("font_color", Color(0.14, 0.44, 0.16, 1.0))
+	else:
+		Global.mainkan_ui_sfx("form_error", -2.0)
+		if label_info_kontrol:
+			label_info_kontrol.text = str(hasil.get("pesan", "Tombol tidak valid!"))
+			label_info_kontrol.add_theme_color_override("font_color", Color(0.68, 0.12, 0.12, 1.0))
 
 func _input(event: InputEvent) -> void:
 	if not visible or _aksi_menunggu == "":
@@ -247,16 +272,18 @@ func _input(event: InputEvent) -> void:
 			Global.mainkan_ui_sfx("ui_close", -3.0)
 			batal_tangkap_tombol()
 			return
-		var hasil: Dictionary = Global.ubah_tombol_kontrol(_aksi_menunggu, phys)
-		_aksi_menunggu = ""
-		_segarkan_tombol_kontrol()
-		if bool(hasil.get("ok", false)):
-			Global.mainkan_ui_sfx("ui_click", -1.0)
-			if label_info_kontrol:
-				label_info_kontrol.text = str(hasil.get("pesan", "Kontrol disimpan!"))
-				label_info_kontrol.add_theme_color_override("font_color", Color(0.14, 0.44, 0.16, 1.0))
+		_selesaikan_tangkap_binding(phys)
+	elif event is InputEventMouseButton and event.pressed:
+		var mb := event as InputEventMouseButton
+		if mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			return
+		get_viewport().set_input_as_handled()
+		if Engine.get_process_frames() <= _frame_mulai_tangkap or (Time.get_ticks_msec() - _waktu_mulai_tangkap_ms) < 120:
+			return
+		if mb.button_index in Global.MOUSE_BUTTONS_ALLOWED:
+			_selesaikan_tangkap_binding(Global.encode_mouse_button(mb.button_index))
 		else:
 			Global.mainkan_ui_sfx("form_error", -2.0)
 			if label_info_kontrol:
-				label_info_kontrol.text = str(hasil.get("pesan", "Tombol tidak valid!"))
+				label_info_kontrol.text = "Tombol mouse ini tidak didukung!"
 				label_info_kontrol.add_theme_color_override("font_color", Color(0.68, 0.12, 0.12, 1.0))

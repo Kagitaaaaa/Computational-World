@@ -252,7 +252,7 @@
 			},
 			"komputer": {
 				"judul": "TERMINAL KONTROL // SESI PENGAWAS",
-				"isi": "[JARINGAN: LAN 1 Gbps // LATENCY: 9 ms // VERSI: 4.1]\n\nPESAN KEAMANAN:\nKombinasi lama bernilai 7 resmi dibatalkan. Digit Keempat untuk membuka kunci lift ditetapkan pada angka 2."
+				"isi": "[JARINGAN: LAN 1 Gbps // LATENCY: 9 ms // VERSI: 4.1]\n\nPESAN KEAMANAN:\nKombinasi lama bernilai 7 resmi dibatalkan. Digit Keempat untuk membuka kunci pintu ditetapkan pada angka 2."
 			},
 			"hint": "Cocokkan aturan resmi terbaru per digit dan hindari angka uji coba maupun statistik pengukuran.",
 			"hints": {

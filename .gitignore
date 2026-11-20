@@ -17,4 +17,8 @@ build/
 # AI Agent customizations and skills
 .agents/
 
+# Python cache
+__pycache__/
+*.pyc
+
 

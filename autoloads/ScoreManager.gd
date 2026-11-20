@@ -42,14 +42,14 @@ const KONFIG_KESULITAN: Dictionary = {
 const KONFIG_CABANG: Dictionary = {
 	"dekomposisi": {
 		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 12, "medium": 16, "hard": 22},
-		"bobot_salah_default": 0.5
+		"bobot_salah_default": 1.0
 	},
 	"pola": {
 		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 4, "medium": 6, "hard": 10},
 		"bobot_salah_default": 1.0
 	},
 	"abstraksi": {
-		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 10, "medium": 14, "hard": 20},
+		"waktu_toleransi_jalan": {"tutorial": 999, "easy": 20, "medium": 30, "hard": 45},
 		"bobot_salah_default": 1.0
 	},
 	"algoritma": {

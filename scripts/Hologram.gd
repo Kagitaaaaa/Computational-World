@@ -146,7 +146,7 @@ func _process(delta: float) -> void:
 	if player_di_dekat == null or not Global.boleh_interaksi():
 		return
 
-	if Input.is_action_just_pressed("action"):
+	if Global.apakah_aksi_ditekan_dunia():
 		if not sedang_dibuka:
 			buka_hologram()
 
@@ -169,7 +169,7 @@ func _on_overlay_gui_input(event: InputEvent) -> void:
 func _input(event: InputEvent) -> void:
 	if not sedang_dibuka or not Global.boleh_interaksi():
 		return
-	if event.is_action_pressed("ui_cancel", false) or (event.is_action_pressed("action", false) and Engine.get_process_frames() > _frame_buka):
+	if event.is_action_pressed("ui_cancel", false) or Global.apakah_event_tutup_ui_aksi(event, _frame_buka):
 		get_viewport().set_input_as_handled()
 		tutup_hologram()
 

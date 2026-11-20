@@ -61,6 +61,6 @@ func _on_dim_overlay_gui_input(event: InputEvent) -> void:
 func _input(event: InputEvent) -> void:
 	if not _is_open or not Global.boleh_interaksi():
 		return
-	if event.is_action_pressed("ui_cancel", false) or (event.is_action_pressed("action", false) and Engine.get_process_frames() > _frame_open):
+	if event.is_action_pressed("ui_cancel", false) or Global.apakah_event_tutup_ui_aksi(event, _frame_open):
 		get_viewport().set_input_as_handled()
 		close_ui()

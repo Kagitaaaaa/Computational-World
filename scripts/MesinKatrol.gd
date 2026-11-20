@@ -37,6 +37,12 @@ func _on_interact() -> void:
 	var mgr := ElevatorManager.get_manager(self)
 	if mgr:
 		difficulty = mgr.tingkat_kesulitan
+		if mgr.has_method("cek_prasyarat_katrol") and not bool(mgr.call("cek_prasyarat_katrol")):
+			if sprite:
+				var tw := create_tween()
+				tw.tween_property(sprite, "modulate", Color(1.4, 0.5, 0.5), 0.1)
+				tw.tween_property(sprite, "modulate", Color.WHITE, 0.15)
+			return
 	if popup_ui.has_method("set_difficulty"):
 		popup_ui.call("set_difficulty", difficulty)
 	set_player_frozen(true)

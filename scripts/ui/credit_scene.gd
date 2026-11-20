@@ -149,6 +149,8 @@ func _transisi_biru_ke_main_menu() -> void:
 		return
 	_phase = Phase.FADING_TO_BLUE
 
+	Global.mainkan_bgm(Global.BGM_MAIN_MENU, -3.0, 3.6)
+
 	var tw_blue := create_tween().set_parallel(true)
 	if skip_hint:
 		tw_blue.tween_property(skip_hint, "modulate:a", 0.0, 0.25)

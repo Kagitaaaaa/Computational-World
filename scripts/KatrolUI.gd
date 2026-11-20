@@ -81,7 +81,6 @@ const SLOT_DEFS: Array[Dictionary] = [
 @onready var label_tray: Label = $MainPanel/KatrolBoard/LabelTray
 @onready var label_status: Label = $MainPanel/LabelStatus
 @onready var label_header: Label = $MainPanel/TitlePlate/LabelHeader
-@onready var btn_close: TextureButton = $MainPanel/BtnClose
 
 var current_difficulty: String = "easy"
 var required_replacements: int = 1
@@ -108,8 +107,6 @@ func _ready() -> void:
 	add_to_group("ui_popup_interaksi")
 	if dim_overlay and not dim_overlay.gui_input.is_connected(_on_dim_overlay_gui_input):
 		dim_overlay.gui_input.connect(_on_dim_overlay_gui_input)
-	if btn_close and not btn_close.pressed.is_connected(close_ui):
-		btn_close.pressed.connect(close_ui)
 
 	var mgr := ElevatorManager.get_manager(self)
 	if mgr:
@@ -341,7 +338,7 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or not Global.boleh_interaksi():
 		return
-	if not _closing_after_win and (event.is_action_pressed("ui_cancel", false) or (event.is_action_pressed("action", false) and Engine.get_process_frames() > _frame_open)):
+	if not _closing_after_win and (event.is_action_pressed("ui_cancel", false) or Global.apakah_event_tutup_ui_aksi(event, _frame_open)):
 		get_viewport().set_input_as_handled()
 		close_ui()
 		return

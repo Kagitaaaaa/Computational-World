@@ -105,7 +105,7 @@ func _process(delta: float) -> void:
 	if not is_open or _sedang_transisi or _player_di_dekat == null or not Global.boleh_interaksi():
 		return
 
-	if Input.is_action_just_pressed("action"):
+	if Global.apakah_aksi_ditekan_dunia():
 		_masuk_pintu()
 
 func _masuk_pintu() -> void:

@@ -164,7 +164,7 @@ func _bangun_ui() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_PASS
 	dim.add_child(center)
 
-	# Kanvas 1040x616 tanpa header judul dan tanpa tombol keluar (tutup via Esc)
+	# Kanvas tanpa header judul atau tombol keluar; ditutup via Esc.
 	_viewport_box = Control.new()
 	_viewport_box.name = "ArcadeViewport"
 	_viewport_box.custom_minimum_size = Vector2(1040, 616)
@@ -180,7 +180,6 @@ func _bangun_ui() -> void:
 	outer_frame.add_theme_stylebox_override("panel", _buat_panel_style(COLOR_BG_BEZEL, COLOR_CYAN, 2))
 	_viewport_box.add_child(outer_frame)
 
-	# 1. Panel Kiri: Khusus Output Urutan Langkah (x = 22..304, y = 22..486)
 	var left_panel := Panel.new()
 	left_panel.name = "LeftQueuePanel"
 	left_panel.position = Vector2(22, 22)
@@ -218,7 +217,6 @@ func _bangun_ui() -> void:
 	_queue_vbox.add_theme_constant_override("separation", int(SLOT_GAP))
 	_queue_scroll.add_child(_queue_vbox)
 
-	# 2. Panel Kanan: Visual Labirin Dinamis + Zoomable (x = 316..1018, y = 22..486)
 	var right_frame := Panel.new()
 	right_frame.name = "RightMapPanel"
 	right_frame.position = Vector2(316, 22)
@@ -240,7 +238,6 @@ func _bangun_ui() -> void:
 	_map_world.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_map_clip.add_child(_map_world)
 
-	# Kontrol zoom minimal di pojok kanan bawah panel labirin (-, +, 1:1)
 	var zoom_row := HBoxContainer.new()
 	zoom_row.name = "ZoomBar"
 	zoom_row.position = Vector2(580, 424)
@@ -252,7 +249,6 @@ func _bangun_ui() -> void:
 	_buat_tombol_zoom(zoom_row, "BtnZoomIn", "+", func() -> void: _ubah_zoom(ZOOM_STEP))
 	_buat_tombol_zoom(zoom_row, "BtnZoomFit", "1:1", _reset_zoom_fit)
 
-	# 3. Bar Bawah Full: Input Pergerakan & Tombol Kontrol (x = 22..1018, y = 498..598)
 	var bottom_panel := Panel.new()
 	bottom_panel.name = "BottomInputPanel"
 	bottom_panel.position = Vector2(22, 498)
@@ -583,7 +579,6 @@ func _hitung_target_posisi_pointer(cell: Vector2i, arah: String) -> Vector2:
 func _perbarui_posisi_visual_mc(pakai_tween: bool = false, durasi: float = 0.24) -> void:
 	if _mc_sprite == null or _ptr_sprite == null:
 		return
-	# Selalu tampilkan sprite 4 arah sesuai arah hadap MC sebenarnya (termasuk saat diam)
 	_mc_sprite.texture = _tex_mc_dirs.get(current_dir, _tex_mc_dirs["down"]) as Texture2D
 	_ptr_sprite.texture = _tex_ptr_dirs.get(current_dir, _tex_ptr_dirs["right"]) as Texture2D
 
@@ -942,7 +937,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if Global.apakah_dialog_aktif() or Global.sedang_cutscene or not Global.boleh_interaksi():
 		return
-	if event.is_action_pressed("ui_cancel", false) or (event.is_action_pressed("action", false) and Engine.get_process_frames() > _frame_open):
+	if event.is_action_pressed("ui_cancel", false) or Global.apakah_event_tutup_ui_aksi(event, _frame_open):
 		get_viewport().set_input_as_handled()
 		close_ui()
 		return
@@ -1083,7 +1078,6 @@ func dapatkan_hint_spesifik() -> String:
 			cuplikan
 		]
 
-	# Simulasikan urutan perintah pemain saat ini
 	var sim_pos: Vector2i = start_pos
 	var sim_dir: String = start_dir
 	var idx_tabrak: int = -1

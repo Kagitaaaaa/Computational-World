@@ -31,6 +31,7 @@ const SFX_CHIME: AudioStream = preload("res://assets/audio/sfx/speaker_chime.wav
 @onready var pintu_ujian: Area2D = $PintuUjian
 @onready var pintu_ujian_sprite: Sprite2D = $PintuUjian/Sprite2D
 @onready var reg_form_ui: CanvasLayer = $RegistrationFormUI
+@onready var controls_guide_ui: CanvasLayer = get_node_or_null("ControlsGuideUI")
 @onready var time_skip_rect: ColorRect = $TimeSkipLayer/FadeBlack
 
 var _stage: LobbyStage = LobbyStage.INTRO
@@ -83,8 +84,7 @@ func _perbarui_y_sort_objek() -> void:
 		return
 	var y_kaki: float = player.global_position.y + (105.0 * player.scale.y)
 
-	# Jika kaki pemain berada di atas (belakang) garis alas objek, objek dirender di depan pemain (z_index = 4 > player.z_index = 2)
-	# sehingga pemain tertutup di belakang objek dan tidak terlihat menaiki meja/objek.
+	# Render objek di depan player (z=4) saat kaki player di belakang garis alasnya.
 	if meja_resepsionis:
 		meja_resepsionis.z_index = 4 if y_kaki < 304.0 else 1
 	if resepsionis_npc:
@@ -145,7 +145,6 @@ func _mulai_intro_lobby() -> void:
 	if not is_inside_tree():
 		return
 
-	# 2.A: Saat Baru Sampai di Pintu Masuk Lobby
 	await Global.jalankan_dialog_baris("MC", "Huf... huf... huf... Akhirnya sampai juga tepat waktu.")
 	if not is_inside_tree():
 		return
@@ -153,7 +152,6 @@ func _mulai_intro_lobby() -> void:
 	if not is_inside_tree():
 		return
 
-	# Kamera Pan & Zoom ke Meja Resepsionis di tengah atas, lalu kembali ke MC
 	await Global.kamera_pan_zoom(player, Vector2(512.0, 240.0), Vector2(1.18, 1.18), 0.75)
 	if not is_inside_tree():
 		return
@@ -167,6 +165,11 @@ func _mulai_intro_lobby() -> void:
 	await Global.jalankan_dialog_baris("MC", "Coba tanya Kakak Resepsionis di meja depan itu dulu deh.")
 	if not is_inside_tree():
 		return
+
+	if controls_guide_ui and controls_guide_ui.has_method("tampilkan_panduan_async"):
+		await controls_guide_ui.tampilkan_panduan_async()
+		if not is_inside_tree():
+			return
 
 	_stage = LobbyStage.NEED_REGISTER
 	Global.sedang_cutscene = false
@@ -214,7 +217,6 @@ func _jalankan_pendaftaran() -> void:
 	if not is_inside_tree():
 		return
 
-	# Kamera Pan sebentar ke Kursi Tunggu
 	await Global.kamera_pan_zoom(player, Vector2(115.0, 465.0), Vector2(1.18, 1.18), 0.72)
 	if not is_inside_tree():
 		return
@@ -266,7 +268,6 @@ func _on_kursi_tunggu_interacted(_obj: Node) -> void:
 		kursi_tunggu.set("interaction_enabled", false)
 	Global.bekukan_player_node(player, true)
 
-	# Langsung duduk di sofa bagian bawah sesuai referensi a7cf4664.jpg
 	Global.mainkan_sfx_id("sofa_sit", -2.0)
 	if player and player.has_method("mulai_duduk"):
 		player.mulai_duduk("right")
@@ -282,7 +283,6 @@ func _on_kursi_tunggu_interacted(_obj: Node) -> void:
 	if not is_inside_tree():
 		return
 
-	# Fade out / in singkat -> Time Skip menuju giliran peserta
 	if time_skip_rect:
 		time_skip_rect.visible = true
 		var tw_fade := create_tween()
@@ -311,7 +311,6 @@ func _on_kursi_tunggu_interacted(_obj: Node) -> void:
 	if not is_inside_tree():
 		return
 
-	# Langsung berdiri kembali di samping sofa
 	Global.mainkan_sfx_id("sofa_sit", -4.0, 0.05)
 	if mc_sitting_sprite:
 		mc_sitting_sprite.visible = false
@@ -363,7 +362,6 @@ func _jalankan_perkenalan_profesor() -> void:
 		if not is_inside_tree():
 			return
 
-	# Kamera Pan & Zoom ke Pintu Masuk Ujian di samping Meja Resepsionis
 	await Global.kamera_pan_zoom(player, Vector2(888.0, 145.0), Vector2(1.22, 1.22), 0.78)
 	if not is_inside_tree():
 		return

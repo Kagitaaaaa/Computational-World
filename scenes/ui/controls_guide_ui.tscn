@@ -1,0 +1,469 @@
+[gd_scene format=3 uid="uid://c8ctrlguide01"]
+
+[ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="1_font"]
+[ext_resource type="Script" path="res://scripts/ui/AnimatedButton.gd" id="2_anbtn"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/panel/Panel_Popup.png" id="3_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Hijau_Normal.png" id="4_hn"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Hijau_Hover.png" id="5_hh"]
+[ext_resource type="Texture2D" path="res://assets/ui_ux/tombol/Btn_Hijau_Pressed.png" id="6_hp"]
+[ext_resource type="Script" path="res://scripts/ui/ControlsGuideUI.gd" id="7_ctrlui"]
+
+[sub_resource type="StyleBoxTexture" id="sb_panel"]
+content_margin_left = 44.0
+content_margin_top = 34.0
+content_margin_right = 44.0
+content_margin_bottom = 62.0
+texture = ExtResource("3_panel")
+texture_margin_left = 27.0
+texture_margin_top = 27.0
+texture_margin_right = 27.0
+texture_margin_bottom = 27.0
+
+[sub_resource type="StyleBoxTexture" id="sb_hijau_normal"]
+content_margin_left = 28.0
+content_margin_top = 3.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+texture = ExtResource("4_hn")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_hijau_hover"]
+content_margin_left = 28.0
+content_margin_top = 3.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_hh")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="sb_hijau_pressed"]
+content_margin_left = 28.0
+content_margin_top = 6.0
+content_margin_right = 28.0
+content_margin_bottom = 6.0
+texture = ExtResource("6_hp")
+texture_margin_left = 6.0
+texture_margin_top = 12.0
+texture_margin_right = 6.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxEmpty" id="sb_kosong"]
+
+[node name="ControlsGuideUI" type="CanvasLayer"]
+process_mode = 3
+layer = 92
+visible = false
+script = ExtResource("7_ctrlui")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BgGelap" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.56)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Susun" type="VBoxContainer" parent="Root/Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -43
+
+[node name="Panel" type="PanelContainer" parent="Root/Center/Susun"]
+custom_minimum_size = Vector2(920, 468)
+layout_mode = 2
+theme_override_styles/panel = SubResource("sb_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Susun/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Judul" type="Label" parent="Root/Center/Susun/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 52
+text = "PANDUAN KONTROL"
+horizontal_alignment = 1
+
+[node name="GarisJudul" type="ColorRect" parent="Root/Center/Susun/Panel/VBox"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.55, 0.35, 0.1, 0.45)
+
+[node name="ContentHBox" type="HBoxContainer" parent="Root/Center/Susun/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 26
+
+[node name="ColGerak" type="VBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox"]
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="SubGerak" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "GERAK"
+horizontal_alignment = 1
+
+[node name="ClusterCenter" type="CenterContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ClusterVBox" type="VBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="IconUpRow" type="HBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="ArrowUpIcon" type="TextureRect" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/IconUpRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(21, 15)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="RowUp" type="HBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="KeyUp" type="PanelContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/RowUp"]
+custom_minimum_size = Vector2(64, 54)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/RowUp/KeyUp"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 36
+text = "W"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RowBot" type="HBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ArrowLeftIcon" type="TextureRect" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/RowBot"]
+texture_filter = 1
+custom_minimum_size = Vector2(21, 15)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="KeyLeft" type="PanelContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/RowBot"]
+custom_minimum_size = Vector2(64, 54)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/RowBot/KeyLeft"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 36
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyDown" type="PanelContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/RowBot"]
+custom_minimum_size = Vector2(64, 54)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/RowBot/KeyDown"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 36
+text = "S"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyRight" type="PanelContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/RowBot"]
+custom_minimum_size = Vector2(64, 54)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/RowBot/KeyRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 36
+text = "D"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ArrowRightIcon" type="TextureRect" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/RowBot"]
+texture_filter = 1
+custom_minimum_size = Vector2(21, 15)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="IconDownRow" type="HBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="ArrowDownIcon" type="TextureRect" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak/ClusterCenter/ClusterVBox/IconDownRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(21, 15)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="DescGerak" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColGerak"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.2, 0.04, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Berjalan 4 Arah"
+horizontal_alignment = 1
+
+[node name="PembatasTengah" type="ColorRect" parent="Root/Center/Susun/Panel/VBox/ContentHBox"]
+custom_minimum_size = Vector2(3, 0)
+layout_mode = 2
+color = Color(0.55, 0.35, 0.1, 0.38)
+
+[node name="ColAksi" type="VBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="SubAksi" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "AKSI & BANTUAN"
+
+[node name="RowSprint" type="HBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 0
+
+[node name="KeySprint" type="PanelContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowSprint"]
+custom_minimum_size = Vector2(114, 48)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowSprint/KeySprint"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "SHIFT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IconSprint" type="TextureRect" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowSprint"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowSprint"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Nama" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowSprint/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 32
+text = "Lari (Tahan)"
+
+[node name="Ket" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowSprint/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.25, 0.05, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+text = "Berjalan lebih cepat"
+
+[node name="RowAction" type="HBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 0
+
+[node name="KeyAction" type="PanelContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowAction"]
+custom_minimum_size = Vector2(114, 48)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowAction/KeyAction"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "F"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IconAction" type="TextureRect" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowAction"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowAction"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Nama" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowAction/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 32
+text = "Interaksi"
+
+[node name="Ket" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowAction/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.25, 0.05, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+text = "Bicara & periksa objek"
+
+[node name="RowHint" type="HBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 0
+
+[node name="KeyHint" type="PanelContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowHint"]
+custom_minimum_size = Vector2(114, 48)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowHint/KeyHint"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "H"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IconHint" type="TextureRect" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowHint"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowHint"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Nama" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowHint/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 32
+text = "Petunjuk (Hint)"
+
+[node name="Ket" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowHint/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.25, 0.05, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+text = "Minta bantuan saat puzzle"
+
+[node name="RowPause" type="HBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 0
+
+[node name="KeyPause" type="PanelContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowPause"]
+custom_minimum_size = Vector2(114, 48)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowPause/KeyPause"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "ESC"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IconPause" type="TextureRect" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowPause"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowPause"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Nama" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowPause/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 32
+text = "Jeda & Pengaturan"
+
+[node name="Ket" type="Label" parent="Root/Center/Susun/Panel/VBox/ContentHBox/ColAksi/RowPause/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.25, 0.05, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 24
+text = "Atur suara dan ubah kontrol"
+
+[node name="CatatanFooter" type="Label" parent="Root/Center/Susun/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 25
+text = "Tombol dapat diubah kapan saja lewat menu Pengaturan."
+horizontal_alignment = 1
+
+[node name="BtnMengerti" type="Button" parent="Root/Center/Susun"]
+custom_minimum_size = Vector2(236, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("sb_hijau_normal")
+theme_override_styles/hover = SubResource("sb_hijau_hover")
+theme_override_styles/pressed = SubResource("sb_hijau_pressed")
+theme_override_styles/hover_pressed = SubResource("sb_hijau_pressed")
+theme_override_styles/focus = SubResource("sb_kosong")
+text = "MENGERTI"
+script = ExtResource("2_anbtn")
+

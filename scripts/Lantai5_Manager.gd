@@ -88,9 +88,7 @@ func _perbarui_y_sort_objek() -> void:
 		return
 	var y_kaki: float = player.global_position.y + (105.0 * player.scale.y)
 
-	# Jika kaki Player berada di belakang (y_kaki < y_alas) suatu objek,
-	# objek dirender di depan Player (z_index = 4 > player.z_index = 2) sehingga Player tertutup objek.
-	# Jika kaki Player di depan (y_kaki >= y_alas), objek dirender di belakang Player (z_index = 1 < 2).
+	# Render objek di depan player (z=4) saat kaki player di belakang garis alasnya.
 	if meja_direktur:
 		meja_direktur.z_index = 4 if y_kaki < 498.0 else 1
 	if prof_reza_npc:
@@ -122,7 +120,6 @@ func _mulai_sekuens_pengumuman() -> void:
 	if not is_inside_tree():
 		return
 
-	# 1. Player masuk dari pintu tengah bawah (Spawn_Masuk) lalu berjalan mendekati meja Prof. Reza
 	if player:
 		var pos_masuk: Vector2 = spawn_masuk.global_position if spawn_masuk else Vector2(747.0, 876.0)
 		var pos_awal: Vector2 = pos_masuk + Vector2(0.0, 84.0)
@@ -131,7 +128,6 @@ func _mulai_sekuens_pengumuman() -> void:
 			return
 		Global.bekukan_player_node(player, true)
 
-		# Berjalan maju menghampiri depan meja eksekutif Prof. Reza
 		var pos_depan_meja := Vector2(723.0, 588.0)
 		await Global.mainkan_animasi_masuk_player(player, pos_masuk, pos_depan_meja, "up", 1.05)
 		if not is_inside_tree():
@@ -142,12 +138,10 @@ func _mulai_sekuens_pengumuman() -> void:
 	if not is_inside_tree():
 		return
 
-	# 2. Kamera fokus halus ke Prof. Reza & meja direktur
 	await Global.kamera_pan_zoom(player, Vector2(723.0, 420.0), Vector2(1.02, 1.02), 0.68)
 	if not is_inside_tree():
 		return
 
-	# 3. Dialog sambutan + pengungkapan Tes Computational Thinking + kejutan prank sebelum sertifikat
 	if not await _dialog_hasil(
 		"Prof. Reza Auditzy",
 		"Selamat datang di ruanganku, {nama_mc}! Akhirnya kamu sampai juga di lantai terakhir dalam kondisi masih bernapas.",
@@ -167,7 +161,6 @@ func _mulai_sekuens_pengumuman() -> void:
 	):
 		return
 
-	# MC kaget ("OMAYGAT?!") + SFX lucu + kamera bergetar + lompatan kaget
 	Global.mainkan_sfx_id("comic_shock", -1.5)
 	Global.guncang_kamera_aktif(0.24, 7.5)
 	_mainkan_animasi_mc_kaget()
@@ -185,7 +178,6 @@ func _mulai_sekuens_pengumuman() -> void:
 	):
 		return
 
-	# Jeda dramatis & zoom tipis sebelum fake-out "satu ujian terakhir"
 	await get_tree().create_timer(0.22).timeout
 	if not is_inside_tree():
 		return
@@ -206,7 +198,7 @@ func _mulai_sekuens_pengumuman() -> void:
 	_mainkan_animasi_mc_gemetar()
 	if not await _dialog_hasil(
 		"MC",
-		"HAAAH?! Ujian apa lagi, Prof?! Jangan bilang aku disuruh benerin lift lagi atau ngepel satu gedung ini?!",
+		"HAAAH?! Ujian apa lagi, Prof?! Jangan bilang aku disuruh benerin kabel atau pintu rusak lagi atau ngepel satu gedung ini?!",
 		"prof"
 	):
 		return
@@ -223,16 +215,15 @@ func _mulai_sekuens_pengumuman() -> void:
 	):
 		return
 
-	# 4. Animasi kertas sertifikat terbang ke arah meja/Player
 	await _mainkan_animasi_lempar_sertifikat()
 	if not is_inside_tree():
 		return
 
-	# 5. Simpan skor sertifikat terakhir dan tampilkan UI Sertifikat Hasil CT
 	if certificate_ui and certificate_ui.has_method("tampilkan_sertifikat"):
 		var tgl_skrg: String = certificate_ui.format_tanggal_sekarang() if certificate_ui.has_method("format_tanggal_sekarang") else ""
 		var ada_skor: bool = ScoreManager.has_method("apakah_ada_skor_tercatat") and ScoreManager.apakah_ada_skor_tercatat()
 		var sudah_arsip: bool = ScoreManager.has_method("apakah_punya_sertifikat_tersimpan") and ScoreManager.apakah_punya_sertifikat_tersimpan()
+		Global.main_menu_sertifikat_diperbarui = sudah_arsip
 		if ada_skor or not sudah_arsip:
 			ScoreManager.simpan_sertifikat_terakhir(Global.get_player_name(), tgl_skrg, not ada_skor)
 		certificate_ui.tampilkan_sertifikat()
@@ -249,7 +240,6 @@ func _mulai_sekuens_pengumuman() -> void:
 		flying_cert.visible = false
 		flying_cert.modulate.a = 1.0
 
-	# 6. Dialog penutup & pembukaan kunci Lift di pojok kanan atas
 	if not await _dialog_hasil(
 		"Prof. Reza Auditzy",
 		"Nah, piagam itu sudah tercatat resmi di sistem pusat. Kalau mau lihat nilaimu lagi atau mau dipamerin ke cermin, hampiri saja mejaku kapan saja!",
@@ -302,7 +292,7 @@ func _dialog_hasil(speaker: String, teks: String, partner: String = "") -> bool:
 	await Global.jalankan_dialog_baris(speaker, teks, partner, true)
 	if not is_inside_tree():
 		return false
-	# Jalankan dialog baris melepas jeda cutscene saat ditutup, sehingga kita kunci ulang selama cutscene masih berjalan.
+	# Kunci ulang jeda cutscene karena jalankan_dialog_baris melepasnya saat tutup.
 	ScoreManager.set_jeda_cutscene(true)
 	return true
 
@@ -376,7 +366,6 @@ func _mainkan_animasi_lempar_sertifikat() -> void:
 		if not is_inside_tree():
 			return
 
-		# Efek squash & stretch saat kertas mendarat di depan Player
 		Global.mainkan_sfx_id("cert_land", -1.0)
 		cert_sprite.rotation = 0.0
 		cert_sprite.scale = Vector2(1.86, 1.17)
@@ -434,7 +423,6 @@ func _on_lift_interacted(_obj: Node) -> void:
 		prof_interact.set("interaction_enabled", false)
 	Global.bekukan_player_node(player, true)
 
-	# 1. Pintu geser Lift terbuka
 	if lift_door_left and lift_door_right:
 		Global.mainkan_sfx_id("door_sliding", -2.0)
 		var tw_open := create_tween().set_parallel(true)
@@ -446,7 +434,7 @@ func _on_lift_interacted(_obj: Node) -> void:
 		if not is_inside_tree():
 			return
 
-	# 2. Player berjalan masuk ke dalam kabin Lift (tepat di tengah x=1335.0; kompensasi offset sprite -3.65 -> 1338.65)
+	# Kompensasi offset sprite -3.65 agar player tepat di tengah kabin lift (x=1335.0).
 	if wall_lift_door:
 		wall_lift_door.set_deferred("disabled", true)
 	if player:
@@ -482,7 +470,6 @@ func _on_lift_interacted(_obj: Node) -> void:
 		if not is_inside_tree():
 			return
 
-	# 3. Pintu Lift menutup & suara Lift bergerak
 	if lift_door_left and lift_door_right:
 		Global.mainkan_sfx_id("door_sliding", -3.0)
 		var tw_close := create_tween().set_parallel(true)

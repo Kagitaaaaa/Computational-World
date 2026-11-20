@@ -3,13 +3,8 @@
 [ext_resource type="Script" path="res://scripts/DecompositionTreeUI.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/ui/panel_frame.png" id="2_frame"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/ui/title_plate.png" id="3_title"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/ui/btn_close.png" id="4_close"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/ui/btn_close_hover.png" id="5_close_h"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/ui/btn_close_pressed.png" id="6_close_p"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/ui/scanlines.png" id="7_scan"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/diagnosis/node_box_root_red.png" id="8_root_r"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/diagnosis/node_box_red.png" id="9_box_r"]
-[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_1/diagnosis/lamp_red.png" id="10_lamp_r"]
 [ext_resource type="FontFile" uid="uid://ddkxku1xhuqyk" path="res://assets/fonts/Pixeltype.ttf" id="11_font"]
 
 [node name="DecompositionTreeUI" type="CanvasLayer"]
@@ -36,22 +31,12 @@ patch_margin_top = 24
 patch_margin_right = 24
 patch_margin_bottom = 24
 
-[node name="Scanlines" type="TextureRect" parent="MainPanel"]
-texture_filter = 1
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 936.0
-offset_bottom = 552.0
-mouse_filter = 2
-texture = ExtResource("7_scan")
-stretch_mode = 1
-
 [node name="TitlePlate" type="NinePatchRect" parent="MainPanel"]
 texture_filter = 1
-offset_left = 210.0
-offset_top = 26.0
-offset_right = 750.0
-offset_bottom = 78.0
+offset_left = 240.0
+offset_top = 28.0
+offset_right = 720.0
+offset_bottom = 76.0
 texture = ExtResource("3_title")
 patch_margin_left = 16
 patch_margin_top = 16
@@ -60,260 +45,238 @@ patch_margin_bottom = 16
 
 [node name="LabelHeader" type="Label" parent="MainPanel/TitlePlate"]
 offset_left = 12.0
-offset_top = 6.0
-offset_right = 528.0
-offset_bottom = 48.0
+offset_top = 4.0
+offset_right = 468.0
+offset_bottom = 44.0
 theme_override_colors/font_color = Color(0.67, 0.95, 1, 1)
 theme_override_fonts/font = ExtResource("11_font")
-theme_override_font_sizes/font_size = 36
-text = "MONITOR DIAGNOSIS SISTEM LIFT"
+theme_override_font_sizes/font_size = 34
+text = "MONITOR SISTEM PINTU"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BtnClose" type="TextureButton" parent="MainPanel"]
-texture_filter = 1
-offset_left = 892.0
-offset_top = 28.0
-offset_right = 936.0
-offset_bottom = 72.0
-texture_normal = ExtResource("4_close")
-texture_pressed = ExtResource("6_close_p")
-texture_hover = ExtResource("5_close_h")
-
 [node name="TreeArea" type="Control" parent="MainPanel"]
-offset_left = 30.0
-offset_top = 86.0
-offset_right = 930.0
-offset_bottom = 500.0
+offset_left = 28.0
+offset_top = 92.0
+offset_right = 932.0
+offset_bottom = 468.0
 
 [node name="LineStemRoot" type="ColorRect" parent="MainPanel/TreeArea"]
-offset_left = 447.0
-offset_top = 104.0
-offset_right = 453.0
-offset_bottom = 148.0
+offset_left = 450.0
+offset_top = 92.0
+offset_right = 454.0
+offset_bottom = 122.0
 color = Color(0.23, 0.82, 0.94, 0.9)
 
 [node name="LineHoriz" type="ColorRect" parent="MainPanel/TreeArea"]
-offset_left = 148.0
-offset_top = 146.0
-offset_right = 752.0
-offset_bottom = 152.0
+offset_left = 150.0
+offset_top = 120.0
+offset_right = 754.0
+offset_bottom = 124.0
 color = Color(0.23, 0.82, 0.94, 0.85)
 
 [node name="LineDrop1" type="ColorRect" parent="MainPanel/TreeArea"]
-offset_left = 148.0
-offset_top = 148.0
+offset_left = 150.0
+offset_top = 122.0
 offset_right = 154.0
-offset_bottom = 196.0
+offset_bottom = 150.0
 color = Color(0.84, 0.22, 0.2, 1)
 
 [node name="LineDrop2" type="ColorRect" parent="MainPanel/TreeArea"]
-offset_left = 447.0
-offset_top = 148.0
-offset_right = 453.0
-offset_bottom = 196.0
+offset_left = 450.0
+offset_top = 122.0
+offset_right = 454.0
+offset_bottom = 150.0
 color = Color(0.84, 0.22, 0.2, 1)
 
 [node name="LineDrop3" type="ColorRect" parent="MainPanel/TreeArea"]
-offset_left = 746.0
-offset_top = 148.0
-offset_right = 752.0
-offset_bottom = 196.0
+offset_left = 750.0
+offset_top = 122.0
+offset_right = 754.0
+offset_bottom = 150.0
 color = Color(0.84, 0.22, 0.2, 1)
 
 [node name="RootNode" type="NinePatchRect" parent="MainPanel/TreeArea"]
 texture_filter = 1
-offset_left = 240.0
-offset_top = 8.0
-offset_right = 660.0
-offset_bottom = 106.0
+offset_left = 212.0
+offset_top = 4.0
+offset_right = 692.0
+offset_bottom = 92.0
 texture = ExtResource("8_root_r")
 patch_margin_left = 20
 patch_margin_top = 20
 patch_margin_right = 20
 patch_margin_bottom = 20
 
-[node name="LampRoot" type="TextureRect" parent="MainPanel/TreeArea/RootNode"]
-texture_filter = 1
-offset_left = 22.0
-offset_top = 25.0
-offset_right = 70.0
-offset_bottom = 73.0
-texture = ExtResource("10_lamp_r")
+[node name="LampRoot" type="Panel" parent="MainPanel/TreeArea/RootNode"]
+offset_left = 24.0
+offset_top = 32.0
+offset_right = 78.0
+offset_bottom = 56.0
+mouse_filter = 2
 
 [node name="LabelRootTitle" type="Label" parent="MainPanel/TreeArea/RootNode"]
-offset_left = 78.0
-offset_top = 14.0
-offset_right = 402.0
-offset_bottom = 54.0
+offset_left = 94.0
+offset_top = 12.0
+offset_right = 456.0
+offset_bottom = 50.0
 theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
 theme_override_fonts/font = ExtResource("11_font")
-theme_override_font_sizes/font_size = 40
-text = "[ LIFT MATI TOTAL ]"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 38
+text = "PINTU TERKUNCI"
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="LabelRootSub" type="Label" parent="MainPanel/TreeArea/RootNode"]
-offset_left = 78.0
-offset_top = 54.0
-offset_right = 402.0
-offset_bottom = 86.0
+offset_left = 236.0
+offset_top = 50.0
+offset_right = 456.0
+offset_bottom = 78.0
 theme_override_colors/font_color = Color(0.76, 0.88, 0.96, 1)
 theme_override_fonts/font = ExtResource("11_font")
 theme_override_font_sizes/font_size = 24
-text = "Status Perbaikan: 0 / 3 Tugas Selesai"
-horizontal_alignment = 1
+text = "0 / 3 AKTIF"
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Branch1" type="NinePatchRect" parent="MainPanel/TreeArea"]
 texture_filter = 1
-offset_left = 14.0
-offset_top = 192.0
-offset_right = 288.0
-offset_bottom = 398.0
+offset_left = 30.0
+offset_top = 150.0
+offset_right = 274.0
+offset_bottom = 366.0
 texture = ExtResource("9_box_r")
 patch_margin_left = 16
 patch_margin_top = 16
 patch_margin_right = 16
 patch_margin_bottom = 16
 
-[node name="Lamp" type="TextureRect" parent="MainPanel/TreeArea/Branch1"]
-texture_filter = 1
-offset_left = 113.0
-offset_top = 16.0
-offset_right = 161.0
-offset_bottom = 64.0
-texture = ExtResource("10_lamp_r")
+[node name="Lamp" type="Panel" parent="MainPanel/TreeArea/Branch1"]
+offset_left = 78.0
+offset_top = 52.0
+offset_right = 166.0
+offset_bottom = 74.0
+mouse_filter = 2
 
 [node name="LabelTitle" type="Label" parent="MainPanel/TreeArea/Branch1"]
-offset_left = 14.0
-offset_top = 68.0
-offset_right = 260.0
-offset_bottom = 128.0
+offset_left = 18.0
+offset_top = 88.0
+offset_right = 226.0
+offset_bottom = 120.0
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 theme_override_fonts/font = ExtResource("11_font")
-theme_override_font_sizes/font_size = 28
-text = "CABANG 1
-Pusat Listrik Mati"
+theme_override_font_sizes/font_size = 32
+text = "LISTRIK"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="LabelStatus" type="Label" parent="MainPanel/TreeArea/Branch1"]
-offset_left = 14.0
-offset_top = 132.0
-offset_right = 260.0
-offset_bottom = 194.0
+offset_left = 28.0
+offset_top = 160.0
+offset_right = 216.0
+offset_bottom = 192.0
 theme_override_colors/font_color = Color(1, 0.48, 0.45, 1)
 theme_override_fonts/font = ExtResource("11_font")
 theme_override_font_sizes/font_size = 22
-text = "STATUS: BELUM SELESAI [MERAH]
-Perbaiki Panel Listrik di dinding"
+text = "BELUM"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
 
 [node name="Branch2" type="NinePatchRect" parent="MainPanel/TreeArea"]
 texture_filter = 1
-offset_left = 313.0
-offset_top = 192.0
-offset_right = 587.0
-offset_bottom = 398.0
+offset_left = 330.0
+offset_top = 150.0
+offset_right = 574.0
+offset_bottom = 366.0
 texture = ExtResource("9_box_r")
 patch_margin_left = 16
 patch_margin_top = 16
 patch_margin_right = 16
 patch_margin_bottom = 16
 
-[node name="Lamp" type="TextureRect" parent="MainPanel/TreeArea/Branch2"]
-texture_filter = 1
-offset_left = 113.0
-offset_top = 16.0
-offset_right = 161.0
-offset_bottom = 64.0
-texture = ExtResource("10_lamp_r")
+[node name="Lamp" type="Panel" parent="MainPanel/TreeArea/Branch2"]
+offset_left = 78.0
+offset_top = 52.0
+offset_right = 166.0
+offset_bottom = 74.0
+mouse_filter = 2
 
 [node name="LabelTitle" type="Label" parent="MainPanel/TreeArea/Branch2"]
-offset_left = 14.0
-offset_top = 68.0
-offset_right = 260.0
-offset_bottom = 128.0
+offset_left = 18.0
+offset_top = 88.0
+offset_right = 226.0
+offset_bottom = 120.0
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 theme_override_fonts/font = ExtResource("11_font")
-theme_override_font_sizes/font_size = 28
-text = "CABANG 2
-Roda Gigi Katrol Rusak"
+theme_override_font_sizes/font_size = 32
+text = "KATROL"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="LabelStatus" type="Label" parent="MainPanel/TreeArea/Branch2"]
-offset_left = 14.0
-offset_top = 132.0
-offset_right = 260.0
-offset_bottom = 194.0
+offset_left = 28.0
+offset_top = 160.0
+offset_right = 216.0
+offset_bottom = 192.0
 theme_override_colors/font_color = Color(1, 0.48, 0.45, 1)
 theme_override_fonts/font = ExtResource("11_font")
 theme_override_font_sizes/font_size = 22
-text = "STATUS: BELUM SELESAI [MERAH]
-Ganti roda gigi berkarat di Mesin"
+text = "BELUM"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
 
 [node name="Branch3" type="NinePatchRect" parent="MainPanel/TreeArea"]
 texture_filter = 1
-offset_left = 612.0
-offset_top = 192.0
-offset_right = 886.0
-offset_bottom = 398.0
+offset_left = 630.0
+offset_top = 150.0
+offset_right = 874.0
+offset_bottom = 366.0
 texture = ExtResource("9_box_r")
 patch_margin_left = 16
 patch_margin_top = 16
 patch_margin_right = 16
 patch_margin_bottom = 16
 
-[node name="Lamp" type="TextureRect" parent="MainPanel/TreeArea/Branch3"]
-texture_filter = 1
-offset_left = 113.0
-offset_top = 16.0
-offset_right = 161.0
-offset_bottom = 64.0
-texture = ExtResource("10_lamp_r")
+[node name="Lamp" type="Panel" parent="MainPanel/TreeArea/Branch3"]
+offset_left = 78.0
+offset_top = 52.0
+offset_right = 166.0
+offset_bottom = 74.0
+mouse_filter = 2
 
 [node name="LabelTitle" type="Label" parent="MainPanel/TreeArea/Branch3"]
-offset_left = 14.0
-offset_top = 68.0
-offset_right = 260.0
-offset_bottom = 128.0
+offset_left = 18.0
+offset_top = 88.0
+offset_right = 226.0
+offset_bottom = 120.0
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 theme_override_fonts/font = ExtResource("11_font")
-theme_override_font_sizes/font_size = 28
-text = "CABANG 3
-Otorisasi Kartu Akses Terkunci"
+theme_override_font_sizes/font_size = 32
+text = "AKSES"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="LabelStatus" type="Label" parent="MainPanel/TreeArea/Branch3"]
-offset_left = 14.0
-offset_top = 132.0
-offset_right = 260.0
-offset_bottom = 194.0
+offset_left = 28.0
+offset_top = 160.0
+offset_right = 216.0
+offset_bottom = 192.0
 theme_override_colors/font_color = Color(1, 0.48, 0.45, 1)
 theme_override_fonts/font = ExtResource("11_font")
 theme_override_font_sizes/font_size = 22
-text = "STATUS: BELUM SELESAI [MERAH]
-Ambil Keycard di meja & Scan di Lift"
+text = "BELUM"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
 
 [node name="LabelFooter" type="Label" parent="MainPanel"]
-offset_left = 40.0
-offset_top = 504.0
-offset_right = 920.0
-offset_bottom = 550.0
+visible = false
+offset_left = 48.0
+offset_top = 482.0
+offset_right = 912.0
+offset_bottom = 532.0
 theme_override_colors/font_color = Color(0.68, 0.88, 0.98, 1)
 theme_override_fonts/font = ExtResource("11_font")
 theme_override_font_sizes/font_size = 26
-text = "PETUNJUK SISTEM: Selesaikan 3 perbaikan komponen di tiap ruangan agar lift aktif!"
+text = "URUTAN: BEBAS"
 horizontal_alignment = 1
 vertical_alignment = 1

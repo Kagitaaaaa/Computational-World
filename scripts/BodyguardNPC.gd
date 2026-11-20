@@ -60,7 +60,6 @@ func _on_interact() -> void:
 		_sedang_interaksi = false
 		return
 
-	# Task sudah selesai: ucapkan dialog perpisahan -> animasi menghilang -> buka pintu
 	Global.sedang_cutscene = true
 	ScoreManager.set_jeda_cutscene(true)
 	interaction_enabled = false
@@ -107,9 +106,7 @@ func hilang_secara_perlahan() -> void:
 	if is_inside_tree():
 		Global.mainkan_sfx_id("bodyguard_vanish", -1.0)
 		var tw := create_tween().set_parallel(true)
-		# Menghilang secara perlahan (smooth fade out modulate alpha)
 		tw.tween_property(self, "modulate:a", 0.0, 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		# Sedikit melayang ke atas 6px seolah larut/dissolve ke udara
 		tw.tween_property(self, "position:y", position.y - 6.0, 1.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		await tw.finished
 	else:

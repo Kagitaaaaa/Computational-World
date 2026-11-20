@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/bgm_main_menu.ogg-048b4c81dc802a2dadfbe3d00bf
 [params]
 
 loop=true
-loop_offset=0
-bpm=0
+loop_offset=20.2
+bpm=110
 beat_count=0
 bar_beats=4

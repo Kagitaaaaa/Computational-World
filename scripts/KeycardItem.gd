@@ -52,5 +52,5 @@ func _on_interact() -> void:
 		if not is_inside_tree():
 			return
 		await Global.jalankan_percakapan([
-			["Prof. Reza Auditzy", "Kartu Akses sudah berhasil kamu ambil! Sekarang kembali ke lorong dan gunakan pada Scanner di sebelah kanan pintu lift."]
+			["Prof. Reza Auditzy", "Kartu Akses sudah berhasil kamu ambil! Sekarang kembali ke lorong dan gunakan pada Scanner di sebelah kanan pintu utama."]
 		], p, true)

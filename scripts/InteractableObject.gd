@@ -42,9 +42,12 @@ func _tutup_popup_aktif() -> void:
 	pass
 
 func _format_prompt_dinamis(teks: String) -> String:
+	var nama_aksi := Global.ambil_nama_tombol("action")
 	if teks == "[Tekan F]":
 		return Global.format_prompt_aksi()
-	return teks.replace("[Tekan F]", Global.format_prompt_aksi())
+	var hasil := teks.replace("[Tekan F]", Global.format_prompt_aksi())
+	hasil = hasil.replace("[F]", "[%s]" % nama_aksi)
+	return hasil
 
 func _segarkan_teks_prompt() -> void:
 	if _prompt_label:
@@ -185,9 +188,9 @@ func _process(delta: float) -> void:
 	if not Global.boleh_interaksi():
 		return
 
-	if Input.is_action_just_pressed("action"):
+	if Global.apakah_aksi_ditekan_dunia():
 		if sedang_membuka_ui:
-			if Engine.get_process_frames() > _frame_buka_popup:
+			if Engine.get_process_frames() > _frame_buka_popup and not Global.apakah_tombol_mouse_kiri("action"):
 				_tutup_popup_aktif()
 		elif _apakah_interaksi_utama():
 			_on_interact()

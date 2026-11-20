@@ -16,6 +16,15 @@ const CONTROL_ACTIONS: Array[Dictionary] = [
 	{"action": "hint", "label": "HINT", "default_key": KEY_H},
 ]
 
+const MOUSE_BIND_BASE: int = 100000000
+const MOUSE_BUTTONS_ALLOWED: Array[int] = [
+	MOUSE_BUTTON_LEFT,
+	MOUSE_BUTTON_RIGHT,
+	MOUSE_BUTTON_MIDDLE,
+	MOUSE_BUTTON_XBUTTON1,
+	MOUSE_BUTTON_XBUTTON2,
+]
+
 const BUS_BGM := "BGM"
 const BUS_BGM_DUCK := "BGM_Duck"
 const BUS_AMBIENCE := "Ambience"
@@ -36,7 +45,13 @@ const AMB_TECH_HUM: AudioStream = preload("res://assets/audio/ambience/amb_tech_
 
 const SFX_LOOP_GEAR_SPIN: AudioStream = preload("res://assets/audio/sfx/puzzle/sfx_gear_spin_loop.ogg")
 
+const BGM_LOOP_OFFSETS: Dictionary = {
+	"res://assets/audio/bgm/bgm_main_menu.ogg": 20.2,
+	"res://assets/audio/bgm/bgm_prolog_lobby.ogg": 23.6,
+}
+
 const SFX_STREAMS: Dictionary = {
+	"splash_wok": preload("res://assets/audio/sfx/ui/sfx_splash_wok.wav"),
 	"ui_hover": preload("res://assets/audio/sfx/ui/sfx_ui_hover.wav"),
 	"ui_click": preload("res://assets/audio/sfx/ui/sfx_ui_click.wav"),
 	"ui_open": preload("res://assets/audio/sfx/ui/sfx_ui_open.wav"),
@@ -107,9 +122,11 @@ var sedang_cutscene: bool = false
 var _frame_tutup_dialog: int = -10
 var _frame_tutup_popup: int = -10
 var main_menu_intro_dari_credits: bool = false
+var main_menu_sertifikat_diperbarui: bool = false
+var startup_intro_sudah_diputar: bool = false
+var sedang_startup_splash: bool = false
 var lewati_tutorial: bool = false
 
-# Tutorial & Cutscene progress flags
 var tutorial_lorong_awal_done: bool = false
 var tutorial_lorong_lift_done: bool = false
 var tutorial_room1_listrik_done: bool = false
@@ -304,7 +321,11 @@ func _pastikan_loop_stream(stream: AudioStream) -> void:
 		wav.loop_begin = 0
 		wav.loop_end = int(wav.get_length() * wav.mix_rate)
 	elif stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = true
+		var ogg := stream as AudioStreamOggVorbis
+		ogg.loop = true
+		var rp: String = ogg.resource_path
+		if BGM_LOOP_OFFSETS.has(rp):
+			ogg.loop_offset = float(BGM_LOOP_OFFSETS[rp])
 
 func _bgm_aktif() -> AudioStreamPlayer:
 	return _bgm_a if _bgm_active_is_a else _bgm_b
@@ -329,6 +350,9 @@ func mainkan_bgm(stream: AudioStream = null, volume_db: float = -3.0, crossfade_
 	var aktif := _bgm_aktif()
 	var cadangan := _bgm_cadangan()
 	if aktif and aktif.stream == target_stream and aktif.playing:
+		# Jangan potong crossfade BGM yang sedang berjalan.
+		if _tween_bgm and _tween_bgm.is_running():
+			return
 		if not is_equal_approx(aktif.volume_db, volume_db):
 			var tw_vol := create_tween()
 			tw_vol.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
@@ -340,23 +364,49 @@ func mainkan_bgm(stream: AudioStream = null, volume_db: float = -3.0, crossfade_
 
 	_bgm_active_is_a = not _bgm_active_is_a
 	cadangan.stream = target_stream
+	var target_lin: float = db_to_linear(volume_db)
 	if crossfade_dur <= 0.0 or not aktif.playing:
 		aktif.stop()
-		cadangan.volume_db = volume_db if crossfade_dur <= 0.0 else -36.0
+		if crossfade_dur <= 0.0:
+			cadangan.volume_db = volume_db
+			cadangan.play()
+			return
+		cadangan.volume_linear = 0.0001
 		cadangan.play()
-		if crossfade_dur > 0.0:
-			_tween_bgm = create_tween()
-			_tween_bgm.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-			_tween_bgm.tween_property(cadangan, "volume_db", volume_db, minf(0.65, crossfade_dur)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		var dur_in := minf(1.2, crossfade_dur)
+		_tween_bgm = create_tween()
+		_tween_bgm.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		_tween_bgm.tween_method(
+			func(u: float) -> void:
+				if is_instance_valid(cadangan):
+					cadangan.volume_linear = maxf(0.0001, target_lin * sin(u * PI * 0.5)),
+			0.0, 1.0, dur_in
+		)
 		return
 
-	cadangan.volume_db = -36.0
-	cadangan.play()
-	_tween_bgm = create_tween().set_parallel(true)
+	# Equal-power crossfade (cos/sin) agar volume tidak turun di tengah transisi.
+	var old_player := aktif
+	var new_player := cadangan
+	var start_old_lin: float = db_to_linear(old_player.volume_db)
+	new_player.volume_linear = 0.0001
+	new_player.play()
+	_tween_bgm = create_tween()
 	_tween_bgm.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_tween_bgm.tween_property(aktif, "volume_db", -42.0, crossfade_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	_tween_bgm.tween_property(cadangan, "volume_db", volume_db, crossfade_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_tween_bgm.chain().tween_callback(aktif.stop)
+	_tween_bgm.tween_method(
+		func(u: float) -> void:
+			var ang := u * PI * 0.5
+			if is_instance_valid(old_player):
+				old_player.volume_linear = maxf(0.0001, start_old_lin * cos(ang))
+			if is_instance_valid(new_player):
+				new_player.volume_linear = maxf(0.0001, target_lin * sin(ang)),
+		0.0, 1.0, crossfade_dur
+	)
+	_tween_bgm.tween_callback(func() -> void:
+		if is_instance_valid(old_player):
+			old_player.stop()
+		if is_instance_valid(new_player):
+			new_player.volume_db = volume_db
+	)
 
 func hentikan_bgm(fade_dur: float = 0.4) -> void:
 	if _tween_bgm and _tween_bgm.is_running():
@@ -597,7 +647,8 @@ func _perbarui_audio_untuk_scene(scene_path: String) -> void:
 	if sp == "":
 		return
 	if sp.ends_with("main_menu.tscn"):
-		mainkan_bgm(BGM_MAIN_MENU, -3.0, 0.9)
+		if not sedang_startup_splash:
+			mainkan_bgm(BGM_MAIN_MENU, -3.0, 0.9)
 		hentikan_ambience(0.5)
 	elif sp.ends_with("prolog_scene.tscn"):
 		hentikan_bgm(0.2)
@@ -638,6 +689,15 @@ func simpan_pengaturan() -> void:
 		cfg.set_value("controls", act, int(_controls.get(act, int(item["default_key"]))))
 	cfg.save(PATH_PENGATURAN)
 
+static func encode_mouse_button(btn_index: int) -> int:
+	return MOUSE_BIND_BASE + btn_index
+
+static func is_mouse_binding(code: int) -> bool:
+	return code > MOUSE_BIND_BASE and (code - MOUSE_BIND_BASE) in MOUSE_BUTTONS_ALLOWED
+
+static func decode_mouse_button(code: int) -> int:
+	return code - MOUSE_BIND_BASE
+
 func _muat_pengaturan() -> void:
 	var cfg := ConfigFile.new()
 	var ok := cfg.load(PATH_PENGATURAN) == OK
@@ -648,25 +708,30 @@ func _muat_pengaturan() -> void:
 		var act: String = str(item["action"])
 		var def_key: int = int(item["default_key"])
 		var saved_key: int = int(cfg.get_value("controls", act, def_key)) if ok else def_key
-		if saved_key == KEY_NONE or saved_key == KEY_ESCAPE or saved_key == KEY_UNKNOWN:
+		if not is_mouse_binding(saved_key) and (saved_key <= 0 or saved_key == KEY_ESCAPE or saved_key == KEY_UNKNOWN or saved_key == KEY_META):
 			saved_key = def_key
 		_controls[act] = saved_key
 		_terapkan_tombol_ke_inputmap(act, saved_key)
 
-func _terapkan_tombol_ke_inputmap(action_name: String, physical_key: int) -> void:
+func _terapkan_tombol_ke_inputmap(action_name: String, binding_code: int) -> void:
 	if not InputMap.has_action(action_name):
 		InputMap.add_action(action_name)
 	var hapus: Array[InputEvent] = []
 	for ev in InputMap.action_get_events(action_name):
-		if ev == null or ev is InputEventKey:
+		if ev == null or ev is InputEventKey or ev is InputEventMouseButton:
 			hapus.append(ev)
 	for ev in hapus:
 		if ev != null:
 			InputMap.action_erase_event(action_name, ev)
-	var key_ev := InputEventKey.new()
-	key_ev.physical_keycode = physical_key as Key
-	key_ev.keycode = KEY_NONE
-	InputMap.action_add_event(action_name, key_ev)
+	if is_mouse_binding(binding_code):
+		var mouse_ev := InputEventMouseButton.new()
+		mouse_ev.button_index = decode_mouse_button(binding_code) as MouseButton
+		InputMap.action_add_event(action_name, mouse_ev)
+	else:
+		var key_ev := InputEventKey.new()
+		key_ev.physical_keycode = binding_code as Key
+		key_ev.keycode = KEY_NONE
+		InputMap.action_add_event(action_name, key_ev)
 
 func ambil_keycode_kontrol(action_name: String) -> int:
 	if _controls.has(action_name):
@@ -676,10 +741,45 @@ func ambil_keycode_kontrol(action_name: String) -> int:
 			return int(item["default_key"])
 	return KEY_NONE
 
+func apakah_tombol_mouse_kiri(action_name: String) -> bool:
+	return ambil_keycode_kontrol(action_name) == encode_mouse_button(MOUSE_BUTTON_LEFT)
+
+func apakah_klik_ui_hud_atau_tombol() -> bool:
+	var vp := get_viewport()
+	if vp == null:
+		return false
+	var hovered := vp.gui_get_hovered_control()
+	if hovered != null and is_instance_valid(hovered):
+		if hovered is BaseButton or hovered is LineEdit or hovered is TextEdit or hovered is Slider or hovered is ScrollBar:
+			return true
+	return false
+
+func apakah_aksi_ditekan_dunia() -> bool:
+	if not Input.is_action_just_pressed("action"):
+		return false
+	if apakah_tombol_mouse_kiri("action") and apakah_klik_ui_hud_atau_tombol():
+		return false
+	return true
+
+func apakah_event_tutup_ui_aksi(event: InputEvent, frame_buka: int) -> bool:
+	if Engine.get_process_frames() <= frame_buka:
+		return false
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		return false
+	return event.is_action_pressed("action", false)
+
 func ambil_nama_tombol(action_name: String) -> String:
 	return nama_keycode_singkat(ambil_keycode_kontrol(action_name))
 
 func nama_keycode_singkat(code: int) -> String:
+	if is_mouse_binding(code):
+		match decode_mouse_button(code):
+			MOUSE_BUTTON_LEFT: return "KLIK KIRI"
+			MOUSE_BUTTON_RIGHT: return "KLIK KANAN"
+			MOUSE_BUTTON_MIDDLE: return "KLIK TGH"
+			MOUSE_BUTTON_XBUTTON1: return "MOUSE 4"
+			MOUSE_BUTTON_XBUTTON2: return "MOUSE 5"
+			_: return "MOUSE"
 	match code:
 		KEY_SHIFT: return "SHIFT"
 		KEY_CTRL: return "CTRL"
@@ -688,10 +788,47 @@ func nama_keycode_singkat(code: int) -> String:
 		KEY_ENTER, KEY_KP_ENTER: return "ENTER"
 		KEY_TAB: return "TAB"
 		KEY_BACKSPACE: return "BKSP"
+		KEY_CAPSLOCK: return "CAPS"
+		KEY_INSERT: return "INS"
+		KEY_DELETE: return "DEL"
+		KEY_HOME: return "HOME"
+		KEY_END: return "END"
+		KEY_PAGEUP: return "PGUP"
+		KEY_PAGEDOWN: return "PGDN"
+		KEY_PRINT: return "PRTSC"
+		KEY_SCROLLLOCK: return "SCRLK"
+		KEY_PAUSE: return "PAUSE"
+		KEY_NUMLOCK: return "NUMLK"
 		KEY_UP: return "UP"
 		KEY_DOWN: return "DOWN"
 		KEY_LEFT: return "LEFT"
 		KEY_RIGHT: return "RIGHT"
+		KEY_KP_0: return "NUM 0"
+		KEY_KP_1: return "NUM 1"
+		KEY_KP_2: return "NUM 2"
+		KEY_KP_3: return "NUM 3"
+		KEY_KP_4: return "NUM 4"
+		KEY_KP_5: return "NUM 5"
+		KEY_KP_6: return "NUM 6"
+		KEY_KP_7: return "NUM 7"
+		KEY_KP_8: return "NUM 8"
+		KEY_KP_9: return "NUM 9"
+		KEY_KP_ADD: return "NUM +"
+		KEY_KP_SUBTRACT: return "NUM -"
+		KEY_KP_MULTIPLY: return "NUM *"
+		KEY_KP_DIVIDE: return "NUM /"
+		KEY_KP_PERIOD: return "NUM ."
+		KEY_MINUS: return "-"
+		KEY_EQUAL: return "="
+		KEY_BRACKETLEFT: return "["
+		KEY_BRACKETRIGHT: return "]"
+		KEY_BACKSLASH: return "\\"
+		KEY_SEMICOLON: return ";"
+		KEY_APOSTROPHE: return "'"
+		KEY_COMMA: return ","
+		KEY_PERIOD: return "."
+		KEY_SLASH: return "/"
+		KEY_QUOTELEFT: return "`"
 		_:
 			var s := OS.get_keycode_string(code as Key).strip_edges().to_upper()
 			return s if s != "" else "?"
@@ -699,7 +836,7 @@ func nama_keycode_singkat(code: int) -> String:
 func format_prompt_aksi() -> String:
 	return "[Tekan %s]" % ambil_nama_tombol("action")
 
-func ubah_tombol_kontrol(action_name: String, physical_key: int) -> Dictionary:
+func ubah_tombol_kontrol(action_name: String, binding_code: int) -> Dictionary:
 	var valid_action := false
 	for item in CONTROL_ACTIONS:
 		if str(item["action"]) == action_name:
@@ -707,24 +844,25 @@ func ubah_tombol_kontrol(action_name: String, physical_key: int) -> Dictionary:
 			break
 	if not valid_action:
 		return {"ok": false, "pesan": "Aksi tidak dikenal!"}
-	if physical_key in [KEY_NONE, KEY_UNKNOWN, KEY_ESCAPE, KEY_META, KEY_CAPSLOCK, KEY_PRINT, KEY_PAUSE]:
+	var valid_mouse := is_mouse_binding(binding_code)
+	if not valid_mouse and (binding_code <= 0 or binding_code in [KEY_NONE, KEY_UNKNOWN, KEY_ESCAPE, KEY_META]):
 		return {"ok": false, "pesan": "Tombol tersebut tidak dapat digunakan!"}
 
 	var old_key: int = ambil_keycode_kontrol(action_name)
-	if old_key == physical_key:
-		return {"ok": true, "swapped_label": "", "pesan": "Tombol tetap %s." % nama_keycode_singkat(physical_key)}
+	if old_key == binding_code:
+		return {"ok": true, "swapped_label": "", "pesan": "Tombol tetap %s." % nama_keycode_singkat(binding_code)}
 
 	var swapped_label := ""
 	for item in CONTROL_ACTIONS:
 		var other_act: String = str(item["action"])
-		if other_act != action_name and ambil_keycode_kontrol(other_act) == physical_key:
+		if other_act != action_name and ambil_keycode_kontrol(other_act) == binding_code:
 			_controls[other_act] = old_key
 			_terapkan_tombol_ke_inputmap(other_act, old_key)
 			swapped_label = str(item["label"])
 			break
 
-	_controls[action_name] = physical_key
-	_terapkan_tombol_ke_inputmap(action_name, physical_key)
+	_controls[action_name] = binding_code
+	_terapkan_tombol_ke_inputmap(action_name, binding_code)
 	simpan_pengaturan()
 	kontrol_berubah.emit()
 	if swapped_label != "":
@@ -733,7 +871,7 @@ func ubah_tombol_kontrol(action_name: String, physical_key: int) -> Dictionary:
 			"swapped_label": swapped_label,
 			"pesan": "Disimpan! Ditukar dengan %s." % swapped_label
 		}
-	return {"ok": true, "swapped_label": "", "pesan": "Kontrol diperbarui: %s" % nama_keycode_singkat(physical_key)}
+	return {"ok": true, "swapped_label": "", "pesan": "Kontrol diperbarui: %s" % nama_keycode_singkat(binding_code)}
 
 func reset_kontrol_default() -> void:
 	for item in CONTROL_ACTIONS:
@@ -778,6 +916,7 @@ func reset_progres_baru() -> void:
 	sedang_cutscene = false
 	_frame_tutup_dialog = -10
 	_frame_tutup_popup = -10
+	main_menu_sertifikat_diperbarui = false
 	lewati_tutorial = false
 	tutorial_lorong_awal_done = false
 	tutorial_lorong_lift_done = false

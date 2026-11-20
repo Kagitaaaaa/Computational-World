@@ -103,8 +103,7 @@ func _isi_data_sertifikat(pakai_arsip: bool = false) -> void:
 		var d: Dictionary = ringkasan.get(k, {}) as Dictionary
 		total_maks_terkumpul += int(d.get("poin_maks_terkumpul", 0))
 
-	# Hanya gunakan nilai 100/100 jika scene dibuka langsung sebagai pratinjau/debug
-	# tanpa satu pun stage Easy/Medium/Hard yang pernah ditempuh (total_maks_terkumpul == 0).
+	# Nilai 100/100 hanya untuk pratinjau debug saat belum ada stage yang ditempuh.
 	var mode_pratinjau: bool = (not pakai_arsip and total_maks_terkumpul <= 0)
 
 	for i in range(URUTAN_CABANG.size()):

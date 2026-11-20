@@ -1,6 +1,11 @@
 extends Control
 
+signal _startup_skip_triggered
+signal _startup_wait_done
+
 const SKY_PAN_START_Y: float = 1296.0
+const BUILDING_PAN_START_Y: float = -1372.0
+const STARTUP_SKIP_GRACE_MS: int = 180
 
 @onready var backdrop_pan: Control = $BackdropPan
 @onready var tombol_menu: Control = $TombolMenu
@@ -17,17 +22,30 @@ const SKY_PAN_START_Y: float = 1296.0
 @onready var popup_konfirmasi_timpa: Control = $Popups/PopupKonfirmasiTimpa
 @onready var certificate_ui: CanvasLayer = $CertificateUI
 
+@onready var startup_splash_layer: CanvasLayer = get_node_or_null("StartupSplashLayer")
+@onready var splash_bg: ColorRect = get_node_or_null("StartupSplashLayer/SplashOverlay/BgMalam")
+@onready var splash_content: Control = get_node_or_null("StartupSplashLayer/SplashOverlay/Center/ContentBox")
+@onready var rooftop_ambient: Control = get_node_or_null("BackdropPan/RooftopAmbient")
+@onready var street_intro_layer: Control = get_node_or_null("BackdropPan/BuildingIntroBG/StreetIntroLayer")
+
 var _popup_aktif: Control = null
 var _sertifikat_terbuka: bool = false
 var _sedang_intro: bool = false
+var _sedang_startup_intro: bool = false
+var _startup_skip_diminta: bool = false
+var _startup_start_ms: int = 0
 var _focus_kembali: Control = null
 var _tween_popup: Tween = null
 var _tween_intro: Tween = null
+var _tween_splash: Tween = null
+var _tween_reveal: Tween = null
 
 func _ready() -> void:
 	for p in [popup_keluar, popup_pengaturan, popup_tentang, popup_konfirmasi_timpa]:
 		if p:
 			p.visible = false
+	if startup_splash_layer:
+		startup_splash_layer.visible = false
 
 	_siapkan_popup_konfirmasi_timpa()
 
@@ -47,17 +65,48 @@ func _ready() -> void:
 
 	var punya_arsip: bool = _punya_sertifikat_tersimpan()
 	if Global.main_menu_intro_dari_credits:
+		var sertifikat_diperbarui: bool = Global.main_menu_sertifikat_diperbarui
 		Global.main_menu_intro_dari_credits = false
+		Global.main_menu_sertifikat_diperbarui = false
+		Global.startup_intro_sudah_diputar = true
+		Global.sedang_startup_splash = false
 		_sedang_intro = true
 		_atur_ui_interaktif(false)
 		_set_elemen_menu_tampil(false, 0.0)
 		if btn_certificate:
-			btn_certificate.visible = false
-			btn_certificate.modulate.a = 0.0
+			btn_certificate.visible = sertifikat_diperbarui and punya_arsip
+			btn_certificate.modulate = Color.WHITE if btn_certificate.visible else Color(1.0, 1.0, 1.0, 0.0)
 		if backdrop_pan:
 			backdrop_pan.position = Vector2(0.0, SKY_PAN_START_Y)
-		call_deferred("_mainkan_intro_dari_credits")
+		call_deferred("_mainkan_intro_dari_credits", sertifikat_diperbarui)
+	elif not Global.startup_intro_sudah_diputar:
+		Global.startup_intro_sudah_diputar = true
+		Global.sedang_startup_splash = true
+		_sedang_intro = true
+		_sedang_startup_intro = true
+		_startup_skip_diminta = false
+		_startup_start_ms = Time.get_ticks_msec()
+		_atur_ui_interaktif(false)
+		_set_elemen_menu_tampil(false, 0.0)
+		if btn_certificate:
+			btn_certificate.visible = punya_arsip
+			btn_certificate.modulate = Color.WHITE
+		if backdrop_pan:
+			backdrop_pan.position = Vector2(0.0, BUILDING_PAN_START_Y)
+		if startup_splash_layer:
+			startup_splash_layer.visible = true
+		if splash_bg:
+			splash_bg.visible = true
+			splash_bg.modulate.a = 1.0
+		if splash_content:
+			splash_content.visible = true
+			splash_content.modulate.a = 0.0
+			splash_content.scale = Vector2(0.93, 0.93)
+		if rooftop_ambient and rooftop_ambient.has_method("hentikan_ambient"):
+			rooftop_ambient.hentikan_ambient()
+		call_deferred("_mainkan_startup_intro")
 	else:
+		Global.sedang_startup_splash = false
 		if backdrop_pan:
 			backdrop_pan.position = Vector2.ZERO
 		if btn_certificate:
@@ -65,8 +114,16 @@ func _ready() -> void:
 			btn_certificate.modulate.a = 1.0
 		_set_elemen_menu_tampil(true, 1.0)
 		_atur_ui_interaktif(true)
+		if rooftop_ambient and rooftop_ambient.has_method("mulai_ambient"):
+			rooftop_ambient.mulai_ambient()
 		if start:
 			start.grab_focus()
+
+func _exit_tree() -> void:
+	Global.sedang_startup_splash = false
+	for tw in [_tween_popup, _tween_intro, _tween_splash, _tween_reveal]:
+		if tw and tw.is_running():
+			tw.kill()
 
 func _punya_sertifikat_tersimpan() -> bool:
 	return ScoreManager.has_method("apakah_punya_sertifikat_tersimpan") and ScoreManager.apakah_punya_sertifikat_tersimpan()
@@ -107,17 +164,159 @@ func _atur_ui_interaktif(aktif: bool) -> void:
 			btn.mouse_filter = mode_mouse
 			btn.focus_mode = mode_focus
 
-func _mainkan_intro_dari_credits() -> void:
+func _tunggu_startup_skip(durasi: float) -> void:
+	if _startup_skip_diminta or durasi <= 0.0 or not is_inside_tree():
+		return
+	var timer := Timer.new()
+	timer.one_shot = true
+	timer.wait_time = durasi
+	add_child(timer)
+
+	var selesai := {"flag": false}
+	var cb := func() -> void:
+		if selesai["flag"]:
+			return
+		selesai["flag"] = true
+		_startup_wait_done.emit()
+	timer.timeout.connect(cb, CONNECT_ONE_SHOT)
+	_startup_skip_triggered.connect(cb, CONNECT_ONE_SHOT)
+	timer.start()
+
+	await _startup_wait_done
+	if is_instance_valid(timer):
+		if timer.timeout.is_connected(cb):
+			timer.timeout.disconnect(cb)
+		timer.queue_free()
+	if _startup_skip_triggered.is_connected(cb):
+		_startup_skip_triggered.disconnect(cb)
+
+func _mainkan_startup_intro() -> void:
+	if not is_inside_tree() or _startup_skip_diminta:
+		return
+
+	await get_tree().process_frame
+	if not is_inside_tree() or _startup_skip_diminta:
+		return
+
+	if splash_content:
+		splash_content.pivot_offset = splash_content.size * 0.5
+		splash_content.scale = Vector2(0.93, 0.93)
+		splash_content.modulate.a = 0.0
+
+	Global.mainkan_ui_sfx("splash_wok", -1.5)
+	if _tween_splash and _tween_splash.is_running():
+		_tween_splash.kill()
+	_tween_splash = create_tween().set_parallel(true)
+	if splash_content:
+		_tween_splash.tween_property(splash_content, "modulate:a", 1.0, 0.36).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_tween_splash.tween_property(splash_content, "scale", Vector2.ONE, 0.40).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await _tunggu_startup_skip(1.18)
+	if not is_inside_tree() or _startup_skip_diminta:
+		return
+
+	if _tween_splash and _tween_splash.is_running():
+		_tween_splash.kill()
+	_tween_splash = create_tween().set_parallel(true)
+	if splash_content:
+		_tween_splash.tween_property(splash_content, "modulate:a", 0.0, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_tween_splash.tween_property(splash_content, "scale", Vector2(1.03, 1.03), 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	await _tunggu_startup_skip(0.36)
+	if not is_inside_tree() or _startup_skip_diminta:
+		return
+
+	Global.sedang_startup_splash = false
+	Global.mainkan_bgm(Global.BGM_MAIN_MENU, -3.0, 1.2)
+
+	if backdrop_pan:
+		backdrop_pan.position = Vector2(0.0, BUILDING_PAN_START_Y)
+	if street_intro_layer and street_intro_layer.has_method("mulai_adegan_jalan"):
+		street_intro_layer.mulai_adegan_jalan()
+
+	if _tween_splash and _tween_splash.is_running():
+		_tween_splash.kill()
+	_tween_splash = create_tween()
+	if splash_bg:
+		_tween_splash.tween_property(splash_bg, "modulate:a", 0.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	await _tunggu_startup_skip(1.25)
+	if not is_inside_tree() or _startup_skip_diminta:
+		return
+
+	if startup_splash_layer:
+		startup_splash_layer.visible = false
+
+	if backdrop_pan:
+		if _tween_intro and _tween_intro.is_running():
+			_tween_intro.kill()
+		_tween_intro = create_tween()
+		_tween_intro.tween_property(backdrop_pan, "position:y", 0.0, 2.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+	await _tunggu_startup_skip(2.05)
+	if not is_inside_tree() or _startup_skip_diminta:
+		return
+
+	_set_elemen_menu_tampil(true, 0.0)
+	if _tween_reveal and _tween_reveal.is_running():
+		_tween_reveal.kill()
+	_tween_reveal = create_tween().set_parallel(true)
+	for node in [tombol_menu, tittle, start]:
+		if node:
+			_tween_reveal.tween_property(node, "modulate:a", 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	await _tunggu_startup_skip(0.64)
+	if not is_inside_tree() or _startup_skip_diminta:
+		return
+
+	_selesaikan_startup_intro()
+
+func _lewati_startup_intro() -> void:
+	if not _sedang_startup_intro or _startup_skip_diminta:
+		return
+	_startup_skip_diminta = true
+	Global.mainkan_ui_sfx("ui_click", -5.0, 0.03)
+	_startup_skip_triggered.emit()
+	_selesaikan_startup_intro()
+
+func _selesaikan_startup_intro() -> void:
+	for tw in [_tween_splash, _tween_intro, _tween_reveal]:
+		if tw and tw.is_running():
+			tw.kill()
+
+	_sedang_startup_intro = false
+	_sedang_intro = false
+	Global.sedang_startup_splash = false
+	Global.mainkan_bgm(Global.BGM_MAIN_MENU, -3.0, 0.75)
+
+	if startup_splash_layer:
+		startup_splash_layer.visible = false
+	if street_intro_layer and street_intro_layer.has_method("hentikan_adegan_jalan"):
+		street_intro_layer.hentikan_adegan_jalan()
+	if backdrop_pan:
+		backdrop_pan.position = Vector2.ZERO
+	if btn_certificate:
+		btn_certificate.visible = _punya_sertifikat_tersimpan()
+		btn_certificate.modulate = Color.WHITE
+		btn_certificate.scale = Vector2.ONE
+
+	_set_elemen_menu_tampil(true, 1.0)
+	_atur_ui_interaktif(true)
+	if rooftop_ambient and rooftop_ambient.has_method("mulai_ambient"):
+		rooftop_ambient.mulai_ambient()
+	if start:
+		start.grab_focus()
+
+func _mainkan_intro_dari_credits(sertifikat_diperbarui: bool = false) -> void:
 	if not is_inside_tree():
 		return
 	_sedang_intro = true
 	_atur_ui_interaktif(false)
 	_set_elemen_menu_tampil(false, 0.0)
+	var punya_arsip: bool = _punya_sertifikat_tersimpan()
 	if btn_certificate:
-		btn_certificate.visible = false
-		btn_certificate.modulate.a = 0.0
+		btn_certificate.visible = sertifikat_diperbarui and punya_arsip
+		btn_certificate.modulate = Color.WHITE if btn_certificate.visible else Color(1.0, 1.0, 1.0, 0.0)
+		btn_certificate.scale = Vector2.ONE
 
-	# 1. Turun perlahan dari langit malam ke pemandangan rooftop BG Menu
 	if backdrop_pan:
 		backdrop_pan.position = Vector2(0.0, SKY_PAN_START_Y)
 		if _tween_intro and _tween_intro.is_running():
@@ -132,7 +331,6 @@ func _mainkan_intro_dari_credits() -> void:
 	if not is_inside_tree():
 		return
 
-	# 2. Tombol-tombol awal Main Menu kembali muncul terlebih dahulu (tanpa tombol sertifikat dulu)
 	_set_elemen_menu_tampil(true, 0.0)
 	_tween_intro = create_tween().set_parallel(true)
 	for node in [tombol_menu, tittle, start]:
@@ -142,45 +340,82 @@ func _mainkan_intro_dari_credits() -> void:
 	if not is_inside_tree():
 		return
 
-	# 3. Setelah selesai sampai Room Hasil, baru tombol Sertifikat fade-in lalu MC menjelaskan fungsinya
-	if _punya_sertifikat_tersimpan():
+	if punya_arsip:
 		await get_tree().create_timer(0.35).timeout
 		if not is_inside_tree():
 			return
 
 		if btn_certificate:
-			btn_certificate.visible = true
-			btn_certificate.modulate.a = 0.0
 			await get_tree().process_frame
 			if not is_inside_tree():
 				return
 			btn_certificate.pivot_offset = btn_certificate.size * 0.5
-			btn_certificate.scale = Vector2(0.65, 0.65)
-			Global.mainkan_ui_sfx("ui_hint", -2.5)
-			var tw_cert := create_tween().set_parallel(true)
-			tw_cert.tween_property(btn_certificate, "modulate:a", 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-			tw_cert.tween_property(btn_certificate, "scale", Vector2.ONE, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			await tw_cert.finished
-			if not is_inside_tree():
-				return
+			if sertifikat_diperbarui:
+				btn_certificate.visible = true
+				btn_certificate.modulate = Color.WHITE
+				btn_certificate.scale = Vector2.ONE
+				Global.mainkan_ui_sfx("ui_hint", -2.5)
+				var tw_glow := create_tween()
+				for i in range(2):
+					tw_glow.tween_property(btn_certificate, "modulate", Color(2.25, 1.98, 1.18, 1.0), 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+					tw_glow.parallel().tween_property(btn_certificate, "scale", Vector2(1.13, 1.13), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+					tw_glow.tween_property(btn_certificate, "modulate", Color.WHITE, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+					tw_glow.parallel().tween_property(btn_certificate, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				await tw_glow.finished
+				if not is_inside_tree():
+					return
+			else:
+				btn_certificate.visible = true
+				btn_certificate.modulate = Color(1.0, 1.0, 1.0, 0.0)
+				btn_certificate.scale = Vector2(0.65, 0.65)
+				Global.mainkan_ui_sfx("ui_hint", -2.5)
+				var tw_cert := create_tween().set_parallel(true)
+				tw_cert.tween_property(btn_certificate, "modulate:a", 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				tw_cert.tween_property(btn_certificate, "scale", Vector2.ONE, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				await tw_cert.finished
+				if not is_inside_tree():
+					return
 
 		await get_tree().create_timer(0.22).timeout
 		if not is_inside_tree():
 			return
 
-		await Global.jalankan_percakapan([
-			["MC", "Eh, lihat di pojok kiri atas sebelah tombol Info! Ada tombol Sertifikat baru yang muncul."],
-			["MC", "Tombol bergambar kertas itu buat melihat kembali Sertifikat Computational Thinking punyaku kapan saja langsung dari menu utama."],
-		], null, false, "")
+		if sertifikat_diperbarui:
+			await Global.jalankan_percakapan([
+				["MC", "Sip! Sertifikat hasil ujian terbaruku sudah diperbarui di tombol pojok kiri atas."],
+				["MC", "Kalau mau melihat nilai terbaruku, tinggal klik tombol Sertifikat bergambar kertas itu kapan saja!"],
+			], null, false, "")
+		else:
+			await Global.jalankan_percakapan([
+				["MC", "Eh, lihat di pojok kiri atas sebelah tombol Info! Ada tombol Sertifikat baru yang muncul."],
+				["MC", "Tombol bergambar kertas itu buat melihat kembali Sertifikat Computational Thinking punyaku kapan saja langsung dari menu utama."],
+			], null, false, "")
 		if not is_inside_tree():
 			return
 
 	_sedang_intro = false
 	_atur_ui_interaktif(true)
+	if rooftop_ambient and rooftop_ambient.has_method("mulai_ambient"):
+		rooftop_ambient.mulai_ambient()
 	if start:
 		start.grab_focus()
 
 func _input(event: InputEvent) -> void:
+	if _sedang_startup_intro:
+		if Time.get_ticks_msec() - _startup_start_ms < STARTUP_SKIP_GRACE_MS:
+			return
+		var tekan_skip := false
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			tekan_skip = true
+		elif event is InputEventScreenTouch and event.pressed:
+			tekan_skip = true
+		elif event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
+				tekan_skip = true
+		if tekan_skip:
+			get_viewport().set_input_as_handled()
+			_lewati_startup_intro()
+		return
 	if _sedang_intro or Global.apakah_dialog_aktif():
 		return
 	if _popup_aktif == popup_pengaturan and popup_pengaturan and popup_pengaturan.has_method("sedang_menunggu_tombol") and popup_pengaturan.sedang_menunggu_tombol():

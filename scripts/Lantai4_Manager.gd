@@ -125,7 +125,6 @@ func _on_algorithm_solved() -> void:
 	else:
 		_on_bodyguard_departed()
 
-	# Kembalikan kemampuan bergerak ke player agar bisa menghampiri Bodyguard
 	Global.sedang_cutscene = false
 	ScoreManager.set_jeda_cutscene(false)
 	var player := get_node_or_null("Player") as CharacterBody2D
