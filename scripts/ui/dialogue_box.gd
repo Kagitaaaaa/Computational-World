@@ -75,6 +75,8 @@ const COLOR_DIMMED: Color = Color(0.42, 0.42, 0.46, 1.0)
 const OFFSET_TOP_NORMAL: float = -195.0
 const OFFSET_BOTTOM_NORMAL: float = -15.0
 const VOICE_BLIP_INTERVAL: float = 0.056
+const BASE_SECONDS_PER_STEP: float = 0.02
+const BASE_SECONDS_PER_PAUSE: float = 0.25
 
 var _sedang_tampil: bool = false
 var _sedang_mengetik: bool = false
@@ -82,6 +84,19 @@ var _input_terjeda: bool = false
 var _waktu_indikator: float = 0.0
 var _tween_anim: Tween = null
 var _callback_tutup: Callable = Callable()
+
+var _auto_aktif: bool = false
+var _speed_2x_aktif: bool = false
+var _auto_timer: float = 0.0
+var _teks_panjang_aktif: int = 0
+var _control_bar: HBoxContainer = null
+var _btn_speed: Button = null
+var _btn_auto: Button = null
+var _btn_skip: Button = null
+var _sb_ctrl_normal: StyleBoxFlat = null
+var _sb_ctrl_hover: StyleBoxFlat = null
+var _sb_ctrl_active: StyleBoxFlat = null
+var _sb_ctrl_disabled: StyleBoxFlat = null
 
 var _left_char: String = ""
 var _right_char: String = ""
@@ -138,6 +153,201 @@ func _ready() -> void:
 		dialogue_label.spoke.connect(_on_dialogue_spoke)
 
 	_siapkan_wadah_pilihan()
+	_siapkan_bar_kontrol()
+
+func _siapkan_bar_kontrol() -> void:
+	_sb_ctrl_normal = StyleBoxFlat.new()
+	_sb_ctrl_normal.bg_color = Color(0.05, 0.06, 0.09, 0.90)
+	_sb_ctrl_normal.border_color = Color(0.84, 0.84, 0.88, 0.95)
+	_sb_ctrl_normal.set_border_width_all(3)
+	_sb_ctrl_normal.set_corner_radius_all(2)
+	_sb_ctrl_normal.content_margin_left = 14.0
+	_sb_ctrl_normal.content_margin_right = 14.0
+	_sb_ctrl_normal.content_margin_top = 6.0
+	_sb_ctrl_normal.content_margin_bottom = 6.0
+
+	_sb_ctrl_hover = StyleBoxFlat.new()
+	_sb_ctrl_hover.bg_color = Color(0.16, 0.13, 0.05, 0.96)
+	_sb_ctrl_hover.border_color = Color(1.0, 0.86, 0.28, 1.0)
+	_sb_ctrl_hover.set_border_width_all(3)
+	_sb_ctrl_hover.set_corner_radius_all(2)
+	_sb_ctrl_hover.content_margin_left = 14.0
+	_sb_ctrl_hover.content_margin_right = 14.0
+	_sb_ctrl_hover.content_margin_top = 6.0
+	_sb_ctrl_hover.content_margin_bottom = 6.0
+
+	_sb_ctrl_active = StyleBoxFlat.new()
+	_sb_ctrl_active.bg_color = Color(0.98, 0.80, 0.18, 0.98)
+	_sb_ctrl_active.border_color = Color(0.31, 0.17, 0.01, 1.0)
+	_sb_ctrl_active.set_border_width_all(3)
+	_sb_ctrl_active.set_corner_radius_all(2)
+	_sb_ctrl_active.content_margin_left = 14.0
+	_sb_ctrl_active.content_margin_right = 14.0
+	_sb_ctrl_active.content_margin_top = 6.0
+	_sb_ctrl_active.content_margin_bottom = 6.0
+
+	_sb_ctrl_disabled = StyleBoxFlat.new()
+	_sb_ctrl_disabled.bg_color = Color(0.06, 0.06, 0.08, 0.48)
+	_sb_ctrl_disabled.border_color = Color(0.45, 0.45, 0.50, 0.45)
+	_sb_ctrl_disabled.set_border_width_all(3)
+	_sb_ctrl_disabled.set_corner_radius_all(2)
+	_sb_ctrl_disabled.content_margin_left = 14.0
+	_sb_ctrl_disabled.content_margin_right = 14.0
+	_sb_ctrl_disabled.content_margin_top = 6.0
+	_sb_ctrl_disabled.content_margin_bottom = 6.0
+
+	_control_bar = HBoxContainer.new()
+	_control_bar.name = "DialogueControlBar"
+	_control_bar.anchor_left = 1.0
+	_control_bar.anchor_right = 1.0
+	_control_bar.anchor_top = 0.0
+	_control_bar.anchor_bottom = 0.0
+	_control_bar.offset_left = -388.0
+	_control_bar.offset_top = 18.0
+	_control_bar.offset_right = -22.0
+	_control_bar.offset_bottom = 64.0
+	_control_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_control_bar.alignment = BoxContainer.ALIGNMENT_END
+	_control_bar.add_theme_constant_override("separation", 10)
+	_control_bar.visible = false
+	add_child(_control_bar)
+
+	_btn_speed = _buat_tombol_kontrol("BtnSpeed2X", "2X", Vector2(78, 42))
+	_btn_speed.pressed.connect(_on_btn_speed_pressed)
+	_control_bar.add_child(_btn_speed)
+
+	_btn_auto = _buat_tombol_kontrol("BtnAuto", "AUTO", Vector2(96, 42))
+	_btn_auto.pressed.connect(_on_btn_auto_pressed)
+	_control_bar.add_child(_btn_auto)
+
+	_btn_skip = _buat_tombol_kontrol("BtnSkipDialog", "SKIP >>", Vector2(118, 42))
+	_btn_skip.pressed.connect(_on_btn_skip_pressed)
+	_control_bar.add_child(_btn_skip)
+
+	_perbarui_tampilan_bar_kontrol()
+
+func _buat_tombol_kontrol(nama: String, teks: String, min_sz: Vector2) -> Button:
+	var btn := Button.new()
+	btn.name = nama
+	btn.text = teks
+	btn.custom_minimum_size = min_sz
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.add_theme_font_override("font", FONT_PIXEL)
+	btn.add_theme_font_size_override("font_size", 28)
+	btn.add_theme_stylebox_override("focus", _sb_choice_empty)
+	btn.add_to_group("dialog_passthrough_button")
+	return btn
+
+func _terapkan_gaya_tombol_kontrol(btn: Button, aktif: bool, nonaktif: bool = false) -> void:
+	if btn == null:
+		return
+	btn.disabled = nonaktif
+	if nonaktif:
+		btn.add_theme_stylebox_override("normal", _sb_ctrl_disabled)
+		btn.add_theme_stylebox_override("hover", _sb_ctrl_disabled)
+		btn.add_theme_stylebox_override("pressed", _sb_ctrl_disabled)
+		btn.add_theme_stylebox_override("disabled", _sb_ctrl_disabled)
+		btn.add_theme_color_override("font_color", Color(0.62, 0.62, 0.66, 0.55))
+		btn.add_theme_color_override("font_disabled_color", Color(0.62, 0.62, 0.66, 0.55))
+	elif aktif:
+		btn.add_theme_stylebox_override("normal", _sb_ctrl_active)
+		btn.add_theme_stylebox_override("hover", _sb_ctrl_active)
+		btn.add_theme_stylebox_override("pressed", _sb_ctrl_active)
+		btn.add_theme_color_override("font_color", Color(0.18, 0.10, 0.01, 1.0))
+		btn.add_theme_color_override("font_hover_color", Color(0.18, 0.10, 0.01, 1.0))
+		btn.add_theme_color_override("font_pressed_color", Color(0.12, 0.06, 0.0, 1.0))
+	else:
+		btn.add_theme_stylebox_override("normal", _sb_ctrl_normal)
+		btn.add_theme_stylebox_override("hover", _sb_ctrl_hover)
+		btn.add_theme_stylebox_override("pressed", _sb_ctrl_active)
+		btn.add_theme_color_override("font_color", Color(0.96, 0.96, 0.98, 1.0))
+		btn.add_theme_color_override("font_hover_color", Color(1.0, 0.92, 0.48, 1.0))
+		btn.add_theme_color_override("font_pressed_color", Color(0.18, 0.10, 0.01, 1.0))
+
+func _perbarui_tampilan_bar_kontrol() -> void:
+	if _control_bar:
+		_control_bar.visible = _sedang_tampil and not _input_terjeda
+	if _btn_speed:
+		_btn_speed.text = "2X ON" if _speed_2x_aktif else "2X"
+		_terapkan_gaya_tombol_kontrol(_btn_speed, _speed_2x_aktif, false)
+	if _btn_auto:
+		_btn_auto.text = "AUTO ON" if _auto_aktif else "AUTO"
+		_terapkan_gaya_tombol_kontrol(_btn_auto, _auto_aktif, _menunggu_pilihan)
+	if _btn_skip:
+		_btn_skip.text = "SKIP >>"
+		_terapkan_gaya_tombol_kontrol(_btn_skip, false, _menunggu_pilihan)
+
+func _terapkan_kecepatan_ketik() -> void:
+	if dialogue_label == null:
+		return
+	var mult: float = 0.45 if _speed_2x_aktif else 1.0
+	dialogue_label.seconds_per_step = BASE_SECONDS_PER_STEP * mult
+	dialogue_label.seconds_per_pause_step = BASE_SECONDS_PER_PAUSE * mult
+
+func _hitung_jeda_auto() -> float:
+	var dasar: float = clampf(0.85 + float(_teks_panjang_aktif) * 0.012, 1.05, 2.2)
+	return dasar * (0.5 if _speed_2x_aktif else 1.0)
+
+func _on_btn_speed_pressed() -> void:
+	if not _sedang_tampil or _input_terjeda:
+		return
+	_speed_2x_aktif = not _speed_2x_aktif
+	Global.mainkan_ui_sfx("ui_click", -4.0, 0.04)
+	_terapkan_kecepatan_ketik()
+	if _auto_aktif and not _sedang_mengetik and not _menunggu_pilihan:
+		_auto_timer = minf(_auto_timer, _hitung_jeda_auto())
+	_perbarui_tampilan_bar_kontrol()
+
+func _on_btn_auto_pressed() -> void:
+	if not _sedang_tampil or _input_terjeda or _menunggu_pilihan:
+		return
+	_auto_aktif = not _auto_aktif
+	Global.mainkan_ui_sfx("ui_click", -4.0, 0.04)
+	if _auto_aktif and not _sedang_mengetik:
+		_auto_timer = _hitung_jeda_auto()
+	else:
+		_auto_timer = 0.0
+	_perbarui_tampilan_bar_kontrol()
+
+func _on_btn_skip_pressed() -> void:
+	if not _sedang_tampil or _input_terjeda or _menunggu_pilihan:
+		return
+	Global.mainkan_ui_sfx("ui_click", -4.0, 0.03)
+	if Global.has_method("minta_skip_dialog"):
+		Global.minta_skip_dialog()
+	else:
+		tutup_dialog_cepat_skip()
+
+func tutup_dialog_cepat_skip() -> void:
+	if not _sedang_tampil:
+		return
+	_sedang_tampil = false
+	_sedang_mengetik = false
+	_auto_timer = 0.0
+	_menunggu_pilihan = false
+	_pilihan_tampil = false
+	_daftar_pilihan_aktif.clear()
+	if dialogue_label:
+		dialogue_label.is_typing = false
+	if voice_player and voice_player.playing:
+		voice_player.stop()
+	if _tween_anim and _tween_anim.is_running():
+		_tween_anim.kill()
+	if _choice_box:
+		_choice_box.visible = false
+	if label_indikator:
+		label_indikator.visible = false
+	if _control_bar:
+		_control_bar.visible = false
+	if modal_blocker:
+		modal_blocker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false
+	if _callback_tutup.is_valid():
+		var cb: Callable = _callback_tutup
+		_callback_tutup = Callable()
+		cb.call()
+	dialog_ditutup.emit()
 
 func _siapkan_wadah_pilihan() -> void:
 	_sb_choice_normal = StyleBoxFlat.new()
@@ -259,9 +469,15 @@ func _process(delta: float) -> void:
 		_waktu_indikator += dt * 4.0
 		label_indikator.modulate.a = 0.4 + 0.6 * (0.5 + 0.5 * sin(_waktu_indikator))
 
+	if _auto_aktif and not _sedang_mengetik and not _menunggu_pilihan:
+		_auto_timer -= dt
+		if _auto_timer <= 0.0:
+			tutup_dialog()
+
 func _on_started_typing() -> void:
 	_sedang_mengetik = true
 	_voice_cooldown = 0.0
+	_auto_timer = 0.0
 	if label_indikator:
 		label_indikator.visible = false
 	if _choice_box:
@@ -273,10 +489,14 @@ func _on_finished_typing() -> void:
 	if _menunggu_pilihan and not _daftar_pilihan_aktif.is_empty():
 		if label_indikator:
 			label_indikator.visible = false
+		_auto_timer = 0.0
 		_bangun_tombol_pilihan()
 	else:
 		if label_indikator:
 			label_indikator.visible = true
+		if _auto_aktif:
+			_auto_timer = _hitung_jeda_auto()
+	_perbarui_tampilan_bar_kontrol()
 	dialog_selesai_ketik.emit()
 
 func _on_dialogue_spoke(letter: String, _letter_index: int, _speed: float) -> void:
@@ -286,7 +506,7 @@ func _on_dialogue_spoke(letter: String, _letter_index: int, _speed: float) -> vo
 		return
 	if _voice_cooldown <= 0.0:
 		_mainkan_blip_suara()
-		_voice_cooldown = VOICE_BLIP_INTERVAL
+		_voice_cooldown = VOICE_BLIP_INTERVAL * (0.65 if _speed_2x_aktif else 1.0)
 
 func _mainkan_blip_suara() -> void:
 	if voice_player == null:
@@ -320,11 +540,13 @@ func set_input_terjeda(terjeda: bool) -> void:
 		dialogue_label.process_mode = Node.PROCESS_MODE_DISABLED if terjeda else Node.PROCESS_MODE_INHERIT
 	if terjeda and voice_player and voice_player.playing:
 		voice_player.stop()
+	_perbarui_tampilan_bar_kontrol()
 
 func tutup_dialog_paksa() -> void:
 	var sempat_tampil := _sedang_tampil or visible
 	_sedang_tampil = false
 	_sedang_mengetik = false
+	_auto_timer = 0.0
 	_input_terjeda = false
 	_menunggu_pilihan = false
 	_pilihan_tampil = false
@@ -341,6 +563,8 @@ func tutup_dialog_paksa() -> void:
 		_choice_box.visible = false
 	if label_indikator:
 		label_indikator.visible = false
+	if _control_bar:
+		_control_bar.visible = false
 	if modal_blocker:
 		modal_blocker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
@@ -482,6 +706,8 @@ func tampilkan_dialog(nama_karakter: String = "Prof. Reza Auditzy", teks: String
 
 	var teks_final := _rapikan_teks_dialog(teks)
 	var nama_final := _format_nama_pembicara(nama_karakter)
+	_teks_panjang_aktif = teks_final.length()
+	_auto_timer = 0.0
 	_konfigurasi_potret(nama_karakter, partner, show_portraits)
 
 	if label_nama:
@@ -492,6 +718,7 @@ func tampilkan_dialog(nama_karakter: String = "Prof. Reza Auditzy", teks: String
 	if _choice_box:
 		_choice_box.visible = false
 	_pilihan_tampil = false
+	_perbarui_tampilan_bar_kontrol()
 
 	if _tween_anim and _tween_anim.is_running():
 		_tween_anim.kill()
@@ -507,6 +734,7 @@ func tampilkan_dialog(nama_karakter: String = "Prof. Reza Auditzy", teks: String
 		dialogue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		dialogue_label.justification_flags = TextServer.JUSTIFICATION_NONE
 		dialogue_label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+		_terapkan_kecepatan_ketik()
 		var line := DialogueLine.new()
 		line.character = nama_final
 		line.text = teks_final
@@ -526,11 +754,14 @@ func tutup_dialog() -> void:
 	Global.mainkan_ui_sfx("ui_click", -5.0, 0.04)
 	_sedang_tampil = false
 	_sedang_mengetik = false
+	_auto_timer = 0.0
 	_menunggu_pilihan = false
 	_pilihan_tampil = false
 	_daftar_pilihan_aktif.clear()
 	if _choice_box:
 		_choice_box.visible = false
+	if _control_bar:
+		_control_bar.visible = false
 	if modal_blocker:
 		modal_blocker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 

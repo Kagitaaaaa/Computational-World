@@ -280,18 +280,18 @@
 			{
 				"id": "fb_hard_1",
 				"left": [
-					"kuning",
-					"biru",
-					"merah",
-					"ungu",
-					"hijau"
+					{ "color": "merah", "symbol": "bintang" },
+					{ "color": "biru", "symbol": "segitiga" },
+					{ "color": "merah", "symbol": "silang" },
+					{ "color": "biru", "symbol": "wajik" },
+					{ "color": "merah", "symbol": "lingkaran" }
 				],
 				"right": [
-					"hijau",
-					"merah",
-					"ungu",
-					"kuning",
-					"biru"
+					{ "color": "biru", "symbol": "wajik" },
+					{ "color": "merah", "symbol": "lingkaran" },
+					{ "color": "merah", "symbol": "bintang" },
+					{ "color": "biru", "symbol": "segitiga" },
+					{ "color": "merah", "symbol": "silang" }
 				],
 				"y_centers": [
 					62.0,
@@ -304,18 +304,18 @@
 			{
 				"id": "fb_hard_2",
 				"left": [
-					"merah",
-					"ungu",
-					"hijau",
-					"kuning",
-					"biru"
+					{ "color": "kuning", "symbol": "segitiga" },
+					{ "color": "ungu", "symbol": "lingkaran" },
+					{ "color": "kuning", "symbol": "wajik" },
+					{ "color": "kuning", "symbol": "bintang" },
+					{ "color": "ungu", "symbol": "silang" }
 				],
 				"right": [
-					"biru",
-					"hijau",
-					"kuning",
-					"merah",
-					"ungu"
+					{ "color": "kuning", "symbol": "bintang" },
+					{ "color": "ungu", "symbol": "silang" },
+					{ "color": "kuning", "symbol": "segitiga" },
+					{ "color": "ungu", "symbol": "lingkaran" },
+					{ "color": "kuning", "symbol": "wajik" }
 				],
 				"y_centers": [
 					62.0,
@@ -328,18 +328,18 @@
 			{
 				"id": "fb_hard_3",
 				"left": [
-					"biru",
-					"hijau",
-					"kuning",
-					"merah",
-					"ungu"
+					{ "color": "hijau", "symbol": "bintang" },
+					{ "color": "merah", "symbol": "wajik" },
+					{ "color": "hijau", "symbol": "segitiga" },
+					{ "color": "merah", "symbol": "silang" },
+					{ "color": "hijau", "symbol": "lingkaran" }
 				],
 				"right": [
-					"ungu",
-					"kuning",
-					"merah",
-					"biru",
-					"hijau"
+					{ "color": "merah", "symbol": "silang" },
+					{ "color": "hijau", "symbol": "lingkaran" },
+					{ "color": "merah", "symbol": "wajik" },
+					{ "color": "hijau", "symbol": "bintang" },
+					{ "color": "hijau", "symbol": "segitiga" }
 				],
 				"y_centers": [
 					62.0,
@@ -352,18 +352,18 @@
 			{
 				"id": "fb_hard_4",
 				"left": [
-					"hijau",
-					"kuning",
-					"ungu",
-					"biru",
-					"merah"
+					{ "color": "biru", "symbol": "lingkaran" },
+					{ "color": "kuning", "symbol": "silang" },
+					{ "color": "biru", "symbol": "bintang" },
+					{ "color": "kuning", "symbol": "segitiga" },
+					{ "color": "biru", "symbol": "wajik" }
 				],
 				"right": [
-					"kuning",
-					"ungu",
-					"biru",
-					"merah",
-					"hijau"
+					{ "color": "kuning", "symbol": "segitiga" },
+					{ "color": "biru", "symbol": "wajik" },
+					{ "color": "biru", "symbol": "lingkaran" },
+					{ "color": "kuning", "symbol": "silang" },
+					{ "color": "biru", "symbol": "bintang" }
 				],
 				"y_centers": [
 					62.0,
@@ -376,18 +376,18 @@
 			{
 				"id": "fb_hard_5",
 				"left": [
-					"ungu",
-					"merah",
-					"biru",
-					"hijau",
-					"kuning"
+					{ "color": "ungu", "symbol": "bintang" },
+					{ "color": "ungu", "symbol": "silang" },
+					{ "color": "ungu", "symbol": "lingkaran" },
+					{ "color": "ungu", "symbol": "segitiga" },
+					{ "color": "ungu", "symbol": "wajik" }
 				],
 				"right": [
-					"merah",
-					"hijau",
-					"kuning",
-					"ungu",
-					"biru"
+					{ "color": "ungu", "symbol": "segitiga" },
+					{ "color": "ungu", "symbol": "bintang" },
+					{ "color": "ungu", "symbol": "wajik" },
+					{ "color": "ungu", "symbol": "lingkaran" },
+					{ "color": "ungu", "symbol": "silang" }
 				],
 				"y_centers": [
 					62.0,

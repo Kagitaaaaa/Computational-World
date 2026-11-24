@@ -32,11 +32,13 @@ func _cek_tutorial_pola_masuk() -> void:
 
 	var player := get_node_or_null("Player") as CharacterBody2D
 	Global.bekukan_player_node(player, true)
+	Global.mulai_sesi_dialog_bisa_skip()
 
 	var holo := find_child("Hologram", true, false) as Node2D
 	var holo_pos: Vector2 = holo.global_position if holo else Vector2(1049.0, 411.0)
 	await Global.kamera_pan_zoom(player, holo_pos, Vector2(1.22, 1.22), 0.7)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.jalankan_dialog_baris(
@@ -44,9 +46,11 @@ func _cek_tutorial_pola_masuk() -> void:
 		"Selamat datang di ruangan berikutnya. Kamu lihat proyektor Hologram di depanmu itu? Coba periksa terlebih dahulu."
 	)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.kamera_kembali_ke_player(player, 0.65)
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 

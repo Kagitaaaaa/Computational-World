@@ -17,6 +17,7 @@ var teks_deret: String = ""
 var teks_hint: String = ""
 var hint_sudah_tampil: bool = false
 var _bayangan: Sprite2D = null
+var _prompt_holder: InteractPrompt = null
 var _waktu_denyut: float = 0.0
 
 func _ready() -> void:
@@ -40,8 +41,17 @@ func _ready() -> void:
 		body_exited.connect(_on_body_exited)
 
 	_buat_bayangan_pixel()
+	_buat_prompt_ui()
 	_terapkan_gaya_menyala_ui()
 	_perbarui_tampilan_label()
+
+func _buat_prompt_ui() -> void:
+	_prompt_holder = InteractPrompt.new()
+	_prompt_holder.name = "PromptHologram"
+	_prompt_holder.anchor_offset = Vector2(3.0, -368.0)
+	_prompt_holder.prompt_template = "[Tekan F]"
+	_prompt_holder.visible = false
+	add_child(_prompt_holder)
 
 func _buat_bayangan_pixel() -> void:
 	if has_node("PixelShadow"):
@@ -143,6 +153,9 @@ func _process(delta: float) -> void:
 		var p: float = 0.92 + 0.12 * sin(_waktu_denyut)
 		_bayangan.modulate = Color(p, p, 1.0, p)
 
+	if _prompt_holder:
+		_prompt_holder.visible = (player_di_dekat != null and not sedang_dibuka and Global.boleh_interaksi())
+
 	if player_di_dekat == null or not Global.boleh_interaksi():
 		return
 
@@ -203,12 +216,14 @@ func _jalankan_tutorial_hologram(player: CharacterBody2D) -> void:
 	Global.sedang_cutscene = true
 	ScoreManager.set_jeda_cutscene(true)
 	Global.bekukan_player_node(player, true)
+	Global.mulai_sesi_dialog_bisa_skip()
 
 	if detail_ui:
 		Global.mainkan_sfx_id("hologram_on", -2.0)
 		detail_ui.visible = true
-	await get_tree().create_timer(0.18).timeout
+	await Global.tunggu_cutscene(0.18)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		Global.sedang_cutscene = false
 		ScoreManager.set_jeda_cutscene(false)
 		return
@@ -218,6 +233,7 @@ func _jalankan_tutorial_hologram(player: CharacterBody2D) -> void:
 		"Di layar Hologram ini terlihat barisan angka yang bagian akhirnya masih rumpang. Tugasmu adalah menebak angka yang tepat untuk melengkapinya!"
 	)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		Global.sedang_cutscene = false
 		ScoreManager.set_jeda_cutscene(false)
 		return
@@ -227,16 +243,19 @@ func _jalankan_tutorial_hologram(player: CharacterBody2D) -> void:
 
 	await Global.kamera_pan_zoom(player, Vector2(561.0, 165.0), Vector2(0.95, 0.95), 0.7)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		Global.sedang_cutscene = false
 		ScoreManager.set_jeda_cutscene(false)
 		return
 	await Global.kamera_pan_zoom(player, Vector2(1521.0, 165.0), Vector2(0.95, 0.95), 1.1)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		Global.sedang_cutscene = false
 		ScoreManager.set_jeda_cutscene(false)
 		return
 	await Global.kamera_pan_zoom(player, Vector2(1041.0, 165.0), Vector2(0.88, 0.88), 0.55)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		Global.sedang_cutscene = false
 		ScoreManager.set_jeda_cutscene(false)
 		return
@@ -246,11 +265,13 @@ func _jalankan_tutorial_hologram(player: CharacterBody2D) -> void:
 		"Perhatikan barisan angka yang tampil di hologram. Tugasmu di sini adalah menemukan keteraturan dari angka-angka tersebut untuk menebak angka selanjutnya, lalu masuklah ke pintu dengan nomor yang tepat!"
 	)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		Global.sedang_cutscene = false
 		ScoreManager.set_jeda_cutscene(false)
 		return
 
 	await Global.kamera_kembali_ke_player(player, 0.65)
+	Global.akhiri_sesi_dialog_bisa_skip()
 	ScoreManager.set_jeda_cutscene(false)
 	Global.sedang_cutscene = false
 

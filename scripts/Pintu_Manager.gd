@@ -57,10 +57,12 @@ func _jalankan_dialog_prof_lantai_1(player: CharacterBody2D) -> void:
 
 	Global.bekukan_player_node(player, true)
 	Global.mainkan_sfx_id("speaker_chime", -6.0)
+	Global.mulai_sesi_dialog_bisa_skip()
 
 	# Bingkai ruang lift sehingga pintu lift dan karakter tetap terlihat jelas di atas kotak dialog.
 	await Global.kamera_pan_zoom(player, Vector2(527.0, 420.0), Vector2(0.92, 0.92), 0.72)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		_akhiri_cutscene(null)
 		return
 
@@ -91,9 +93,11 @@ func _jalankan_dialog_prof_lantai_1(player: CharacterBody2D) -> void:
 		},
 	], player, false)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		_akhiri_cutscene(null)
 		return
 
 	ScoreManager.set_jeda_cutscene(true)
 	await Global.kamera_kembali_ke_player(player, 0.65)
+	Global.akhiri_sesi_dialog_bisa_skip()
 	_akhiri_cutscene(player if is_inside_tree() else null)

@@ -142,33 +142,39 @@ func _mulai_sekuens_pengumuman() -> void:
 	if not is_inside_tree():
 		return
 
+	Global.mulai_sesi_dialog_bisa_skip()
 	if not await _dialog_hasil(
 		"Prof. Reza Auditzy",
 		"Selamat datang di ruanganku, {nama_mc}! Akhirnya kamu sampai juga di lantai terakhir dalam kondisi masih bernapas.",
 		"mc"
 	):
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	if not await _dialog_hasil(
 		"MC",
 		"Huff... hampir saja lututku copot, Prof! Dari lantai satu sampai empat rasanya kayak kerja rodi berkedok tes.",
 		"prof"
 	):
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	if not await _dialog_hasil(
 		"Prof. Reza Auditzy",
 		"Haha, maaf ya! Sebenarnya semua rintangan kabel, katrol, hologram, PIN, sampai arcade tadi adalah Tes Computational Thinking rahasia untuk mengukur cara berpikirmu!",
 		"mc"
 	):
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
-	Global.mainkan_sfx_id("comic_shock", -1.5)
-	Global.guncang_kamera_aktif(0.24, 7.5)
-	_mainkan_animasi_mc_kaget()
+	if not Global.apakah_skip_dialog_aktif():
+		Global.mainkan_sfx_id("comic_shock", -1.5)
+		Global.guncang_kamera_aktif(0.24, 7.5)
+		_mainkan_animasi_mc_kaget()
 	if not await _dialog_hasil(
 		"MC",
 		"OMAYGAT?! Seriusan, Prof?! Jadi aku panik dikejar waktu sambil benerin kabel dan ngadepin satpam tadi cuma buat tes Computational Thinking?!",
 		"prof"
 	):
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	if not await _dialog_hasil(
@@ -176,48 +182,62 @@ func _mulai_sekuens_pengumuman() -> void:
 		"Betul sekali! Dan selamat, hasil evaluasimu dari lantai satu sampai empat sudah resmi terekam di sistem pusat.",
 		"mc"
 	):
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
-	await get_tree().create_timer(0.22).timeout
+	await Global.tunggu_cutscene(0.22)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.kamera_pan_zoom(player, Vector2(723.0, 398.0), Vector2(1.07, 1.07), 0.42)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
-	Global.mainkan_sfx_id("dramatic_dun", -1.5)
-	Global.guncang_kamera_aktif(0.22, 4.5)
+	if not Global.apakah_skip_dialog_aktif():
+		Global.mainkan_sfx_id("dramatic_dun", -1.5)
+		Global.guncang_kamera_aktif(0.22, 4.5)
 	if not await _dialog_hasil(
 		"Prof. Reza Auditzy",
 		"Eits, tunggu dulu... Sebelum piagamnya kuserahkan, sebenarnya masih ada SATU ujian rahasia terakhir yang harus kamu lewati.",
 		"mc"
 	):
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
-	Global.mainkan_sfx_id("answer_wrong", -4.5)
-	_mainkan_animasi_mc_gemetar()
+	if not Global.apakah_skip_dialog_aktif():
+		Global.mainkan_sfx_id("answer_wrong", -4.5)
+		_mainkan_animasi_mc_gemetar()
 	if not await _dialog_hasil(
 		"MC",
 		"HAAAH?! Ujian apa lagi, Prof?! Jangan bilang aku disuruh benerin kabel atau pintu rusak lagi atau ngepel satu gedung ini?!",
 		"prof"
 	):
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.kamera_pan_zoom(player, Vector2(723.0, 420.0), Vector2(1.02, 1.02), 0.34)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
-	Global.mainkan_sfx_id("comic_prank", -1.0)
+	if not Global.apakah_skip_dialog_aktif():
+		Global.mainkan_sfx_id("comic_prank", -1.0)
 	if not await _dialog_hasil(
 		"Prof. Reza Auditzy",
 		"Haha, bercanda! Muka panikmu barusan kocak banget! Sudah tidak ada ujian lagi kok... kecuali tes refleks. Nih, TANGKAP INI!",
 		"mc"
 	):
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
-	await _mainkan_animasi_lempar_sertifikat()
-	if not is_inside_tree():
-		return
+	var dilewati_pra_sertifikat: bool = Global.apakah_skip_dialog_aktif()
+	Global.akhiri_sesi_dialog_bisa_skip()
+
+	if not dilewati_pra_sertifikat:
+		await _mainkan_animasi_lempar_sertifikat()
+		if not is_inside_tree():
+			return
 
 	if certificate_ui and certificate_ui.has_method("tampilkan_sertifikat"):
 		var tgl_skrg: String = certificate_ui.format_tanggal_sekarang() if certificate_ui.has_method("format_tanggal_sekarang") else ""
@@ -240,25 +260,29 @@ func _mulai_sekuens_pengumuman() -> void:
 		flying_cert.visible = false
 		flying_cert.modulate.a = 1.0
 
+	Global.mulai_sesi_dialog_bisa_skip()
 	if not await _dialog_hasil(
 		"Prof. Reza Auditzy",
 		"Nah, piagam itu sudah tercatat resmi di sistem pusat. Kalau mau lihat nilaimu lagi atau mau dipamerin ke cermin, hampiri saja mejaku kapan saja!",
 		"mc"
 	):
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.kamera_pan_zoom(player, Vector2(1335.0, 192.0), Vector2(1.08, 1.08), 0.75)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	_lift_unlocked = true
 	Global.mainkan_sfx_id("door_unlock", -1.0)
-	if lift_frame_overlay:
+	if lift_frame_overlay and not Global.apakah_skip_dialog_aktif():
 		var tw_pulse := create_tween()
 		tw_pulse.tween_property(lift_frame_overlay, "modulate", Color(1.35, 1.45, 1.6, 1.0), 0.22)
 		tw_pulse.tween_property(lift_frame_overlay, "modulate", Color.WHITE, 0.28)
-	await get_tree().create_timer(0.35).timeout
+	await Global.tunggu_cutscene(0.35)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	if not await _dialog_hasil(
@@ -266,10 +290,12 @@ func _mulai_sekuens_pengumuman() -> void:
 		"Pintu Lift di pojok kanan atas sudah kubuka. Cepat naik sana sebelum aku berubah pikiran ngasih ujian tambahan beneran!",
 		"mc"
 	):
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.kamera_kembali_ke_player(player, 0.68)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	if not await _dialog_hasil(
@@ -277,7 +303,9 @@ func _mulai_sekuens_pengumuman() -> void:
 		"Ampun, Prof! Saya langsung meluncur deh... Terima kasih banyak atas kejutan dan bimbingannya, Prof!",
 		"prof"
 	):
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
+	Global.akhiri_sesi_dialog_bisa_skip()
 
 	_stage = HasilStage.FREE_ROAM
 	if prof_interact:

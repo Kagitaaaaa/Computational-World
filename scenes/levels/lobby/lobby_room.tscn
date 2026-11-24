@@ -296,7 +296,7 @@ shape = SubResource("Shape_resep_body")
 [node name="ResepsionisInteract" type="Area2D" parent="."]
 position = Vector2(512, 326)
 script = ExtResource("14_interact")
-prompt_offset = Vector2(0, -124)
+prompt_offset = Vector2(0, -184)
 auto_y_sort = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ResepsionisInteract"]
@@ -381,7 +381,7 @@ shape = SubResource("Shape_plant")
 z_index = 1
 position = Vector2(86, 278)
 script = ExtResource("14_interact")
-prompt_offset = Vector2(10, -56)
+prompt_offset = Vector2(4, -70)
 auto_y_sort = false
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="NPCPesertaWanita"]
@@ -397,7 +397,7 @@ shape = SubResource("Shape_npc_wanita_area")
 z_index = 1
 position = Vector2(93, 382)
 script = ExtResource("14_interact")
-prompt_offset = Vector2(4, -62)
+prompt_offset = Vector2(2, -78)
 auto_y_sort = false
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="NPCPesertaPria"]
@@ -422,7 +422,7 @@ hframes = 5
 position = Vector2(122, 492)
 script = ExtResource("14_interact")
 prompt_text = "[F] Duduk"
-prompt_offset = Vector2(0, -56)
+prompt_offset = Vector2(-18, -54)
 auto_y_sort = false
 interaction_enabled = false
 
@@ -432,7 +432,7 @@ shape = SubResource("Shape_kursi_area")
 [node name="PintuUjian" type="Area2D" parent="."]
 position = Vector2(888, 122)
 script = ExtResource("14_interact")
-prompt_offset = Vector2(0, -96)
+prompt_offset = Vector2(0, -98)
 auto_y_sort = false
 interaction_enabled = false
 

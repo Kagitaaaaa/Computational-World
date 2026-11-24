@@ -9,7 +9,7 @@ size = Vector2(64, 74)
 
 [node name="DoorKeypad" type="Area2D" unique_id=28318972]
 script = ExtResource("1_script")
-prompt_offset = Vector2(0, -52)
+prompt_offset = Vector2(0, -38)
 auto_y_sort = false
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=14632394]

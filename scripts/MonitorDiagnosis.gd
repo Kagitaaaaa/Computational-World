@@ -36,6 +36,11 @@ func _perbarui_layar_mini(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 func _on_interact() -> void:
 	if popup_ui == null or not Global.boleh_interaksi():
 		return
+	var mgr := ElevatorManager.get_manager(self)
+	if mgr and mgr.has_method("tandai_diagnosis_diperiksa"):
+		mgr.tandai_diagnosis_diperiksa()
+	else:
+		Global.lantai1_diagnosis_checked = true
 	set_player_frozen(true)
 	if popup_ui.has_method("open_ui"):
 		popup_ui.call("open_ui")

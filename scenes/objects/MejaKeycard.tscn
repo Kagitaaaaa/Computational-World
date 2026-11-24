@@ -14,7 +14,7 @@ size = Vector2(162, 74)
 [node name="MejaKeycard" type="Area2D"]
 script = ExtResource("1_script")
 prompt_text = "[Tekan F]"
-prompt_offset = Vector2(0, -52)
+prompt_offset = Vector2(0, -78)
 y_sort_baseline_offset = 28.0
 
 [node name="MejaSprite" type="Sprite2D" parent="."]

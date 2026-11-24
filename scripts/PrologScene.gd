@@ -47,6 +47,7 @@ func _ready() -> void:
 	_jalankan_prolog()
 
 func _exit_tree() -> void:
+	Global.hapus_handler_skip_khusus(_on_btn_skip_pressed)
 	if get_tree() and get_tree().paused:
 		get_tree().paused = false
 	var db := Global.dapatkan_dialogue_box()
@@ -56,11 +57,10 @@ func _exit_tree() -> void:
 	ScoreManager.set_jeda_cutscene(false)
 
 func _siapkan_skip_ui() -> void:
+	# Gunakan bar kontrol global (2X / AUTO / SKIP) di DialogueBox agar tidak dobel tombol skip.
 	if btn_skip:
-		btn_skip.add_to_group("dialog_passthrough_button")
-		btn_skip.visible = true
-		if not btn_skip.pressed.is_connected(_on_btn_skip_pressed):
-			btn_skip.pressed.connect(_on_btn_skip_pressed)
+		btn_skip.visible = false
+	Global.daftar_handler_skip_khusus(_on_btn_skip_pressed)
 
 	if popup_konfirmasi_skip == null:
 		return
@@ -149,8 +149,6 @@ func _tutup_konfirmasi_skip() -> void:
 		if not is_inside_tree():
 			return
 		popup_konfirmasi_skip.visible = false
-		if btn_skip and not _prolog_dilewati and not _sedang_transisi_lobby:
-			btn_skip.visible = true
 		get_tree().paused = false
 		var db := Global.dapatkan_dialogue_box()
 		if db and db.has_method("set_input_terjeda"):

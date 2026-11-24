@@ -2,6 +2,7 @@ class_name ElevatorManager
 extends Node2D
 
 signal status_changed(power: bool, gear: bool, card: bool)
+signal diagnosis_status_changed(checked: bool)
 signal keycard_changed(owned: bool)
 signal elevator_unlocked()
 signal notification_requested(message: String, is_alert: bool)
@@ -14,6 +15,15 @@ const COLOR_OUTLINE_NORMAL: Color = Color(0.08, 0.1, 0.14, 0.96)
 const COLOR_OUTLINE_ALERT: Color = Color(0.18, 0.03, 0.04, 0.98)
 
 @export_group("Status Sistem Pintu")
+@export var diagnosis_checked: bool = false:
+	set(value):
+		if diagnosis_checked == value:
+			return
+		diagnosis_checked = value
+		Global.lantai1_diagnosis_checked = value
+		if not _sedang_memuat_state:
+			diagnosis_status_changed.emit(diagnosis_checked)
+
 @export var power_fixed: bool = false:
 	set(value):
 		if power_fixed == value:
@@ -81,6 +91,7 @@ func _ready() -> void:
 	_buat_toast_overlay()
 
 	_sedang_memuat_state = true
+	diagnosis_checked = Global.lantai1_diagnosis_checked
 	power_fixed = Global.lantai1_power_fixed
 	gear_fixed = Global.lantai1_gear_fixed
 	has_keycard = Global.lantai1_has_keycard
@@ -88,6 +99,7 @@ func _ready() -> void:
 	lift_terbuka = Global.lantai1_lift_opened
 	_sedang_memuat_state = false
 
+	diagnosis_status_changed.emit(diagnosis_checked)
 	status_changed.emit(power_fixed, gear_fixed, card_scanned)
 	keycard_changed.emit(has_keycard)
 
@@ -128,6 +140,17 @@ func _atur_posisi_spawn_player() -> void:
 		spawn_masuk = root_scene.find_child("Spawn_Pintu_1", true, false) as Marker2D
 	var dest_pos: Vector2 = spawn_masuk.global_position if spawn_masuk else player.global_position
 	Global.mainkan_animasi_masuk_player(player, dest_pos + Vector2(0.0, 58.0), dest_pos, "up", 0.58)
+
+func tandai_diagnosis_diperiksa() -> void:
+	if diagnosis_checked:
+		return
+	diagnosis_checked = true
+
+func cek_prasyarat_pintu_ruangan() -> bool:
+	if not diagnosis_checked:
+		tampilkan_banner_alert("CEK DIAGNOSIS DULU", "TERKUNCI", "Periksa Monitor Diagnosis di sebelah kiri pintu utama terlebih dahulu!")
+		return false
+	return true
 
 func cek_prasyarat_katrol() -> bool:
 	if tingkat_kesulitan == "hard" and not power_fixed:
@@ -237,11 +260,13 @@ func _cek_tutorial_masuk() -> void:
 	if root_scene == null:
 		return
 
-	var perlu_lorong := root_scene.has_node("Pintu_2") and not Global.tutorial_lorong_awal_done
+	var di_lorong := root_scene.has_node("Pintu_2")
+	var perlu_lorong := di_lorong and not Global.tutorial_lorong_awal_done
+	var perlu_scanner := di_lorong and not perlu_lorong and has_keycard and not card_scanned and not Global.tutorial_lorong_scanner_done
 	var perlu_listrik := root_scene.has_node("PanelListrik") and not Global.tutorial_room1_listrik_done
 	var perlu_katrol := root_scene.has_node("MesinKatrol") and not Global.tutorial_room2_katrol_done
 	var perlu_akses := root_scene.has_node("MejaKeycard") and not Global.tutorial_room3_akses_done
-	if not (perlu_lorong or perlu_listrik or perlu_katrol or perlu_akses):
+	if not (perlu_lorong or perlu_scanner or perlu_listrik or perlu_katrol or perlu_akses):
 		return
 
 	Global.sedang_cutscene = true
@@ -254,18 +279,36 @@ func _cek_tutorial_masuk() -> void:
 
 	var player := _dapatkan_player_aktif()
 	Global.bekukan_player_node(player, true)
+	Global.mulai_sesi_dialog_bisa_skip()
 
 	if perlu_lorong:
 		Global.tutorial_lorong_awal_done = true
-		var lift_target := _dapatkan_posisi_fokus("Lift", Vector2(1150.0, 125.0), Vector2(-45.0, 80.0))
-		await Global.kamera_pan_zoom(player, lift_target, Vector2(1.2, 1.2), 0.75)
+		var mon_target := _dapatkan_posisi_fokus("MonitorDiagnosis", Vector2(1076.0, 82.0), Vector2(45.0, 45.0))
+		await Global.kamera_pan_zoom(player, mon_target, Vector2(1.22, 1.22), 0.75)
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 		await Global.jalankan_percakapan([
 			{"speaker": "Prof. Reza Auditzy", "text": "Halo {nama_mc}, dengar suaraku kan? Aturan tes ini sangat simpel: kamu cukup terus maju melewati setiap ruangan sampai lantai terakhir."},
-			{"speaker": "Prof. Reza Auditzy", "text": "Sekarang, coba periksa Pintu Otomatis atau Monitor Diagnosis di ujung lorong depanmu itu."},
+			{"speaker": "Prof. Reza Auditzy", "text": "Tapi sebelum bisa masuk ke pintu-pintu perbaikan di lorong ini, kamu harus melihat Monitor Diagnosis di sebelah kiri pintu utama dulu supaya tahu apa saja yang rusak!"},
 		], player, false)
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
+			return
+		await Global.kamera_kembali_ke_player(player, 0.65)
+	elif perlu_scanner:
+		Global.tutorial_lorong_scanner_done = true
+		var scan_target := _dapatkan_posisi_fokus("ScannerLift", Vector2(1312.0, 48.0), Vector2(-10.0, 42.0))
+		await Global.kamera_pan_zoom(player, scan_target, Vector2(1.25, 1.25), 0.75)
+		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
+			return
+		await Global.jalankan_percakapan([
+			{"speaker": "Prof. Reza Auditzy", "text": "Mantap, Kartu Akses sudah ada di tanganmu! Tapi pintunya belum mengenalimu sebelum kartunya diverifikasi."},
+			{"speaker": "Prof. Reza Auditzy", "text": "Sekarang arahkan langkahmu ke mesin Scanner Verifikasi di sebelah kanan pintu utama ini lalu pindai Kartu Akses tersebut!"},
+		], player, false)
+		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 		await Global.kamera_kembali_ke_player(player, 0.65)
 	elif perlu_listrik:
@@ -273,12 +316,14 @@ func _cek_tutorial_masuk() -> void:
 		var panel_pos := _dapatkan_posisi_fokus("PanelListrik", Vector2(531.0, 167.0), Vector2(0.0, 20.0))
 		await Global.kamera_pan_zoom(player, panel_pos, Vector2(1.22, 1.22), 0.7)
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 		await Global.jalankan_dialog_baris(
 			"Prof. Reza Auditzy",
 			"Untuk menyalakan panel listrik ini, kamu hanya perlu menyambungkan kabel-kabel yang putus sesuai warnanya, lalu tarik sakelar utamanya."
 		)
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 		await Global.kamera_kembali_ke_player(player, 0.6)
 	elif perlu_katrol:
@@ -286,12 +331,14 @@ func _cek_tutorial_masuk() -> void:
 		var katrol_pos := _dapatkan_posisi_fokus("MesinKatrol", Vector2(531.0, 167.0), Vector2(0.0, 20.0))
 		await Global.kamera_pan_zoom(player, katrol_pos, Vector2(1.22, 1.22), 0.7)
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 		await Global.jalankan_dialog_baris(
 			"Prof. Reza Auditzy",
 			"Mesin katrol ini macet karena roda giginya berkarat. Lepaskan roda gigi yang rusak ke baki, lalu pasang roda gigi baru yang ukurannya pas dengan porosnya."
 		)
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 		await Global.kamera_kembali_ke_player(player, 0.6)
 	elif perlu_akses:
@@ -299,15 +346,18 @@ func _cek_tutorial_masuk() -> void:
 		var meja_pos := _dapatkan_posisi_fokus("MejaKeycard", Vector2(525.0, 366.0), Vector2(0.0, -15.0))
 		await Global.kamera_pan_zoom(player, meja_pos, Vector2(1.22, 1.22), 0.7)
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 		await Global.jalankan_dialog_baris(
 			"Prof. Reza Auditzy",
-			"Di ruangan ini, ambil Kartu Akses di atas meja, lalu gunakan pada Scanner di sebelah kanan pintu utama tadi."
+			"Di ruangan ini, ambil Kartu Akses di atas meja, lalu bawa keluar kembali ke lorong untuk diverifikasi."
 		)
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 		await Global.kamera_kembali_ke_player(player, 0.6)
 
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 	Global.bekukan_player_node(player, false)
@@ -324,54 +374,64 @@ func jalankan_tutorial_diagnosis_jika_perlu() -> void:
 
 	var player := _dapatkan_player_aktif()
 	Global.bekukan_player_node(player, true)
+	Global.mulai_sesi_dialog_bisa_skip()
 
 	await Global.jalankan_percakapan([
-		{"speaker": "Prof. Reza Auditzy", "text": "Nah, seperti yang kamu lihat, pintu otomatisnya tidak mau terbuka. Meskipun tujuanmu hanya terus maju, di setiap lantai akan selalu ada masalah besar yang menghalangimu."},
-		{"speaker": "Prof. Reza Auditzy", "text": "Untuk membuka pintu otomatis ini, kamu harus menyelesaikan tiga permasalahan yang ada di lorong ini:"},
+		{"speaker": "Prof. Reza Auditzy", "text": "Nah, bagus! Setelah kamu memeriksa Monitor Diagnosis, akses ketiga ruangan perbaikan di lorong ini sekarang sudah terbuka."},
+		{"speaker": "Prof. Reza Auditzy", "text": "Untuk membuka pintu otomatis utama, selesaikan tiga permasalahan berikut:"},
 	], player, false)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	var p1_pos := _dapatkan_posisi_fokus("Pintu_1", Vector2(405.0, 235.0), Vector2(0.0, 12.0))
 	await Global.kamera_pan_zoom(player, p1_pos, Vector2(1.18, 1.18), 0.75)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
 		"Pertama, Ruang Pusat Listrik di pintu kiri untuk memulihkan daya utama yang padam."
 	)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	var p2_pos := _dapatkan_posisi_fokus("Pintu_2", Vector2(780.0, 235.0), Vector2(0.0, 12.0))
 	await Global.kamera_pan_zoom(player, p2_pos, Vector2(1.18, 1.18), 0.7)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
 		"Kedua, Ruang Mesin Katrol di pintu tengah untuk memperbaiki penggerak pintu otomatis yang macet."
 	)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	var p3_pos := _dapatkan_posisi_fokus("Pintu_3", Vector2(1660.0, 235.0), Vector2(0.0, 12.0))
 	await Global.kamera_pan_zoom(player, p3_pos, Vector2(1.18, 1.18), 0.8)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
 		"Dan ketiga, Ruang Otorisasi Akses di pintu kanan untuk mendapatkan kartu akses keamanan pintu."
 	)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.kamera_kembali_ke_player(player, 0.7)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
 		"Silakan jelajahi ketiga ruangan tersebut, kamu bebas ingin menyelesaikan yang mana terlebih dahulu!"
 	)
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 
@@ -404,10 +464,12 @@ func _jalankan_tutorial_lorong_beres() -> void:
 		ScoreManager.set_jeda_cutscene(false)
 		return
 
+	Global.mulai_sesi_dialog_bisa_skip()
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
 		"Kerja bagus! Semua sistem sudah aktif dan terverifikasi. Sekarang pintu otomatis sudah terbuka, silakan lanjut ke lantai berikutnya!"
 	)
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 

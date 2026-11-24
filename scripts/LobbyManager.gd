@@ -145,24 +145,31 @@ func _mulai_intro_lobby() -> void:
 	if not is_inside_tree():
 		return
 
+	Global.mulai_sesi_dialog_bisa_skip()
 	await Global.jalankan_dialog_baris("MC", "Huf... huf... huf... Akhirnya sampai juga tepat waktu.")
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.jalankan_dialog_baris("MC", "Gedungnya besar banget... Terus sekarang aku harus ke mana ya?")
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.kamera_pan_zoom(player, Vector2(512.0, 240.0), Vector2(1.18, 1.18), 0.75)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
-	await get_tree().create_timer(0.35).timeout
+	await Global.tunggu_cutscene(0.35)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.kamera_kembali_ke_player(player, 0.65)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.jalankan_dialog_baris("MC", "Coba tanya Kakak Resepsionis di meja depan itu dulu deh.")
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 
@@ -197,10 +204,13 @@ func _jalankan_pendaftaran() -> void:
 	Global.sedang_cutscene = true
 	Global.bekukan_player_node(player, true)
 
+	Global.mulai_sesi_dialog_bisa_skip()
 	await Global.jalankan_dialog_baris("MC", "Permisi, Kak. Kalau mau ikut tes hari ini harus daftar di mana ya?", "intan")
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Halo, selamat pagi! Untuk peserta tes baru, silakan isi Formulir Pendaftaran ini terlebih dahulu ya.")
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 
@@ -210,24 +220,31 @@ func _jalankan_pendaftaran() -> void:
 	if not is_inside_tree():
 		return
 
+	Global.mulai_sesi_dialog_bisa_skip()
 	await Global.jalankan_dialog_baris("MC", "Ini Kak formulirnya, sudah saya isi.", "intan")
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Baik, terima kasih Kak {nama_mc}! Data kamu sudah masuk sistem.")
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.kamera_pan_zoom(player, Vector2(115.0, 465.0), Vector2(1.18, 1.18), 0.72)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Silakan duduk dulu di kursi tunggu sebelah sana ya. Nanti kalau giliranmu tiba, namamu akan dipanggil.")
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.kamera_kembali_ke_player(player, 0.65)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.jalankan_dialog_baris("MC", "Baik, terima kasih Kak.", "intan")
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 
@@ -304,10 +321,13 @@ func _on_kursi_tunggu_interacted(_obj: Node) -> void:
 		time_skip_rect.visible = false
 
 	Global.mainkan_sfx(SFX_CHIME, 0.0)
+	Global.mulai_sesi_dialog_bisa_skip()
 	await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Panggilan kepada peserta atas nama {nama_mc}, harap menuju ke Meja Resepsionis sekarang.")
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.jalankan_dialog_baris("MC (Dalam Hati)", "(Akhirnya giliranku tiba!)")
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 
@@ -329,7 +349,9 @@ func _jalankan_perkenalan_profesor() -> void:
 	Global.sedang_cutscene = true
 	Global.bekukan_player_node(player, true)
 
+	Global.mulai_sesi_dialog_bisa_skip()
 	await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Nah, giliran kamu sudah siap Kak {nama_mc}! Selama tes di dalam ruangan ujian nanti, kamu akan dibimbing oleh Prof. Reza Auditzy lewat sistem pengawas ruangan.")
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 
@@ -347,23 +369,29 @@ func _jalankan_perkenalan_profesor() -> void:
 
 	Global.lewati_tutorial = (pilihan == 1)
 
+	Global.mulai_sesi_dialog_bisa_skip()
 	if Global.lewati_tutorial:
 		await Global.jalankan_dialog_baris("MC", "Langsung ke ujian utama di Lantai 2 saja, Kak! Aku sudah siap.", "intan")
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 		await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Wah, mantap dan percaya diri sekali! Oke, aku arahkan pintu masuknya langsung ke Lantai 2 ya. Ingat, timer penilaian mulai berjalan begitu kamu membuka panel puzzle pertama di tiap lantai.")
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 	else:
 		await Global.jalankan_dialog_baris("MC", "Ikut sesi latihan di Lantai 1 dulu saja, Kak! Biar lebih paham mekanismenya sebelum ujian.", "intan")
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 		await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Pilihan tepat! Sesi latihan di Lantai 1 cocok banget buat pemanasan. Aku bukakan akses pintunya sekarang ya.")
 		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 
 	await Global.kamera_pan_zoom(player, Vector2(888.0, 145.0), Vector2(1.22, 1.22), 0.78)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	_pintu_terbuka = true
@@ -371,8 +399,9 @@ func _jalankan_perkenalan_profesor() -> void:
 	Global.mainkan_sfx_id("door_open", -2.0)
 	if pintu_ujian_sprite:
 		pintu_ujian_sprite.frame = 1
-	await get_tree().create_timer(0.25).timeout
+	await Global.tunggu_cutscene(0.25)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	if Global.lewati_tutorial:
@@ -380,12 +409,15 @@ func _jalankan_perkenalan_profesor() -> void:
 	else:
 		await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Kalau sudah siap, silakan masuk lewat pintu di samping meja resepsionis itu untuk memulai tahap latihan bersama Prof. Reza.")
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.kamera_kembali_ke_player(player, 0.68)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.jalankan_dialog_baris("MC", "Baik, Kak! Terima kasih, saya siap!", "intan")
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 

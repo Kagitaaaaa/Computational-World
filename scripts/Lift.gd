@@ -51,6 +51,7 @@ func _get_open_right_x() -> float:
 
 func _terapkan_visual_style() -> void:
 	if not use_big_door_style:
+		prompt_offset = Vector2(0, -158)
 		if interior_sprite:
 			interior_sprite.position = Vector2(0, 31)
 		if door_left:
@@ -61,6 +62,7 @@ func _terapkan_visual_style() -> void:
 			indicator_lamp.position = Vector2(0, -126)
 			indicator_lamp.scale = Vector2(1.0, 1.0)
 		return
+	prompt_offset = Vector2(0, -96)
 	if interior_sprite:
 		interior_sprite.texture = TEX_BIG_DOOR_INT
 		interior_sprite.position = Vector2(0, 12)
@@ -156,10 +158,11 @@ func _on_interact() -> void:
 	if is_unlocked:
 		_jalankan_sekuens_masuk_lift(mgr)
 	elif mgr:
-		if mgr.tingkat_kesulitan == "tutorial" and not Global.tutorial_lorong_lift_done and mgr.has_method("jalankan_tutorial_diagnosis_jika_perlu"):
-			Global.mainkan_sfx_id("scanner_denied", -1.0)
-			Global.guncang_kamera_aktif(0.14, 5.0)
-			await mgr.jalankan_tutorial_diagnosis_jika_perlu()
+		if not mgr.diagnosis_checked:
+			if mgr.has_method("tampilkan_banner_alert"):
+				mgr.tampilkan_banner_alert("PINTU TERKUNCI", "CEK DIAGNOSIS", "Periksa Monitor Diagnosis di sebelah kiri pintu terlebih dahulu!")
+			else:
+				mgr.tampilkan_notifikasi("Periksa Monitor Diagnosis terlebih dahulu!", true)
 		else:
 			var sisa: int = 3 - mgr.get_completed_count()
 			if mgr.has_method("tampilkan_banner_alert"):

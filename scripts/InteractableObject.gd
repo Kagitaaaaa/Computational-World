@@ -2,7 +2,11 @@ class_name InteractableObject
 extends Area2D
 
 @export var prompt_text: String = "[Tekan F]"
-@export var prompt_offset: Vector2 = Vector2(0, -64)
+@export var prompt_offset: Vector2 = Vector2(0, -64):
+	set(value):
+		prompt_offset = value
+		if _prompt_root:
+			_prompt_root.set_anchor_offset(prompt_offset)
 @export var auto_y_sort: bool = true
 @export var y_sort_baseline_offset: float = 28.0
 @export var interaction_enabled: bool = true:
@@ -13,9 +17,7 @@ extends Area2D
 var player_di_dekat: CharacterBody2D = null
 var sedang_membuka_ui: bool = false
 
-var _prompt_root: Node2D = null
-var _prompt_label: Label = null
-var _waktu_anim: float = 0.0
+var _prompt_root: InteractPrompt = null
 var _frame_buka_popup: int = -10
 
 func _ready() -> void:
@@ -25,8 +27,6 @@ func _ready() -> void:
 	if not body_exited.is_connected(_on_area_body_exited):
 		body_exited.connect(_on_area_body_exited)
 	_buat_indikator_prompt()
-	if Global.has_signal("kontrol_berubah") and not Global.kontrol_berubah.is_connected(_segarkan_teks_prompt):
-		Global.kontrol_berubah.connect(_segarkan_teks_prompt)
 	_perbarui_visibilitas_prompt()
 	_perbarui_y_sort()
 	_ready_custom()
@@ -42,16 +42,12 @@ func _tutup_popup_aktif() -> void:
 	pass
 
 func _format_prompt_dinamis(teks: String) -> String:
-	var nama_aksi := Global.ambil_nama_tombol("action")
-	if teks == "[Tekan F]":
-		return Global.format_prompt_aksi()
-	var hasil := teks.replace("[Tekan F]", Global.format_prompt_aksi())
-	hasil = hasil.replace("[F]", "[%s]" % nama_aksi)
-	return hasil
+	return InteractPrompt.format_prompt_dinamis(teks)
 
 func _segarkan_teks_prompt() -> void:
-	if _prompt_label:
-		_prompt_label.text = _format_prompt_dinamis(prompt_text)
+	if _prompt_root:
+		_prompt_root.set_anchor_offset(prompt_offset)
+		_prompt_root.set_prompt_template(prompt_text)
 
 func set_prompt_text(teks_baru: String) -> void:
 	prompt_text = teks_baru
@@ -61,44 +57,12 @@ func _buat_indikator_prompt() -> void:
 	if has_node("PromptIndicator"):
 		get_node("PromptIndicator").queue_free()
 
-	_prompt_root = Node2D.new()
+	_prompt_root = InteractPrompt.new()
 	_prompt_root.name = "PromptIndicator"
-	_prompt_root.position = prompt_offset
-	_prompt_root.z_index = 25
+	_prompt_root.anchor_offset = prompt_offset
+	_prompt_root.prompt_template = prompt_text
+	_prompt_root.visible = false
 	add_child(_prompt_root)
-
-	var tex_bubble: Texture2D = load("res://assets/puzzle/puzzle_lantai_1/ui/prompt_bubble.png")
-	var tex_arrow: Texture2D = load("res://assets/puzzle/puzzle_lantai_1/ui/prompt_arrow.png")
-	var font_pixel: Font = load("res://assets/fonts/Pixeltype.ttf")
-
-	if tex_bubble:
-		var badge := Sprite2D.new()
-		badge.name = "Bubble"
-		badge.texture = tex_bubble
-		badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		badge.position = Vector2(0, -10)
-		_prompt_root.add_child(badge)
-
-	if tex_arrow:
-		var arrow := Sprite2D.new()
-		arrow.name = "Arrow"
-		arrow.texture = tex_arrow
-		arrow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		arrow.position = Vector2(0, 8)
-		_prompt_root.add_child(arrow)
-
-	_prompt_label = Label.new()
-	_prompt_label.name = "PromptLabel"
-	_prompt_label.text = _format_prompt_dinamis(prompt_text)
-	if font_pixel:
-		_prompt_label.add_theme_font_override("font", font_pixel)
-	_prompt_label.add_theme_font_size_override("font_size", 22)
-	_prompt_label.add_theme_color_override("font_color", Color(0.92, 0.98, 1.0, 1.0))
-	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_prompt_label.position = Vector2(-56, -21)
-	_prompt_label.size = Vector2(112, 26)
-	_prompt_root.add_child(_prompt_label)
 
 func _on_area_body_entered(body: Node2D) -> void:
 	if body is CharacterBody2D and body.name == "Player":
@@ -174,13 +138,9 @@ func _perbarui_y_sort() -> void:
 		var pz: int = p.z_index
 		z_index = (pz + 2) if y_kaki_player < y_alas_objek else (pz - 1)
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	_perbarui_y_sort()
 	_perbarui_visibilitas_prompt()
-
-	if _prompt_root and _prompt_root.visible:
-		_waktu_anim += delta * 5.0
-		_prompt_root.position = prompt_offset + Vector2(0.0, sin(_waktu_anim) * 3.0)
 
 	if player_di_dekat == null or not interaction_enabled:
 		return

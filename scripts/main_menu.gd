@@ -4,7 +4,7 @@ signal _startup_skip_triggered
 signal _startup_wait_done
 
 const SKY_PAN_START_Y: float = 1296.0
-const BUILDING_PAN_START_Y: float = -1372.0
+const BUILDING_PAN_START_Y: float = -2032.0
 const STARTUP_SKIP_GRACE_MS: int = 180
 
 @onready var backdrop_pan: Control = $BackdropPan
@@ -59,6 +59,9 @@ func _ready() -> void:
 
 	if certificate_ui and certificate_ui.has_signal("certificate_closed"):
 		certificate_ui.certificate_closed.connect(_on_certificate_closed)
+
+	if ScoreManager.has_signal("sertifikat_berubah") and not ScoreManager.sertifikat_berubah.is_connected(_on_sertifikat_berubah):
+		ScoreManager.sertifikat_berubah.connect(_on_sertifikat_berubah)
 
 	if start:
 		start.mouse_entered.connect(func() -> void: Global.mainkan_ui_sfx("ui_hover", -4.0, 0.03))
@@ -121,9 +124,17 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Global.sedang_startup_splash = false
+	if ScoreManager.has_signal("sertifikat_berubah") and ScoreManager.sertifikat_berubah.is_connected(_on_sertifikat_berubah):
+		ScoreManager.sertifikat_berubah.disconnect(_on_sertifikat_berubah)
 	for tw in [_tween_popup, _tween_intro, _tween_splash, _tween_reveal]:
 		if tw and tw.is_running():
 			tw.kill()
+
+func _on_sertifikat_berubah() -> void:
+	if btn_certificate and not _sedang_intro:
+		btn_certificate.visible = _punya_sertifikat_tersimpan()
+		btn_certificate.modulate = Color.WHITE
+		btn_certificate.scale = Vector2.ONE
 
 func _punya_sertifikat_tersimpan() -> bool:
 	return ScoreManager.has_method("apakah_punya_sertifikat_tersimpan") and ScoreManager.apakah_punya_sertifikat_tersimpan()
@@ -249,9 +260,9 @@ func _mainkan_startup_intro() -> void:
 		if _tween_intro and _tween_intro.is_running():
 			_tween_intro.kill()
 		_tween_intro = create_tween()
-		_tween_intro.tween_property(backdrop_pan, "position:y", 0.0, 2.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		_tween_intro.tween_property(backdrop_pan, "position:y", 0.0, 3.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
-	await _tunggu_startup_skip(2.05)
+	await _tunggu_startup_skip(2.40)
 	if not is_inside_tree() or _startup_skip_diminta:
 		return
 
@@ -261,9 +272,9 @@ func _mainkan_startup_intro() -> void:
 	_tween_reveal = create_tween().set_parallel(true)
 	for node in [tombol_menu, tittle, start]:
 		if node:
-			_tween_reveal.tween_property(node, "modulate:a", 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_tween_reveal.tween_property(node, "modulate:a", 1.0, 0.60).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-	await _tunggu_startup_skip(0.64)
+	await _tunggu_startup_skip(0.66)
 	if not is_inside_tree() or _startup_skip_diminta:
 		return
 
@@ -322,7 +333,7 @@ func _mainkan_intro_dari_credits(sertifikat_diperbarui: bool = false) -> void:
 		if _tween_intro and _tween_intro.is_running():
 			_tween_intro.kill()
 		_tween_intro = create_tween()
-		_tween_intro.tween_property(backdrop_pan, "position:y", 0.0, 2.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		_tween_intro.tween_property(backdrop_pan, "position:y", 0.0, 3.1).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		await _tween_intro.finished
 		if not is_inside_tree():
 			return
@@ -380,6 +391,7 @@ func _mainkan_intro_dari_credits(sertifikat_diperbarui: bool = false) -> void:
 		if not is_inside_tree():
 			return
 
+		Global.mulai_sesi_dialog_bisa_skip()
 		if sertifikat_diperbarui:
 			await Global.jalankan_percakapan([
 				["MC", "Sip! Sertifikat hasil ujian terbaruku sudah diperbarui di tombol pojok kiri atas."],
@@ -390,6 +402,7 @@ func _mainkan_intro_dari_credits(sertifikat_diperbarui: bool = false) -> void:
 				["MC", "Eh, lihat di pojok kiri atas sebelah tombol Info! Ada tombol Sertifikat baru yang muncul."],
 				["MC", "Tombol bergambar kertas itu buat melihat kembali Sertifikat Computational Thinking punyaku kapan saja langsung dari menu utama."],
 			], null, false, "")
+		Global.akhiri_sesi_dialog_bisa_skip()
 		if not is_inside_tree():
 			return
 

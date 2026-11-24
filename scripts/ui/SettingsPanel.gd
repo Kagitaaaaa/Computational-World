@@ -19,11 +19,15 @@ const COLOR_SHADOW := Color(0.0, 0.0, 0.0, 0.55)
 @onready var daftar_kontrol: VBoxContainer = $Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/DaftarKontrol
 @onready var label_info_kontrol: Label = $Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/FooterKontrol/LabelInfoKontrol
 @onready var btn_reset_kontrol: Button = $Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/FooterKontrol/BtnResetKontrol
+@onready var label_status_sertifikat: Label = get_node_or_null("Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisDataSertifikat/LabelStatusSertifikat")
+@onready var btn_hapus_sertifikat: Button = get_node_or_null("Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisDataSertifikat/BtnHapusSertifikat")
 
 var _aksi_menunggu: String = ""
 var _tombol_aksi: Dictionary = {}
 var _frame_mulai_tangkap: int = -10
 var _waktu_mulai_tangkap_ms: int = 0
+var _konfirmasi_hapus_aktif: bool = false
+var _konfirmasi_hapus_expire_ms: int = 0
 
 var _sb_hijau_normal: StyleBoxTexture
 var _sb_hijau_hover: StyleBoxTexture
@@ -42,11 +46,19 @@ func _ready() -> void:
 		if not btn_reset_kontrol.pressed.is_connected(_on_reset_kontrol_pressed):
 			btn_reset_kontrol.pressed.connect(_on_reset_kontrol_pressed)
 
+	if btn_hapus_sertifikat:
+		btn_hapus_sertifikat.set("skala_hover", 1.04)
+		if not btn_hapus_sertifikat.pressed.is_connected(_on_hapus_sertifikat_pressed):
+			btn_hapus_sertifikat.pressed.connect(_on_hapus_sertifikat_pressed)
+
 	visibility_changed.connect(_on_visibility_changed)
 	if Global.has_signal("kontrol_berubah") and not Global.kontrol_berubah.is_connected(_segarkan_tombol_kontrol):
 		Global.kontrol_berubah.connect(_segarkan_tombol_kontrol)
+	if ScoreManager.has_signal("sertifikat_berubah") and not ScoreManager.sertifikat_berubah.is_connected(_segarkan_status_sertifikat):
+		ScoreManager.sertifikat_berubah.connect(_segarkan_status_sertifikat)
 
 	_segarkan_tombol_kontrol()
+	_segarkan_status_sertifikat()
 
 func _buat_sb_tex(tex: Texture2D, margin_top: float = 3.0, margin_bottom: float = 11.0) -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
@@ -235,13 +247,57 @@ func _on_reset_kontrol_pressed() -> void:
 		label_info_kontrol.text = "Kontrol dikembalikan ke default!"
 		label_info_kontrol.add_theme_color_override("font_color", Color(0.14, 0.44, 0.16, 1.0))
 
+func _segarkan_status_sertifikat() -> void:
+	_konfirmasi_hapus_aktif = false
+	var punya: bool = ScoreManager.has_method("apakah_punya_sertifikat_tersimpan") and ScoreManager.apakah_punya_sertifikat_tersimpan()
+	if label_status_sertifikat:
+		if punya:
+			var arsip: Dictionary = ScoreManager.ambil_data_sertifikat_terakhir()
+			var nama: String = str(arsip.get("nama_pemain", "")).strip_edges()
+			label_status_sertifikat.text = "Sertifikat tersimpan (%s)" % (nama if nama != "" else "Peserta")
+			label_status_sertifikat.add_theme_color_override("font_color", COLOR_INK)
+		else:
+			label_status_sertifikat.text = "Belum ada sertifikat tersimpan"
+			label_status_sertifikat.add_theme_color_override("font_color", COLOR_INK_SUB)
+	if btn_hapus_sertifikat:
+		btn_hapus_sertifikat.disabled = not punya
+		btn_hapus_sertifikat.modulate = Color.WHITE if punya else Color(0.65, 0.65, 0.65, 0.65)
+		btn_hapus_sertifikat.text = "HAPUS DATA"
+
+func _on_hapus_sertifikat_pressed() -> void:
+	var punya: bool = ScoreManager.has_method("apakah_punya_sertifikat_tersimpan") and ScoreManager.apakah_punya_sertifikat_tersimpan()
+	if not punya:
+		_segarkan_status_sertifikat()
+		return
+	var now_ms := Time.get_ticks_msec()
+	if not _konfirmasi_hapus_aktif or now_ms > _konfirmasi_hapus_expire_ms:
+		_konfirmasi_hapus_aktif = true
+		_konfirmasi_hapus_expire_ms = now_ms + 4500
+		Global.mainkan_ui_sfx("ui_click", -2.0)
+		if btn_hapus_sertifikat:
+			btn_hapus_sertifikat.text = "YAKIN HAPUS?"
+		if label_status_sertifikat:
+			label_status_sertifikat.text = "Klik lagi untuk menghapus arsip sertifikat permanen!"
+			label_status_sertifikat.add_theme_color_override("font_color", Color(0.68, 0.12, 0.12, 1.0))
+		return
+	_konfirmasi_hapus_aktif = false
+	if ScoreManager.has_method("hapus_sertifikat_terakhir"):
+		ScoreManager.hapus_sertifikat_terakhir()
+	Global.mainkan_ui_sfx("ui_close", -1.5)
+	_segarkan_status_sertifikat()
+	if label_status_sertifikat:
+		label_status_sertifikat.text = "Arsip sertifikat berhasil dihapus!"
+		label_status_sertifikat.add_theme_color_override("font_color", Color(0.14, 0.44, 0.16, 1.0))
+
 func _on_visibility_changed() -> void:
 	if not visible:
 		batal_tangkap_tombol()
+		_konfirmasi_hapus_aktif = false
 	else:
 		if scroll_konten:
 			scroll_konten.scroll_vertical = 0
 		_segarkan_tombol_kontrol()
+		_segarkan_status_sertifikat()
 		if label_info_kontrol:
 			label_info_kontrol.text = "Klik tombol untuk ubah kontrol (keyboard / mouse)"
 			label_info_kontrol.add_theme_color_override("font_color", COLOR_INK_SUB)

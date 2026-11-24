@@ -15,7 +15,7 @@ var _puzzle_selesai_antri: bool = false
 
 func _ready_custom() -> void:
 	prompt_text = "[Tekan F]"
-	prompt_offset = Vector2(0, -118)
+	prompt_offset = Vector2(0, -122)
 	auto_y_sort = true
 	y_sort_baseline_offset = 5.0
 

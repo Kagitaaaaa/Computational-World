@@ -6,12 +6,12 @@ const TEX_UPRIGHT_TAXI: Texture2D = preload("res://assets/ui_ux/splash/car_iso_u
 const TEX_ONCOMING_SILVER: Texture2D = preload("res://assets/ui_ux/splash/car_iso_oncoming_silver.png")
 const TEX_ONCOMING_TEAL: Texture2D = preload("res://assets/ui_ux/splash/car_iso_oncoming_teal.png")
 
-# Lajur isometrik (2:1) di bawah building_intro_pan_bg.png: dalam ke kanan-atas, luar ke kiri-bawah.
-const LANE_UP_START: Vector2 = Vector2(410.0, 1528.0)
-const LANE_UP_END: Vector2 = Vector2(1380.0, 1052.0)
+# Lajur isometrik (2:1) di bawah building_intro_pan_bg.png (1152x2032): dalam ke kanan-atas, luar ke kiri-bawah.
+const LANE_UP_START: Vector2 = Vector2(410.0, 2188.0)
+const LANE_UP_END: Vector2 = Vector2(1380.0, 1712.0)
 
-const LANE_DOWN_START: Vector2 = Vector2(1340.0, 1178.0)
-const LANE_DOWN_END: Vector2 = Vector2(460.0, 1610.0)
+const LANE_DOWN_START: Vector2 = Vector2(1340.0, 1838.0)
+const LANE_DOWN_END: Vector2 = Vector2(460.0, 2270.0)
 
 var _aktif: bool = false
 var _cars: Array[Dictionary] = []

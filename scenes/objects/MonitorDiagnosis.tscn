@@ -14,7 +14,7 @@ size = Vector2(36, 20)
 [node name="MonitorDiagnosis" type="Area2D"]
 script = ExtResource("1_script")
 prompt_text = "[Tekan F]"
-prompt_offset = Vector2(0, -46)
+prompt_offset = Vector2(0, -54)
 y_sort_baseline_offset = 28.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]

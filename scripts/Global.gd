@@ -107,6 +107,7 @@ var kesulitan_aktif_lantai_2: String = ""
 var camera_zoom: Vector2 = Vector2(0.85, 0.85)
 
 var lantai1_kesulitan_aktif: String = ""
+var lantai1_diagnosis_checked: bool = false
 var lantai1_power_fixed: bool = false
 var lantai1_gear_fixed: bool = false
 var lantai1_has_keycard: bool = false
@@ -121,6 +122,9 @@ var _terakhir_variasi_soal: Dictionary = {}
 var sedang_cutscene: bool = false
 var _frame_tutup_dialog: int = -10
 var _frame_tutup_popup: int = -10
+var _skip_session_depth: int = 0
+var _skip_sesi_aktif: bool = false
+var _skip_custom_handler: Callable = Callable()
 var main_menu_intro_dari_credits: bool = false
 var main_menu_sertifikat_diperbarui: bool = false
 var startup_intro_sudah_diputar: bool = false
@@ -129,6 +133,7 @@ var lewati_tutorial: bool = false
 
 var tutorial_lorong_awal_done: bool = false
 var tutorial_lorong_lift_done: bool = false
+var tutorial_lorong_scanner_done: bool = false
 var tutorial_room1_listrik_done: bool = false
 var tutorial_room2_katrol_done: bool = false
 var tutorial_room3_akses_done: bool = false
@@ -916,10 +921,12 @@ func reset_progres_baru() -> void:
 	sedang_cutscene = false
 	_frame_tutup_dialog = -10
 	_frame_tutup_popup = -10
+	reset_skip_dialog()
 	main_menu_sertifikat_diperbarui = false
 	lewati_tutorial = false
 	tutorial_lorong_awal_done = false
 	tutorial_lorong_lift_done = false
+	tutorial_lorong_scanner_done = false
 	tutorial_room1_listrik_done = false
 	tutorial_room2_katrol_done = false
 	tutorial_room3_akses_done = false
@@ -952,6 +959,7 @@ func apakah_lantai_tutorial() -> bool:
 
 func reset_lantai_1(kesulitan_baru: String = "") -> void:
 	lantai1_kesulitan_aktif = kesulitan_baru
+	lantai1_diagnosis_checked = false
 	lantai1_power_fixed = false
 	lantai1_gear_fixed = false
 	lantai1_has_keycard = false
@@ -1025,6 +1033,7 @@ func _bangun_transition_ui() -> void:
 func transisi_ke_scene(scene_path: String, door_target: String = "", durasi_fade: float = 0.38, warna_fade: Color = Color.BLACK) -> void:
 	if scene_path == "":
 		return
+	reset_skip_dialog()
 	_sedang_transisi_manual = true
 	ScoreManager.set_jeda_transisi(true)
 	var emgr := get_tree().get_first_node_in_group("elevator_manager")
@@ -1199,7 +1208,50 @@ func bekukan_player_node(player: CharacterBody2D, bekukan: bool) -> void:
 		if not is_sit:
 			player.set_physics_process(true)
 
+func mulai_sesi_dialog_bisa_skip() -> void:
+	if _skip_session_depth == 0:
+		_skip_sesi_aktif = false
+	_skip_session_depth += 1
+
+func akhiri_sesi_dialog_bisa_skip() -> void:
+	_skip_session_depth = maxi(0, _skip_session_depth - 1)
+	if _skip_session_depth == 0:
+		_skip_sesi_aktif = false
+
+func reset_skip_dialog() -> void:
+	_skip_session_depth = 0
+	_skip_sesi_aktif = false
+	_skip_custom_handler = Callable()
+
+func apakah_skip_dialog_aktif() -> bool:
+	return _skip_sesi_aktif
+
+func daftar_handler_skip_khusus(cb: Callable) -> void:
+	_skip_custom_handler = cb
+
+func hapus_handler_skip_khusus(cb: Callable = Callable()) -> void:
+	if not cb.is_valid() or _skip_custom_handler == cb:
+		_skip_custom_handler = Callable()
+
+func minta_skip_dialog() -> void:
+	if _skip_custom_handler.is_valid():
+		_skip_custom_handler.call()
+		return
+	_skip_sesi_aktif = true
+	var db := dapatkan_dialogue_box()
+	if db and db.has_method("tutup_dialog_cepat_skip"):
+		db.tutup_dialog_cepat_skip()
+	elif db and db.has_method("tutup_dialog_paksa"):
+		db.tutup_dialog_paksa()
+
+func tunggu_cutscene(durasi: float) -> void:
+	if _skip_sesi_aktif or durasi <= 0.0 or not is_inside_tree():
+		return
+	await get_tree().create_timer(durasi).timeout
+
 func jalankan_dialog_baris(speaker: String, text: String, partner: String = "", show_portraits: bool = true) -> void:
+	if _skip_sesi_aktif:
+		return
 	var db := dapatkan_dialogue_box()
 	if db == null or not db.has_method("tampilkan_dialog_async"):
 		return
@@ -1209,6 +1261,8 @@ func jalankan_dialog_baris(speaker: String, text: String, partner: String = "", 
 	ScoreManager.set_jeda_cutscene(false)
 
 func jalankan_dialog_pilihan(speaker: String, text: String, pilihan: Array[String], partner: String = "", show_portraits: bool = true) -> int:
+	# Pilihan wajib tidak boleh terlewati oleh skip sesi sebelumnya.
+	_skip_sesi_aktif = false
 	var db := dapatkan_dialogue_box()
 	if db == null or not db.has_method("tampilkan_pilihan_async"):
 		return 0
@@ -1235,6 +1289,7 @@ func _deteksi_partner_percakapan(lines: Array) -> String:
 func jalankan_percakapan(lines: Array, player: CharacterBody2D = null, kelola_cutscene: bool = true, partner: String = "") -> void:
 	if lines.is_empty():
 		return
+	mulai_sesi_dialog_bisa_skip()
 	if kelola_cutscene:
 		sedang_cutscene = true
 		ScoreManager.set_jeda_cutscene(true)
@@ -1243,7 +1298,7 @@ func jalankan_percakapan(lines: Array, player: CharacterBody2D = null, kelola_cu
 
 	var partner_aktif := partner if partner != "" else _deteksi_partner_percakapan(lines)
 	for entry in lines:
-		if not is_inside_tree():
+		if not is_inside_tree() or _skip_sesi_aktif:
 			break
 		if entry is Array and entry.size() >= 2:
 			await jalankan_dialog_baris(str(entry[0]), str(entry[1]), partner_aktif, true)
@@ -1251,6 +1306,7 @@ func jalankan_percakapan(lines: Array, player: CharacterBody2D = null, kelola_cu
 			await jalankan_dialog_baris(str(entry.get("speaker", "Prof. Reza Auditzy")), str(entry.get("text", "")), partner_aktif, true)
 
 	_frame_tutup_dialog = Engine.get_process_frames()
+	akhiri_sesi_dialog_bisa_skip()
 	if kelola_cutscene:
 		sedang_cutscene = false
 		ScoreManager.set_jeda_cutscene(false)
@@ -1258,7 +1314,7 @@ func jalankan_percakapan(lines: Array, player: CharacterBody2D = null, kelola_cu
 			bekukan_player_node(player, false)
 
 func kamera_pan_zoom(player: CharacterBody2D, target_global_pos: Vector2, target_zoom: Vector2, durasi: float = 0.75) -> void:
-	if player == null or not is_instance_valid(player):
+	if _skip_sesi_aktif or player == null or not is_instance_valid(player):
 		return
 	var cam := player.get_node_or_null("Camera2D") as Camera2D
 	if cam == null:
@@ -1274,12 +1330,17 @@ func kamera_kembali_ke_player(player: CharacterBody2D, durasi: float = 0.65) -> 
 	var cam := player.get_node_or_null("Camera2D") as Camera2D
 	if cam == null:
 		return
+	if _skip_sesi_aktif or durasi <= 0.0:
+		cam.position = Vector2.ZERO
+		cam.zoom = camera_zoom
+		return
 	var tw := cam.create_tween().set_parallel(true)
 	tw.tween_property(cam, "global_position", player.global_position, durasi).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(cam, "zoom", camera_zoom, durasi).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
 	if is_instance_valid(cam):
 		cam.position = Vector2.ZERO
+		cam.zoom = camera_zoom
 
 func _dapatkan_info_judul_scene(scene_path: String) -> Dictionary:
 	var sp_lower := scene_path.to_lower()

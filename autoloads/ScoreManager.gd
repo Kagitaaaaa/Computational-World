@@ -1,5 +1,7 @@
 extends Node
 
+signal sertifikat_berubah
+
 const KONFIG_KESULITAN: Dictionary = {
 	"tutorial": {
 		"poin_maksimal": 100,
@@ -68,7 +70,10 @@ const KUNCI_HINT_GRATIS: Array[String] = [
 
 const MAKS_CLUE_BERBAYAR_PER_STAGE: int = 2
 const POIN_MAKS_CABANG_CT: int = 100
-const PATH_SERTIFIKAT_TERAKHIR: String = "user://sertifikat_terakhir.cfg"
+const SAVE_SCHEMA_VERSION: int = 2
+const BUILD_SAVE_EPOCH: String = "2026-11-22-r2"
+const PATH_SERTIFIKAT_TERAKHIR: String = "user://sertifikat_v2.cfg"
+const PATH_SERTIFIKAT_LEGACY: String = "user://sertifikat_terakhir.cfg"
 
 var skor_ct: Dictionary = {
 	"dekomposisi": 0,
@@ -110,7 +115,17 @@ var _akumulator_debug: float = 0.0
 @export var cetak_debug_tiap_detik: bool = true
 
 func _ready() -> void:
+	_bersihkan_arsip_sertifikat_lama()
 	muat_sertifikat_terakhir()
+
+func _bersihkan_arsip_sertifikat_lama() -> void:
+	for path_lama in [
+		PATH_SERTIFIKAT_LEGACY,
+		PATH_SERTIFIKAT_LEGACY + ".bak",
+		PATH_SERTIFIKAT_LEGACY + ".tmp",
+	]:
+		if FileAccess.file_exists(path_lama):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path_lama))
 
 func _process(delta: float) -> void:
 	if get_tree().paused or not timer_aktif or timer_menunggu_interaksi or timer_dijeda_transisi or timer_dijeda_cutscene:
@@ -413,7 +428,10 @@ func apakah_ada_skor_tercatat() -> bool:
 
 func simpan_sertifikat_terakhir(nama_pemain: String = "", tanggal_teks: String = "", izinkan_preview_bila_kosong: bool = false) -> void:
 	var ringkasan_kini := ambil_ringkasan_semua_ct()
-	var pakai_pratinjau_default: bool = (not apakah_ada_skor_tercatat()) and izinkan_preview_bila_kosong
+	var ada_skor: bool = apakah_ada_skor_tercatat()
+	var pakai_pratinjau_default: bool = (not ada_skor) and izinkan_preview_bila_kosong and OS.is_debug_build()
+	if not ada_skor and not pakai_pratinjau_default:
+		return
 	if pakai_pratinjau_default:
 		for k in skor_ct.keys():
 			ringkasan_kini[k] = {
@@ -424,12 +442,15 @@ func simpan_sertifikat_terakhir(nama_pemain: String = "", tanggal_teks: String =
 			}
 
 	_sertifikat_terakhir = {
+		"version": SAVE_SCHEMA_VERSION,
 		"tersimpan": true,
 		"nama_pemain": nama_pemain,
 		"tanggal": tanggal_teks,
 		"ringkasan": ringkasan_kini
 	}
 	var cfg := ConfigFile.new()
+	cfg.set_value("meta", "version", SAVE_SCHEMA_VERSION)
+	cfg.set_value("meta", "build_epoch", BUILD_SAVE_EPOCH)
 	cfg.set_value("sertifikat", "tersimpan", true)
 	cfg.set_value("sertifikat", "nama_pemain", nama_pemain)
 	cfg.set_value("sertifikat", "tanggal", tanggal_teks)
@@ -437,33 +458,81 @@ func simpan_sertifikat_terakhir(nama_pemain: String = "", tanggal_teks: String =
 		var data_k: Dictionary = ringkasan_kini.get(k, {}) as Dictionary
 		cfg.set_value("skor", str(k), int(data_k.get("poin", 0)))
 		cfg.set_value("maks_terkumpul", str(k), int(data_k.get("poin_maks_terkumpul", 0)))
-	cfg.save(PATH_SERTIFIKAT_TERAKHIR)
+	var tmp_path := PATH_SERTIFIKAT_TERAKHIR + ".tmp"
+	var bak_path := PATH_SERTIFIKAT_TERAKHIR + ".bak"
+	var err_save := cfg.save(tmp_path)
+	if err_save == OK:
+		if FileAccess.file_exists(PATH_SERTIFIKAT_TERAKHIR):
+			DirAccess.rename_absolute(
+				ProjectSettings.globalize_path(PATH_SERTIFIKAT_TERAKHIR),
+				ProjectSettings.globalize_path(bak_path)
+			)
+		DirAccess.rename_absolute(
+			ProjectSettings.globalize_path(tmp_path),
+			ProjectSettings.globalize_path(PATH_SERTIFIKAT_TERAKHIR)
+		)
+	else:
+		push_warning("Gagal menyimpan sertifikat sementara: %s" % error_string(err_save))
+	sertifikat_berubah.emit()
 
-func muat_sertifikat_terakhir() -> void:
+func _baca_sertifikat_dari_path(path_file: String) -> Dictionary:
+	if not FileAccess.file_exists(path_file):
+		return {}
 	var cfg := ConfigFile.new()
-	if cfg.load(PATH_SERTIFIKAT_TERAKHIR) != OK:
-		_sertifikat_terakhir = {}
-		return
+	if cfg.load(path_file) != OK:
+		return {}
+	var ver: int = int(cfg.get_value("meta", "version", 0))
+	if ver != SAVE_SCHEMA_VERSION:
+		return {}
+	var epoch: String = str(cfg.get_value("meta", "build_epoch", ""))
+	if epoch != BUILD_SAVE_EPOCH:
+		return {}
 	if not bool(cfg.get_value("sertifikat", "tersimpan", false)):
-		_sertifikat_terakhir = {}
-		return
+		return {}
 	var ringkasan_muat: Dictionary = {}
+	var total_maks: int = 0
 	for k in skor_ct.keys():
 		var p: int = clampi(int(cfg.get_value("skor", str(k), 0)), 0, POIN_MAKS_CABANG_CT)
 		var maks_t: int = maxi(0, int(cfg.get_value("maks_terkumpul", str(k), 0)))
+		total_maks += maks_t
 		ringkasan_muat[k] = {
 			"poin": p,
 			"poin_maksimal": POIN_MAKS_CABANG_CT,
 			"poin_maks_terkumpul": maks_t,
 			"persentase": float(p)
 		}
+	if total_maks <= 0:
+		return {}
 	var tgl_muat: String = str(cfg.get_value("sertifikat", "tanggal", "")).replace("Jakarta,", "Pabelan,")
-	_sertifikat_terakhir = {
+	return {
+		"version": ver,
 		"tersimpan": true,
 		"nama_pemain": str(cfg.get_value("sertifikat", "nama_pemain", "")),
 		"tanggal": tgl_muat,
 		"ringkasan": ringkasan_muat
 	}
+
+func muat_sertifikat_terakhir() -> void:
+	_sertifikat_terakhir = {}
+	for kandidat in [PATH_SERTIFIKAT_TERAKHIR, PATH_SERTIFIKAT_TERAKHIR + ".bak"]:
+		var data := _baca_sertifikat_dari_path(kandidat)
+		if not data.is_empty():
+			_sertifikat_terakhir = data
+			return
+
+func hapus_sertifikat_terakhir() -> void:
+	_sertifikat_terakhir = {}
+	for path_file in [
+		PATH_SERTIFIKAT_TERAKHIR,
+		PATH_SERTIFIKAT_TERAKHIR + ".bak",
+		PATH_SERTIFIKAT_TERAKHIR + ".tmp",
+		PATH_SERTIFIKAT_LEGACY,
+		PATH_SERTIFIKAT_LEGACY + ".bak",
+		PATH_SERTIFIKAT_LEGACY + ".tmp",
+	]:
+		if FileAccess.file_exists(path_file):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path_file))
+	sertifikat_berubah.emit()
 
 func apakah_punya_sertifikat_tersimpan() -> bool:
 	return bool(_sertifikat_terakhir.get("tersimpan", false))

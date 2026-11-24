@@ -40,6 +40,7 @@ func _cek_tutorial_abstraksi_masuk() -> void:
 
 	var player := get_node_or_null("Player") as CharacterBody2D
 	Global.bekukan_player_node(player, true)
+	Global.mulai_sesi_dialog_bisa_skip()
 
 	var keypad := find_child("DoorKeypad", true, false) as Node2D
 	var door := find_child("SecurityDoor", true, false) as Node2D
@@ -51,6 +52,7 @@ func _cek_tutorial_abstraksi_masuk() -> void:
 
 	await Global.kamera_pan_zoom(player, door_pos, Vector2(1.25, 1.25), 0.75)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.jalankan_dialog_baris(
@@ -58,6 +60,7 @@ func _cek_tutorial_abstraksi_masuk() -> void:
 		"Untuk membuka pintu keamanan di ruangan ini, kamu memerlukan 4 digit kode PIN."
 	)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	var wb := find_child("Whiteboard", true, false) as Node2D
@@ -69,21 +72,26 @@ func _cek_tutorial_abstraksi_masuk() -> void:
 
 	await Global.kamera_pan_zoom(player, wb_pos, Vector2(1.18, 1.18), 0.75)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.kamera_pan_zoom(player, buku_pos, Vector2(1.18, 1.18), 0.65)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.kamera_pan_zoom(player, pc_pos, Vector2(1.18, 1.18), 0.75)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.kamera_kembali_ke_player(player, 0.7)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
 		"Petunjuk kode tersebut tersebar di Papan Tulis, Buku Jurnal, dan Komputer di sekitarmu. Tapi hati-hati - banyak informasi tidak penting di dalamnya. Fokuslah hanya pada petunjuk yang berhubungan dengan digit PIN!"
 	)
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 

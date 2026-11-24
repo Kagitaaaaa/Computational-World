@@ -406,33 +406,36 @@ func _dapatkan_info_hint() -> Dictionary:
 					else:
 						teks_nav = "Kartu Akses sudah di tanganmu! Kembali ke lorong utama dan pindai di [color=#ffff77]Scanner sebelah kanan Pintu utama[/color]."
 			else:
-				var sisa_tugas: Array[String] = []
-				if not Global.lantai1_power_fixed:
-					sisa_tugas.append("Pintu 1 (Panel Listrik)")
-				if not Global.lantai1_gear_fixed:
-					if diff_l1 == "hard" and not Global.lantai1_power_fixed:
-						sisa_tugas.append("Pintu 2 (Mesin Katrol - butuh Listrik)")
-					else:
-						sisa_tugas.append("Pintu 2 (Mesin Katrol)")
-				if not Global.lantai1_card_scanned:
-					var butuh_prasyarat := ""
-					if diff_l1 == "medium" and not Global.lantai1_power_fixed:
-						butuh_prasyarat = " - butuh Listrik"
-					elif diff_l1 == "hard" and (not Global.lantai1_power_fixed or not Global.lantai1_gear_fixed):
-						butuh_prasyarat = " - butuh Listrik & Katrol"
-					if Global.lantai1_has_keycard:
-						sisa_tugas.append("Scanner kanan Pintu (pindai Keycard%s)" % butuh_prasyarat)
-					else:
-						sisa_tugas.append("Pintu 3 (ambil Keycard%s)" % butuh_prasyarat)
-				if sisa_tugas.is_empty():
-					teks_nav = "Semua 3 tugas sudah selesai dan Pintu utama terbuka! Dekati Pintu otomatis di tengah atas lalu tekan F."
+				if not Global.lantai1_diagnosis_checked:
+					teks_nav = "Periksa [color=#ffff77]Monitor Diagnosis[/color] di sebelah kiri Pintu Utama terlebih dahulu untuk mengecek kerusakan dan membuka akses ketiga ruangan!"
 				else:
-					var info_urutan := ""
-					if diff_l1 == "hard":
-						info_urutan = " Perhatikan urutan prasyarat: [color=#ffff77]Listrik -> Katrol -> Scan Akses[/color]."
-					elif diff_l1 == "medium":
-						info_urutan = " Ingat: [color=#ffff77]Scanner Akses membutuhkan Listrik menyala[/color]."
-					teks_nav = "Tugas tersisa di lorong ini: [color=#ffff77]%s[/color].%s" % [", ".join(sisa_tugas), info_urutan]
+					var sisa_tugas: Array[String] = []
+					if not Global.lantai1_power_fixed:
+						sisa_tugas.append("Pintu 1 (Panel Listrik)")
+					if not Global.lantai1_gear_fixed:
+						if diff_l1 == "hard" and not Global.lantai1_power_fixed:
+							sisa_tugas.append("Pintu 2 (Mesin Katrol - butuh Listrik)")
+						else:
+							sisa_tugas.append("Pintu 2 (Mesin Katrol)")
+					if not Global.lantai1_card_scanned:
+						var butuh_prasyarat := ""
+						if diff_l1 == "medium" and not Global.lantai1_power_fixed:
+							butuh_prasyarat = " - butuh Listrik"
+						elif diff_l1 == "hard" and (not Global.lantai1_power_fixed or not Global.lantai1_gear_fixed):
+							butuh_prasyarat = " - butuh Listrik & Katrol"
+						if Global.lantai1_has_keycard:
+							sisa_tugas.append("Scanner kanan Pintu (pindai Keycard%s)" % butuh_prasyarat)
+						else:
+							sisa_tugas.append("Pintu 3 (ambil Keycard%s)" % butuh_prasyarat)
+					if sisa_tugas.is_empty():
+						teks_nav = "Semua 3 tugas sudah selesai dan Pintu utama terbuka! Dekati Pintu otomatis di tengah atas lalu tekan F."
+					else:
+						var info_urutan := ""
+						if diff_l1 == "hard":
+							info_urutan = " Perhatikan urutan prasyarat: [color=#ffff77]Listrik -> Katrol -> Scan Akses[/color]."
+						elif diff_l1 == "medium":
+							info_urutan = " Ingat: [color=#ffff77]Scanner Akses membutuhkan Listrik menyala[/color]."
+						teks_nav = "Tugas tersisa di lorong ini: [color=#ffff77]%s[/color].%s" % [", ".join(sisa_tugas), info_urutan]
 			return {
 				"kunci": "lantai_1_umum",
 				"teks": teks_nav

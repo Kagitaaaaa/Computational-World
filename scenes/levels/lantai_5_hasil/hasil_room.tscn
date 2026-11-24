@@ -224,7 +224,7 @@ texture = ExtResource("17_lift_fr")
 position = Vector2(1335, 248)
 script = ExtResource("19_interact")
 prompt_text = "[Tekan F] Lift"
-prompt_offset = Vector2(0, -148)
+prompt_offset = Vector2(0, -184)
 auto_y_sort = false
 interaction_enabled = false
 
@@ -267,7 +267,7 @@ shape = SubResource("Shape_kursi_prof")
 position = Vector2(723, 516)
 script = ExtResource("19_interact")
 prompt_text = "[Tekan F] Lihat Sertifikat"
-prompt_offset = Vector2(0, -172)
+prompt_offset = Vector2(0, -252)
 auto_y_sort = false
 interaction_enabled = false
 

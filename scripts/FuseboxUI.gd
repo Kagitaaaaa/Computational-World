@@ -19,6 +19,30 @@ const WIRE_TEXTURES: Dictionary = {
 	"hijau": preload("res://assets/puzzle/puzzle_lantai_1/fusebox/wire_end_hijau.png")
 }
 
+const WIRE_BLANK_TEXTURES: Dictionary = {
+	"merah": preload("res://assets/puzzle/puzzle_lantai_1/fusebox/wire_end_merah_blank.png"),
+	"biru": preload("res://assets/puzzle/puzzle_lantai_1/fusebox/wire_end_biru_blank.png"),
+	"kuning": preload("res://assets/puzzle/puzzle_lantai_1/fusebox/wire_end_kuning_blank.png"),
+	"ungu": preload("res://assets/puzzle/puzzle_lantai_1/fusebox/wire_end_ungu_blank.png"),
+	"hijau": preload("res://assets/puzzle/puzzle_lantai_1/fusebox/wire_end_hijau_blank.png")
+}
+
+const SYMBOL_TEXTURES: Dictionary = {
+	"segitiga": preload("res://assets/puzzle/puzzle_lantai_1/fusebox/symbol_segitiga.png"),
+	"silang": preload("res://assets/puzzle/puzzle_lantai_1/fusebox/symbol_silang.png"),
+	"lingkaran": preload("res://assets/puzzle/puzzle_lantai_1/fusebox/symbol_lingkaran.png"),
+	"bintang": preload("res://assets/puzzle/puzzle_lantai_1/fusebox/symbol_bintang.png"),
+	"wajik": preload("res://assets/puzzle/puzzle_lantai_1/fusebox/symbol_wajik.png")
+}
+
+const SYMBOL_LABELS: Dictionary = {
+	"bintang": "BINTANG",
+	"silang": "SILANG",
+	"lingkaran": "LINGKARAN",
+	"segitiga": "SEGITIGA",
+	"wajik": "WAJIK"
+}
+
 const DIFFICULTY_LAYOUTS: Dictionary = {
 	"tutorial": {
 		"left": ["merah", "biru"],
@@ -36,8 +60,20 @@ const DIFFICULTY_LAYOUTS: Dictionary = {
 		"y_centers": [74.0, 172.0, 270.0, 368.0]
 	},
 	"hard": {
-		"left": ["kuning", "biru", "merah", "ungu", "hijau"],
-		"right": ["hijau", "merah", "ungu", "kuning", "biru"],
+		"left": [
+			{"color": "merah", "symbol": "bintang"},
+			{"color": "biru", "symbol": "segitiga"},
+			{"color": "merah", "symbol": "silang"},
+			{"color": "biru", "symbol": "wajik"},
+			{"color": "merah", "symbol": "lingkaran"}
+		],
+		"right": [
+			{"color": "biru", "symbol": "wajik"},
+			{"color": "merah", "symbol": "lingkaran"},
+			{"color": "merah", "symbol": "bintang"},
+			{"color": "biru", "symbol": "segitiga"},
+			{"color": "merah", "symbol": "silang"}
+		],
 		"y_centers": [62.0, 141.0, 220.0, 299.0, 378.0]
 	}
 }
@@ -81,8 +117,9 @@ const WIRE_COLORS: Dictionary = {
 @onready var label_header: Label = $MainPanel/TitlePlate/LabelHeader
 @onready var label_status: Label = $MainPanel/LabelStatus
 
-var _left_order: Array[String] = []
-var _right_order: Array[String] = []
+var _left_items: Array[Dictionary] = []
+var _right_items: Array[Dictionary] = []
+var _pakai_simbol_khusus: bool = false
 var _left_tips: Array[Vector2] = []
 var _right_tips: Array[Vector2] = []
 var _leds_left: Array[TextureRect] = []
@@ -99,6 +136,7 @@ var _closing_after_win: bool = false
 var _active_side: String = ""
 var _active_index: int = -1
 var _active_color: String = ""
+var _active_key: String = ""
 var _is_dragging: bool = false
 var _mouse_board_pos: Vector2 = Vector2.ZERO
 var _frame_open: int = -10
@@ -143,6 +181,28 @@ func set_difficulty(diff_baru: String) -> void:
 		if is_node_ready():
 			_bangun_terminal_sesuai_kesulitan()
 
+func _normalisasi_item_kabel(entry: Variant) -> Dictionary:
+	var warna: String = "merah"
+	var simbol: String = ""
+	if entry is Dictionary:
+		var d: Dictionary = entry
+		warna = str(d.get("color", "merah")).to_lower()
+		simbol = str(d.get("symbol", "")).to_lower()
+	else:
+		warna = str(entry).to_lower()
+	if not WIRE_COLORS.has(warna):
+		warna = "merah"
+	var kunci: String = "%s:%s" % [warna, simbol] if simbol != "" else warna
+	var nama_simbol: String = str(SYMBOL_LABELS.get(simbol, simbol.to_upper()))
+	var label_tampil: String = "%s [%s]" % [warna.to_upper(), nama_simbol] if simbol != "" else warna.to_upper()
+	return {
+		"key": kunci,
+		"color": warna,
+		"symbol": simbol,
+		"symbol_label": nama_simbol,
+		"label": label_tampil
+	}
+
 func _ambil_konfig_kabel() -> Dictionary:
 	if Global.lantai1_kesulitan_aktif == difficulty and not Global.lantai1_fusebox_layout.is_empty():
 		return Global.lantai1_fusebox_layout
@@ -156,6 +216,17 @@ func _ambil_konfig_kabel() -> Dictionary:
 		Global.lantai1_fusebox_layout = terpilih.duplicate(true)
 	return terpilih
 
+func _buat_overlay_simbol(simbol: String, sisi: String) -> TextureRect:
+	var overlay := TextureRect.new()
+	overlay.name = "SymbolOverlay"
+	overlay.texture = SYMBOL_TEXTURES.get(simbol, SYMBOL_TEXTURES["bintang"]) as Texture2D
+	overlay.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	overlay.flip_h = (sisi == "right")
+	overlay.position = Vector2.ZERO
+	overlay.size = Vector2(80.0, 32.0)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return overlay
+
 func _bangun_terminal_sesuai_kesulitan() -> void:
 	if _dynamic_container == null:
 		return
@@ -168,25 +239,36 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 	_terms_right.clear()
 	_left_tips.clear()
 	_right_tips.clear()
-	_left_order.clear()
-	_right_order.clear()
+	_left_items.clear()
+	_right_items.clear()
 	connected_wires.clear()
+	_pakai_simbol_khusus = false
 
 	var cfg: Dictionary = _ambil_konfig_kabel()
 	_active_layout_id = str(cfg.get("id", difficulty))
-	for c_name in cfg["left"]:
-		_left_order.append(str(c_name))
-		connected_wires[str(c_name)] = false
-	for c_name in cfg["right"]:
-		_right_order.append(str(c_name))
+	for entry in cfg["left"]:
+		var item := _normalisasi_item_kabel(entry)
+		_left_items.append(item)
+		connected_wires[str(item["key"])] = false
+		if str(item["symbol"]) != "":
+			_pakai_simbol_khusus = true
+	for entry in cfg["right"]:
+		var item := _normalisasi_item_kabel(entry)
+		_right_items.append(item)
+		if str(item["symbol"]) != "":
+			_pakai_simbol_khusus = true
 
 	var y_list: Array = cfg["y_centers"]
-	var total: int = y_list.size()
+	var total: int = mini(y_list.size(), mini(_left_items.size(), _right_items.size()))
 
 	for i in range(total):
 		var yc: float = float(y_list[i])
-		var col_l: String = _left_order[i]
-		var col_r: String = _right_order[i]
+		var item_l: Dictionary = _left_items[i]
+		var item_r: Dictionary = _right_items[i]
+		var col_l: String = str(item_l["color"])
+		var col_r: String = str(item_r["color"])
+		var sym_l: String = str(item_l["symbol"])
+		var sym_r: String = str(item_r["symbol"])
 
 		var led_l := TextureRect.new()
 		led_l.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -208,30 +290,37 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 
 		var term_l := TextureRect.new()
 		term_l.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		term_l.texture = WIRE_TEXTURES[col_l]
+		term_l.texture = WIRE_BLANK_TEXTURES[col_l] if sym_l != "" else WIRE_TEXTURES[col_l]
 		term_l.position = Vector2(8, yc - 16)
 		term_l.size = Vector2(80, 32)
 		term_l.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var idx: int = i
 		term_l.gui_input.connect(func(ev: InputEvent): _on_terminal_gui_input(ev, "left", idx))
+		if sym_l != "":
+			term_l.add_child(_buat_overlay_simbol(sym_l, "left"))
 		_dynamic_container.add_child(term_l)
 		_terms_left.append(term_l)
 		_left_tips.append(Vector2(84, yc))
 
 		var term_r := TextureRect.new()
 		term_r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		term_r.texture = WIRE_TEXTURES[col_r]
+		term_r.texture = WIRE_BLANK_TEXTURES[col_r] if sym_r != "" else WIRE_TEXTURES[col_r]
 		term_r.flip_h = true
 		term_r.position = Vector2(456, yc - 16)
 		term_r.size = Vector2(80, 32)
 		term_r.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		term_r.gui_input.connect(func(ev: InputEvent): _on_terminal_gui_input(ev, "right", idx))
+		if sym_r != "":
+			term_r.add_child(_buat_overlay_simbol(sym_r, "right"))
 		_dynamic_container.add_child(term_r)
 		_terms_right.append(term_r)
 		_right_tips.append(Vector2(464, yc))
 
 	if label_header:
-		label_header.text = "CABANG 1: PANEL LISTRIK [%d KABEL]" % total
+		if _pakai_simbol_khusus:
+			label_header.text = "CABANG 1: PANEL LISTRIK [%d KABEL - WARNA & SIMBOL]" % total
+		else:
+			label_header.text = "CABANG 1: PANEL LISTRIK [%d KABEL]" % total
 
 	_perbarui_visual()
 
@@ -250,6 +339,7 @@ func open_ui() -> void:
 	_active_side = ""
 	_active_index = -1
 	_active_color = ""
+	_active_key = ""
 	_is_dragging = false
 	_perbarui_visual()
 	visible = true
@@ -260,13 +350,12 @@ func open_ui() -> void:
 		Global.tutorial_ui_fusebox_done = true
 		call_deferred("_jalankan_tutorial_interface")
 
-
 func _jalankan_tutorial_interface() -> void:
 	await get_tree().create_timer(0.15).timeout
 	if not is_inside_tree() or not visible:
 		return
 	await Global.jalankan_percakapan([
-		["Prof. Reza Auditzy", "Klik terminal kabel di sebelah kiri, lalu hubungkan ke terminal di sebelah kanan yang warnanya sama. Setelah semua kabel tersambung, tekan sakelar utama di kanan bawah ke posisi ON!"]
+		["Prof. Reza Auditzy", "Klik terminal kabel di sebelah kiri, lalu hubungkan ke terminal di sebelah kanan yang warna dan simbolnya sama. Setelah semua kabel tersambung, tekan sakelar utama di kanan bawah ke posisi ON!"]
 	], null, true)
 
 func close_ui() -> void:
@@ -276,6 +365,7 @@ func close_ui() -> void:
 	_active_side = ""
 	_active_index = -1
 	_active_color = ""
+	_active_key = ""
 	_is_dragging = false
 	if wire_canvas:
 		wire_canvas.queue_redraw()
@@ -319,21 +409,24 @@ func _on_terminal_gui_input(event: InputEvent, side: String, index: int) -> void
 	if _closing_after_win or breaker_on or not Global.boleh_interaksi():
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		var color_name: String = _left_order[index] if side == "left" else _right_order[index]
-		if connected_wires.get(color_name, false):
-			_set_status("Kabel %s sudah tersambung!" % color_name.to_upper(), Color(0.55, 0.95, 0.7))
+		var item: Dictionary = _left_items[index] if side == "left" else _right_items[index]
+		var wire_key: String = str(item["key"])
+		var wire_label: String = str(item["label"])
+		if connected_wires.get(wire_key, false):
+			_set_status("Kabel %s sudah tersambung!" % wire_label, Color(0.55, 0.95, 0.7))
 			return
 
 		if _active_side == "" or _active_side == side:
 			Global.mainkan_sfx_id("wire_grab", -2.0, 0.05)
 			_active_side = side
 			_active_index = index
-			_active_color = color_name
+			_active_color = str(item["color"])
+			_active_key = wire_key
 			_is_dragging = true
 			_mouse_board_pos = board.get_local_mouse_position()
 			_set_status(
 				"Menarik kabel %s... Klik atau lepas pada terminal %s di sisi seberang!" % [
-					color_name.to_upper(), color_name.to_upper()
+					wire_label, wire_label
 				],
 				Color(0.75, 0.95, 1.0)
 			)
@@ -353,44 +446,65 @@ func _cari_terminal_di_posisi(pos_board: Vector2) -> Dictionary:
 			return {"side": "right", "index": i}
 	return {}
 
+func _cari_index_kanan_berdasar_kunci(wire_key: String) -> int:
+	for j in range(_right_items.size()):
+		if str(_right_items[j]["key"]) == wire_key:
+			return j
+	return -1
+
 func _coba_sambungkan(side_a: String, idx_a: int, side_b: String, idx_b: int) -> void:
 	if side_a == side_b:
 		return
 	var left_idx: int = idx_a if side_a == "left" else idx_b
 	var right_idx: int = idx_b if side_a == "left" else idx_a
-	var col_left: String = _left_order[left_idx]
-	var col_right: String = _right_order[right_idx]
+	if left_idx < 0 or left_idx >= _left_items.size() or right_idx < 0 or right_idx >= _right_items.size():
+		return
+	var item_left: Dictionary = _left_items[left_idx]
+	var item_right: Dictionary = _right_items[right_idx]
+	var key_left: String = str(item_left["key"])
+	var key_right: String = str(item_right["key"])
 
-	if col_left == col_right:
-		connected_wires[col_left] = true
+	if key_left == key_right:
+		connected_wires[key_left] = true
 		Global.mainkan_sfx_id("wire_connect", -1.0, 0.04)
 		_perbarui_visual()
 		if _semua_kabel_tersambung():
 			_set_status(
-				"Seluruh %d kabel tersambung! Sekarang klik Saklar Utama (Breaker) ke posisi ON!" % _left_order.size(),
+				"Seluruh %d kabel tersambung! Sekarang klik Saklar Utama (Breaker) ke posisi ON!" % _left_items.size(),
 				Color(0.45, 1.0, 0.62)
 			)
 		else:
 			_set_status(
 				"Kabel %s berhasil disambungkan! (%d/%d kabel selesai)" % [
-					col_left.to_upper(), _hitung_kabel_tersambung(), _left_order.size()
+					str(item_left["label"]), _hitung_kabel_tersambung(), _left_items.size()
 				],
 				Color(0.55, 0.96, 0.72)
 			)
 	else:
 		ScoreManager.catat_salah()
 		Global.mainkan_sfx_id("answer_wrong", -2.0)
-		_set_status(
-			"[!] Warna tidak cocok (%s vs %s)! Sambungkan kabel sesuai warna & simbolnya." % [
-				col_left.to_upper(), col_right.to_upper()
-			],
-			Color(1.0, 0.48, 0.45)
-		)
+		if str(item_left["color"]) == str(item_right["color"]) and _pakai_simbol_khusus:
+			_set_status(
+				"[!] Warna sama (%s), tetapi simbol berbeda (%s vs %s)! Perhatikan simbol pada ujung kabel." % [
+					str(item_left["color"]).to_upper(),
+					str(item_left["symbol_label"]),
+					str(item_right["symbol_label"])
+				],
+				Color(1.0, 0.48, 0.45)
+			)
+		else:
+			_set_status(
+				"[!] Pasangan tidak cocok (%s vs %s)! Sambungkan kabel sesuai warna & simbolnya." % [
+					str(item_left["label"]), str(item_right["label"])
+				],
+				Color(1.0, 0.48, 0.45)
+			)
 
 func _batal_pilihan_aktif() -> void:
 	_active_side = ""
 	_active_index = -1
 	_active_color = ""
+	_active_key = ""
 	_is_dragging = false
 	_perbarui_sorotan_terminal()
 	if wire_canvas:
@@ -416,7 +530,7 @@ func _on_breaker_pressed() -> void:
 		ScoreManager.catat_salah()
 		Global.mainkan_sfx_id("answer_wrong", -2.0)
 		_set_status(
-			"[!] Saklar belum bisa dinyalakan! Sambungkan ke-%d pasang kabel terlebih dahulu!" % _left_order.size(),
+			"[!] Saklar belum bisa dinyalakan! Sambungkan ke-%d pasang kabel terlebih dahulu!" % _left_items.size(),
 			Color(1.0, 0.48, 0.45)
 		)
 		return
@@ -443,23 +557,23 @@ func _on_breaker_pressed() -> void:
 
 func _perbarui_sorotan_terminal() -> void:
 	for i in range(_terms_left.size()):
-		var col_l: String = _left_order[i]
-		var col_r: String = _right_order[i]
+		var key_l: String = str(_left_items[i]["key"])
+		var key_r: String = str(_right_items[i]["key"])
 		var active_l: bool = (_active_side == "left" and _active_index == i)
 		var active_r: bool = (_active_side == "right" and _active_index == i)
-		_terms_left[i].modulate = Color(1.25, 1.25, 1.25) if active_l else (Color(0.88, 1.0, 0.88) if connected_wires.get(col_l, false) else Color.WHITE)
-		_terms_right[i].modulate = Color(1.25, 1.25, 1.25) if active_r else (Color(0.88, 1.0, 0.88) if connected_wires.get(col_r, false) else Color.WHITE)
+		_terms_left[i].modulate = Color(1.25, 1.25, 1.25) if active_l else (Color(0.88, 1.0, 0.88) if connected_wires.get(key_l, false) else Color.WHITE)
+		_terms_right[i].modulate = Color(1.25, 1.25, 1.25) if active_r else (Color(0.88, 1.0, 0.88) if connected_wires.get(key_r, false) else Color.WHITE)
 
 func _perbarui_visual() -> void:
 	if not is_node_ready():
 		return
 	for i in range(_terms_left.size()):
-		var col_l: String = _left_order[i]
-		var col_r: String = _right_order[i]
+		var key_l: String = str(_left_items[i]["key"])
+		var key_r: String = str(_right_items[i]["key"])
 		if _leds_left[i]:
-			_leds_left[i].texture = TEX_LED_ON if connected_wires.get(col_l, false) else TEX_LED_OFF
+			_leds_left[i].texture = TEX_LED_ON if connected_wires.get(key_l, false) else TEX_LED_OFF
 		if _leds_right[i]:
-			_leds_right[i].texture = TEX_LED_ON if connected_wires.get(col_r, false) else TEX_LED_OFF
+			_leds_right[i].texture = TEX_LED_ON if connected_wires.get(key_r, false) else TEX_LED_OFF
 	if breaker_btn:
 		breaker_btn.texture_normal = TEX_BREAKER_ON if breaker_on else TEX_BREAKER_OFF
 	if breaker_led:
@@ -470,7 +584,10 @@ func _perbarui_visual() -> void:
 	elif _semua_kabel_tersambung():
 		_set_status("Seluruh kabel tersambung! Klik Saklar Utama (Breaker) di kanan untuk posisi ON!", Color(0.45, 1.0, 0.62))
 	elif _active_side == "":
-		_set_status("Sambungkan %d pasang kabel sesuai warna & simbolnya, lalu nyalakan Saklar Utama!" % _left_order.size(), Color(0.82, 0.93, 1.0))
+		if _pakai_simbol_khusus:
+			_set_status("Mode Hard: beberapa kabel berwarna sama! Cocokkan WARNA & SIMBOL, lalu nyalakan Saklar Utama.", Color(1.0, 0.92, 0.58))
+		else:
+			_set_status("Sambungkan %d pasang kabel sesuai warna & simbolnya, lalu nyalakan Saklar Utama!" % _left_items.size(), Color(0.82, 0.93, 1.0))
 
 	_perbarui_sorotan_terminal()
 	if wire_canvas:
@@ -482,12 +599,13 @@ func _set_status(teks: String, warna: Color) -> void:
 		label_status.modulate = warna
 
 func _on_wire_canvas_draw() -> void:
-	for color_name in _left_order:
-		if connected_wires.get(color_name, false):
-			var idx_l: int = _left_order.find(color_name)
-			var idx_r: int = _right_order.find(color_name)
-			if idx_l >= 0 and idx_r >= 0:
-				_gambar_kabel_melengkung(_left_tips[idx_l], _right_tips[idx_r], color_name, false)
+	for idx_l in range(_left_items.size()):
+		var item_l: Dictionary = _left_items[idx_l]
+		var wire_key: String = str(item_l["key"])
+		if connected_wires.get(wire_key, false):
+			var idx_r: int = _cari_index_kanan_berdasar_kunci(wire_key)
+			if idx_r >= 0 and idx_l < _left_tips.size() and idx_r < _right_tips.size():
+				_gambar_kabel_melengkung(_left_tips[idx_l], _right_tips[idx_r], str(item_l["color"]), false)
 
 	if _active_side != "" and _active_index >= 0 and _active_color != "":
 		var start_pos: Vector2 = _left_tips[_active_index] if _active_side == "left" else _right_tips[_active_index]
@@ -518,14 +636,15 @@ func dapatkan_hint_spesifik() -> String:
 	if breaker_on:
 		return "Panel listrik sudah aktif! Tutup panel ini lalu kembali ke lorong utama untuk tugas berikutnya."
 	var pasangan_belum: Array[String] = []
-	for idx_l in range(_left_order.size()):
-		var warna: String = _left_order[idx_l]
-		if not bool(connected_wires.get(warna, false)):
-			var idx_r: int = _right_order.find(warna)
+	for idx_l in range(_left_items.size()):
+		var item_l: Dictionary = _left_items[idx_l]
+		var wire_key: String = str(item_l["key"])
+		if not bool(connected_wires.get(wire_key, false)):
+			var idx_r: int = _cari_index_kanan_berdasar_kunci(wire_key)
 			if idx_r >= 0:
-				pasangan_belum.append("%s (kiri baris %d -> kanan baris %d)" % [warna.to_upper(), idx_l + 1, idx_r + 1])
+				pasangan_belum.append("%s (kiri baris %d -> kanan baris %d)" % [str(item_l["label"]), idx_l + 1, idx_r + 1])
 	if pasangan_belum.is_empty():
-		return "Semua %d kabel sudah tersambung hijau! Langkah terakhir: klik [color=#ffff77]Sakelar Utama (Breaker)[/color] di sisi kanan panel ke posisi ON." % _left_order.size()
+		return "Semua %d kabel sudah tersambung hijau! Langkah terakhir: klik [color=#ffff77]Sakelar Utama (Breaker)[/color] di sisi kanan panel ke posisi ON." % _left_items.size()
 	var daftar_tampil: Array[String] = []
 	for i in range(mini(pasangan_belum.size(), 2)):
 		daftar_tampil.append(pasangan_belum[i])

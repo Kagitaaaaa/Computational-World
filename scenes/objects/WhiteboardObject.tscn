@@ -9,7 +9,7 @@ size = Vector2(284, 72)
 
 [node name="Whiteboard" type="Area2D" unique_id=292614076]
 script = ExtResource("1_script")
-prompt_offset = Vector2(0, -82)
+prompt_offset = Vector2(0, -86)
 auto_y_sort = false
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=739565899]

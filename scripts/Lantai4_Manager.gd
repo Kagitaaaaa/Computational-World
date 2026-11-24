@@ -37,6 +37,7 @@ func _cek_tutorial_algoritma_masuk() -> void:
 
 	var player := get_node_or_null("Player") as CharacterBody2D
 	Global.bekukan_player_node(player, true)
+	Global.mulai_sesi_dialog_bisa_skip()
 
 	var bodyguard := find_child("BodyguardNPC", true, false) as Node2D
 	var arcade := find_child("ArcadeCabinet", true, false) as Node2D
@@ -45,12 +46,15 @@ func _cek_tutorial_algoritma_masuk() -> void:
 
 	await Global.kamera_pan_zoom(player, bg_pos, Vector2(1.28, 1.28), 0.7)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
-	await get_tree().create_timer(0.35).timeout
+	await Global.tunggu_cutscene(0.35)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 	await Global.kamera_pan_zoom(player, arc_pos, Vector2(1.28, 1.28), 0.7)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.jalankan_dialog_baris(
@@ -58,9 +62,11 @@ func _cek_tutorial_algoritma_masuk() -> void:
 		"Ini adalah ruangan ujian terakhir! Petugas keamanan di depan pintu itu tidak akan mengizinkanmu lewat sebelum kamu menyelesaikan simulasi di Mesin Arcade tersebut."
 	)
 	if not is_inside_tree():
+		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
 	await Global.kamera_kembali_ke_player(player, 0.65)
+	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():
 		return
 

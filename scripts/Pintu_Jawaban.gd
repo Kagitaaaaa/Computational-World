@@ -1,9 +1,5 @@
 extends Area2D
 
-const TEX_BUBBLE: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/ui/prompt_bubble.png")
-const TEX_ARROW: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/ui/prompt_arrow.png")
-const FONT_PIXEL: FontFile = preload("res://assets/fonts/Pixeltype.ttf")
-
 @onready var label_jawaban: Label = get_node_or_null("Label")
 @onready var sprite_pintu: Sprite2D = get_node_or_null("Sprite2D")
 
@@ -11,9 +7,7 @@ var nilai_jawaban: String = ""
 var manager_ruangan: Node = null
 var player_di_dekat: CharacterBody2D = null
 var sedang_dipilih: bool = false
-var _prompt_holder: Node2D = null
-var _prompt_label: Label = null
-var _bob_time: float = 0.0
+var _prompt_holder: InteractPrompt = null
 var _anchor_pos: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
@@ -28,48 +22,20 @@ func _ready() -> void:
 
 func _buat_prompt_ui() -> void:
 	if sprite_pintu:
-		_anchor_pos = sprite_pintu.position + Vector2(0, -108)
+		var ukuran_dasar: Vector2 = sprite_pintu.region_rect.size if sprite_pintu.region_enabled else (sprite_pintu.texture.get_size() if sprite_pintu.texture else Vector2(142.0, 175.0))
+		var offset_x_panel: float = -10.0 if ukuran_dasar.x >= 300.0 else 0.0
+		_anchor_pos = sprite_pintu.position + Vector2(offset_x_panel, -104.0)
 	else:
 		var col := get_node_or_null("CollisionShape2D") as Node2D
 		if col:
-			_anchor_pos = col.position + Vector2(0, -64)
+			_anchor_pos = col.position + Vector2(0.0, -56.0)
 
-	_prompt_holder = Node2D.new()
+	_prompt_holder = InteractPrompt.new()
 	_prompt_holder.name = "PromptPintuJawaban"
-	_prompt_holder.position = _anchor_pos
-	_prompt_holder.z_index = 25
+	_prompt_holder.anchor_offset = _anchor_pos
+	_prompt_holder.prompt_template = "[Tekan F]"
 	_prompt_holder.visible = false
 	add_child(_prompt_holder)
-
-	var badge := Sprite2D.new()
-	badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	badge.texture = TEX_BUBBLE
-	badge.position = Vector2(0, -10)
-	_prompt_holder.add_child(badge)
-
-	var arrow := Sprite2D.new()
-	arrow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	arrow.texture = TEX_ARROW
-	arrow.position = Vector2(0, 8)
-	_prompt_holder.add_child(arrow)
-
-	var lbl := Label.new()
-	lbl.text = Global.format_prompt_aksi()
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.position = Vector2(-56, -21)
-	lbl.size = Vector2(112, 26)
-	lbl.add_theme_font_override("font", FONT_PIXEL)
-	lbl.add_theme_font_size_override("font_size", 22)
-	lbl.add_theme_color_override("font_color", Color(0.92, 0.98, 1.0, 1.0))
-	_prompt_holder.add_child(lbl)
-	_prompt_label = lbl
-	if Global.has_signal("kontrol_berubah") and not Global.kontrol_berubah.is_connected(_segarkan_prompt):
-		Global.kontrol_berubah.connect(_segarkan_prompt)
-
-func _segarkan_prompt() -> void:
-	if _prompt_label:
-		_prompt_label.text = Global.format_prompt_aksi()
 
 func atur_jawaban(teks: String, manager: Node) -> void:
 	nilai_jawaban = teks
@@ -114,11 +80,7 @@ func _on_body_exited(body: Node2D) -> void:
 			_prompt_holder.visible = false
 		print("[PINTU] Menjauh dari %s." % name)
 
-func _process(delta: float) -> void:
-	if _prompt_holder and _prompt_holder.visible:
-		_bob_time += delta * 5.0
-		_prompt_holder.position = _anchor_pos + Vector2(0, sin(_bob_time) * 3.0)
-
+func _process(_delta: float) -> void:
 	if player_di_dekat != null and not sedang_dipilih and Global.boleh_interaksi():
 		if Global.apakah_aksi_ditekan_dunia():
 			_pilih_pintu_ini()

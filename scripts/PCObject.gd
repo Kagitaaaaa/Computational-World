@@ -4,7 +4,7 @@ extends InteractableObject
 
 func _ready_custom() -> void:
 	prompt_text = "[Tekan F]"
-	prompt_offset = Vector2(0, -138)
+	prompt_offset = Vector2(-10, -128)
 	if popup_ui:
 		popup_ui.visible = false
 		if not popup_ui.ui_closed.is_connected(_on_popup_closed):

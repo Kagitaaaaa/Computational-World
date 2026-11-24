@@ -16,7 +16,7 @@ var _sedang_interaksi: bool = false
 
 func _ready_custom() -> void:
 	prompt_text = "[Tekan F]"
-	prompt_offset = Vector2(0, -76)
+	prompt_offset = Vector2(0, -78)
 	auto_y_sort = true
 	y_sort_baseline_offset = 44.0
 	modulate = Color(1.0, 1.0, 1.0, 1.0)

@@ -288,6 +288,58 @@ theme_override_styles/focus = SubResource("sb_kosong")
 text = "RESET DEFAULT"
 script = ExtResource("2_anbtn")
 
+[node name="JarakData" type="Control" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="HeaderData" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "DATA SERTIFIKAT"
+
+[node name="GarisData" type="ColorRect" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.55, 0.35, 0.1, 0.45)
+
+[node name="BarisDataSertifikat" type="HBoxContainer" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LabelStatusSertifikat" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisDataSertifikat"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.42, 0.25, 0.05, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 28
+text = "Belum ada sertifikat tersimpan"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnHapusSertifikat" type="Button" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisDataSertifikat"]
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("sb_merah_normal")
+theme_override_styles/pressed = SubResource("sb_merah_pressed")
+theme_override_styles/hover = SubResource("sb_merah_hover")
+theme_override_styles/hover_pressed = SubResource("sb_merah_pressed")
+theme_override_styles/focus = SubResource("sb_kosong")
+text = "HAPUS DATA"
+script = ExtResource("2_anbtn")
+
 [node name="BtnTutup" type="Button" parent="Center/Susun" unique_id=436236851]
 custom_minimum_size = Vector2(210, 60)
 layout_mode = 2

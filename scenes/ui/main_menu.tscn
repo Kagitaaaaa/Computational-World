@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui_ux/splash/logo_na_studio.png" id="16_logona"]
 [ext_resource type="Script" path="res://scripts/ui/MainMenuAmbient.gd" id="17_ambient"]
 [ext_resource type="Script" path="res://scripts/ui/StartupStreetScene.gd" id="18_street"]
+[ext_resource type="Script" path="res://scripts/ui/SkyCloudsLayer.gd" id="19_skyclouds"]
 
 [sub_resource type="StyleBoxEmpty" id="sb_kosong"]
 
@@ -47,6 +48,18 @@ offset_right = 1152.0
 offset_bottom = 0.0
 mouse_filter = 2
 texture = ExtResource("13_skybg")
+
+[node name="SkyCloudsLayer" type="Control" parent="BackdropPan/SkyTransitionBG"]
+clip_contents = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("19_skyclouds")
 
 [node name="BgMenu" type="TextureRect" parent="BackdropPan" unique_id=459557246]
 texture_filter = 1
@@ -79,7 +92,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = 1372.0
+offset_bottom = 2032.0
 grow_horizontal = 2
 mouse_filter = 2
 texture = ExtResource("15_buildbg")
@@ -138,6 +151,7 @@ flat = true
 script = ExtResource("8_anbtn")
 
 [node name="BtnCertificate" type="Button" parent="TombolMenu/HBoxContainer" unique_id=1882461091]
+visible = false
 texture_filter = 1
 layout_mode = 2
 focus_mode = 2
