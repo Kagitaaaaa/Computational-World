@@ -474,6 +474,8 @@ func _perbarui_cabang(
 	var card_tag: PanelContainer = ui["card_tag"]
 	var line_drop: ColorRect = [line_branch1, line_branch2, line_branch3][branch_id - 1]
 
+	var power_err: bool = (branch_id == 1 and not selesai and Global.lantai1_power_error)
+
 	if box:
 		box.texture = TEX_BOX_GREEN if selesai else TEX_BOX_RED
 		box.modulate = Color.WHITE if (selesai or terbuka) else Color(0.84, 0.87, 0.93, 0.92)
@@ -487,6 +489,8 @@ func _perbarui_cabang(
 	if line_drop:
 		if selesai:
 			line_drop.color = COLOR_GREEN
+		elif power_err:
+			line_drop.color = COLOR_RED
 		elif terbuka:
 			line_drop.color = COLOR_CYAN if _difficulty == "hard" else COLOR_RED
 		else:
@@ -533,6 +537,11 @@ func _perbarui_cabang(
 		pill_bg = Color(0.06, 0.22, 0.12, 0.95)
 		pill_border = COLOR_GREEN
 		pill_text_col = COLOR_GREEN_TEXT
+	elif power_err:
+		status_teks = "CEK KABEL"
+		pill_bg = Color(0.28, 0.06, 0.07, 0.96)
+		pill_border = COLOR_RED
+		pill_text_col = COLOR_RED_TEXT
 	elif not terbuka:
 		if branch_id == 2:
 			status_teks = "BUTUH #1"
@@ -562,6 +571,8 @@ func _perbarui_cabang(
 
 func dapatkan_hint_spesifik() -> String:
 	_deteksi_kesulitan()
+	if not Global.lantai1_power_fixed and Global.lantai1_power_error:
+		return "Indikator [color=#ff6666]Cabang 1: LISTRIK[/color] masih merah (CEK KABEL)! Masuk kembali ke [color=#ffff77]Pintu 1 (Panel Listrik)[/color], matikan atau lepas kabel yang keliru, lalu samakan warna serta simbolnya sebelum menyalakan sakelar."
 	match _difficulty:
 		"hard":
 			return "Urutan wajib di lorong ini: [color=#ffff77]1. Pusat Listrik (Pintu 1) -> 2. Mesin Katrol (Pintu 2) -> 3. Scan Kartu Akses (Pintu 3 + Scanner)[/color]!"

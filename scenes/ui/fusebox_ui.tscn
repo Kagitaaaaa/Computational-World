@@ -191,7 +191,7 @@ offset_bottom = 82.0
 theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
 theme_override_fonts/font = ExtResource("13_font")
 theme_override_font_sizes/font_size = 24
-text = "SAKLAR UTAMA"
+text = "SAKELAR UTAMA"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -221,6 +221,6 @@ offset_bottom = 582.0
 theme_override_colors/font_color = Color(0.82, 0.93, 1, 1)
 theme_override_fonts/font = ExtResource("13_font")
 theme_override_font_sizes/font_size = 28
-text = "Sambungkan 3 pasang kabel (Merah, Biru, Kuning) lalu nyalakan Saklar Utama!"
+text = "Sambungkan 3 pasang kabel sesuai warna dan simbolnya, lalu nyalakan Sakelar Utama!"
 horizontal_alignment = 1
 vertical_alignment = 1

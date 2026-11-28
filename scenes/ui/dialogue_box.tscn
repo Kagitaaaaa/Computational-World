@@ -103,7 +103,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 40
-text = "Prof Reza Auditzy"
+text = "Prof. Reza Auditzy"
 
 [node name="LabelTeks" type="RichTextLabel" parent="Container/PanelBox/Margin/VBox" unique_id=2078657515]
 layout_mode = 2

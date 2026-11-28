@@ -330,7 +330,7 @@ func _jalankan_prolog() -> void:
 	await Global.jalankan_dialog_baris("MC (Dalam Hati)", "(Tes ini menguji bagaimana cara kita berpikir dan menyelesaikan berbagai rintangan...)")
 	if not is_inside_tree() or _prolog_dilewati:
 		return
-	await Global.jalankan_dialog_baris("MC (Dalam Hati)", "(Dari hasil tes hari inilah, jalur karir dan masa depanku akan ditentukan!)")
+	await Global.jalankan_dialog_baris("MC (Dalam Hati)", "(Dari hasil tes hari inilah, jalur karier dan masa depanku akan ditentukan!)")
 	if not is_inside_tree() or _prolog_dilewati:
 		return
 

@@ -311,7 +311,7 @@ func _on_btn_hint_pressed() -> void:
 	ScoreManager.set_jeda_cutscene(true)
 
 	if dialogue_box and dialogue_box.has_method("tampilkan_dialog"):
-		dialogue_box.tampilkan_dialog("Prof Reza Auditzy", teks, _on_dialog_hint_ditutup)
+		dialogue_box.tampilkan_dialog("Prof. Reza Auditzy", teks, _on_dialog_hint_ditutup)
 	else:
 		_sedang_dialog_hint = false
 		if not Global.sedang_cutscene:
@@ -381,37 +381,42 @@ func _dapatkan_info_hint() -> Dictionary:
 		else:
 			var sp_l1 := cs.scene_file_path.to_lower()
 			var diff_l1 := Global.lantai1_kesulitan_aktif if Global.lantai1_kesulitan_aktif != "" else "easy"
+			var key_aksi := Global.ambil_nama_tombol("action")
+			var key_hint := Global.ambil_nama_tombol("hint")
 			var teks_nav := ""
 			if "room_1" in sp_l1:
 				if not Global.lantai1_power_fixed:
-					teks_nav = "Dekati [color=#ffff77]Panel Listrik[/color] di dinding atas lalu tekan F. Tekan H saat panel terbuka untuk tahu pasangan baris kabel yang belum tersambung!"
+					if Global.lantai1_power_error:
+						teks_nav = "Indikator listrik masih merah! Dekati [color=#ffff77]Panel Listrik[/color] lalu gunakan [color=#ffff77]%s[/color], matikan atau lepas kabel yang keliru, samakan warna serta simbolnya, lalu nyalakan Sakelar Utama." % key_aksi
+					else:
+						teks_nav = "Dekati [color=#ffff77]Panel Listrik[/color] di dinding atas lalu gunakan [color=#ffff77]%s[/color]. Tekan [color=#ffff77]%s[/color] saat panel terbuka untuk melihat pasangan kabel yang perlu disambung!" % [key_aksi, key_hint]
 				else:
-					teks_nav = "Panel Listrik sudah aktif! Keluar lewat pintu bawah ke lorong utama untuk lanjut tugas lain."
+					teks_nav = "Panel Listrik sudah aktif! Keluar lewat pintu bawah ke lorong utama untuk melanjutkan tugas lain."
 			elif "room_2" in sp_l1:
 				if not Global.lantai1_gear_fixed:
 					if diff_l1 == "hard" and not Global.lantai1_power_fixed:
 						teks_nav = "Pada level Hard, [color=#ffff77]Mesin Katrol membutuhkan suplai daya listrik[/color]. Kembali ke lorong dan selesaikan [color=#ffff77]Pintu 1 (Panel Listrik)[/color] terlebih dahulu!"
 					else:
-						teks_nav = "Dekati [color=#ffff77]Mesin Katrol[/color] di atas ruangan lalu tekan F. Tekan H saat panel terbuka untuk tahu urutan roda gigi di baki kanan!"
+						teks_nav = "Dekati [color=#ffff77]Mesin Katrol[/color] di atas ruangan lalu gunakan [color=#ffff77]%s[/color]. Tekan [color=#ffff77]%s[/color] saat panel terbuka untuk melihat urutan roda gigi di baki kanan!" % [key_aksi, key_hint]
 				else:
-					teks_nav = "Mesin Katrol sudah berputar normal! Keluar lewat pintu bawah kembali ke lorong utama."
+					teks_nav = "Mesin Katrol sudah berputar normal! Keluar lewat pintu bawah untuk kembali ke lorong utama."
 			elif "room_3" in sp_l1:
 				if not Global.lantai1_has_keycard and not Global.lantai1_card_scanned:
-					teks_nav = "Ambil [color=#ffff77]Kartu Akses (Keycard)[/color] di ruangan ini dengan menekan F, lalu pindai di Scanner sebelah kanan Pintu utama lorong!"
+					teks_nav = "Ambil [color=#ffff77]Kartu Akses (Keycard)[/color] di ruangan ini dengan tombol [color=#ffff77]%s[/color], lalu pindai di Scanner sebelah kanan pintu utama lorong!" % key_aksi
 				else:
 					if (diff_l1 == "medium" or diff_l1 == "hard") and not Global.lantai1_power_fixed:
-						teks_nav = "Kartu Akses sudah di tanganmu! Nyalakan dulu [color=#ffff77]Pusat Listrik (Pintu 1)[/color] sebelum memindai kartu di Scanner."
+						teks_nav = "Kartu Akses sudah di tanganmu! Nyalakan terlebih dahulu [color=#ffff77]Pusat Listrik (Pintu 1)[/color] sebelum memindai kartu di Scanner."
 					elif diff_l1 == "hard" and not Global.lantai1_gear_fixed:
-						teks_nav = "Kartu Akses sudah di tanganmu! Selesaikan dulu [color=#ffff77]Mesin Katrol (Pintu 2)[/color] sebelum otorisasi akhir di Scanner."
+						teks_nav = "Kartu Akses sudah di tanganmu! Selesaikan terlebih dahulu [color=#ffff77]Mesin Katrol (Pintu 2)[/color] sebelum otorisasi akhir di Scanner."
 					else:
-						teks_nav = "Kartu Akses sudah di tanganmu! Kembali ke lorong utama dan pindai di [color=#ffff77]Scanner sebelah kanan Pintu utama[/color]."
+						teks_nav = "Kartu Akses sudah di tanganmu! Kembali ke lorong utama dan pindai di [color=#ffff77]Scanner sebelah kanan pintu utama[/color]."
 			else:
 				if not Global.lantai1_diagnosis_checked:
-					teks_nav = "Periksa [color=#ffff77]Monitor Diagnosis[/color] di sebelah kiri Pintu Utama terlebih dahulu untuk mengecek kerusakan dan membuka akses ketiga ruangan!"
+					teks_nav = "Periksa [color=#ffff77]Monitor Diagnosis[/color] di sebelah kiri pintu utama terlebih dahulu untuk mengecek kerusakan dan membuka akses ketiga ruangan!"
 				else:
 					var sisa_tugas: Array[String] = []
 					if not Global.lantai1_power_fixed:
-						sisa_tugas.append("Pintu 1 (Panel Listrik)")
+						sisa_tugas.append("Pintu 1 (Panel Listrik - Cek Kabel)" if Global.lantai1_power_error else "Pintu 1 (Panel Listrik)")
 					if not Global.lantai1_gear_fixed:
 						if diff_l1 == "hard" and not Global.lantai1_power_fixed:
 							sisa_tugas.append("Pintu 2 (Mesin Katrol - butuh Listrik)")
@@ -428,7 +433,7 @@ func _dapatkan_info_hint() -> Dictionary:
 						else:
 							sisa_tugas.append("Pintu 3 (ambil Keycard%s)" % butuh_prasyarat)
 					if sisa_tugas.is_empty():
-						teks_nav = "Semua 3 tugas sudah selesai dan Pintu utama terbuka! Dekati Pintu otomatis di tengah atas lalu tekan F."
+						teks_nav = "Semua 3 tugas sudah selesai dan pintu utama terbuka! Dekati pintu otomatis di tengah atas lalu gunakan [color=#ffff77]%s[/color]." % key_aksi
 					else:
 						var info_urutan := ""
 						if diff_l1 == "hard":
@@ -497,7 +502,7 @@ func _dapatkan_info_hint() -> Dictionary:
 		else:
 			return {
 				"kunci": "lantai_3_umum",
-				"teks": "Periksa 3 sumber kode: [color=#ffff77]Papan Tulis (Digit 1), Buku di rak (Digit 2 & 3), dan Komputer di kiri (Digit 4 + status aktif)[/color]. Buka salah satunya lalu tekan H untuk petunjuk khusus soal ini!"
+				"teks": "Periksa 3 sumber kode: [color=#ffff77]Papan Tulis (Digit 1), Buku di rak (Digit 2 & 3), dan Komputer di kiri (Digit 4 + status aktif)[/color]. Buka salah satunya lalu tekan [color=#ffff77]%s[/color] untuk petunjuk khusus soal ini!" % Global.ambil_nama_tombol("hint")
 			}
 
 	elif tipe == "lantai_4":
@@ -518,7 +523,7 @@ func _dapatkan_info_hint() -> Dictionary:
 			}
 		return {
 			"kunci": "lantai_4_umum",
-			"teks": "Dekati [color=#ffff77]Mesin Arcade[/color] di tengah ruangan lalu tekan F. Jika bingung menyusun arah, tekan H saat layar Arcade terbuka untuk petunjuk langkah rute terpendek!"
+			"teks": "Dekati [color=#ffff77]Mesin Arcade[/color] di tengah ruangan lalu gunakan [color=#ffff77]%s[/color]. Jika bingung menyusun arah, tekan [color=#ffff77]%s[/color] saat layar Arcade terbuka untuk petunjuk langkah rute terpendek!" % [Global.ambil_nama_tombol("action"), Global.ambil_nama_tombol("hint")]
 		}
 
 	return {

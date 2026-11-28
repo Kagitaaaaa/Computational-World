@@ -115,6 +115,9 @@ var lantai1_card_scanned: bool = false
 var lantai1_lift_opened: bool = false
 var lantai1_fusebox_layout: Dictionary = {}
 var lantai1_katrol_layout: Dictionary = {}
+var lantai1_fusebox_pairs: Dictionary = {} # int left_idx -> int right_idx
+var lantai1_fusebox_breaker_on: bool = false
+var lantai1_power_error: bool = false
 
 var _dek_variasi_soal: Dictionary = {}
 var _terakhir_variasi_soal: Dictionary = {}
@@ -164,8 +167,10 @@ var _amb_active_is_a: bool = true
 var _tween_amb: Tween = null
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
+@warning_ignore("unused_private_class_variable")
 var _sfx_pool_idx: int = 0
 var _ui_pool: Array[AudioStreamPlayer] = []
+@warning_ignore("unused_private_class_variable")
 var _ui_pool_idx: int = 0
 var _loop_players: Dictionary = {}
 
@@ -694,13 +699,13 @@ func simpan_pengaturan() -> void:
 		cfg.set_value("controls", act, int(_controls.get(act, int(item["default_key"]))))
 	cfg.save(PATH_PENGATURAN)
 
-static func encode_mouse_button(btn_index: int) -> int:
+func encode_mouse_button(btn_index: int) -> int:
 	return MOUSE_BIND_BASE + btn_index
 
-static func is_mouse_binding(code: int) -> bool:
+func is_mouse_binding(code: int) -> bool:
 	return code > MOUSE_BIND_BASE and (code - MOUSE_BIND_BASE) in MOUSE_BUTTONS_ALLOWED
 
-static func decode_mouse_button(code: int) -> int:
+func decode_mouse_button(code: int) -> int:
 	return code - MOUSE_BIND_BASE
 
 func _muat_pengaturan() -> void:
@@ -967,6 +972,9 @@ func reset_lantai_1(kesulitan_baru: String = "") -> void:
 	lantai1_lift_opened = false
 	lantai1_fusebox_layout = {}
 	lantai1_katrol_layout = {}
+	lantai1_fusebox_pairs = {}
+	lantai1_fusebox_breaker_on = false
+	lantai1_power_error = false
 
 func _bangun_transition_ui() -> void:
 	if _transition_layer != null:
@@ -1346,41 +1354,39 @@ func _dapatkan_info_judul_scene(scene_path: String) -> Dictionary:
 	var sp_lower := scene_path.to_lower()
 	var fname := sp_lower.get_file()
 
-	var floor_title := "LANTAI 1 (TUTORIAL)"
+	var floor_title := "LANTAI 1 - TUTORIAL"
 	if "lantai_1_tutorial" in sp_lower:
-		floor_title = "LANTAI 1 (TUTORIAL)"
+		floor_title = "LANTAI 1 - TUTORIAL"
 	elif "lantai_2_easy" in sp_lower:
-		floor_title = "LANTAI 2"
+		floor_title = "LANTAI 2 - EASY"
 	elif "lantai_3_medium" in sp_lower:
-		floor_title = "LANTAI 3"
+		floor_title = "LANTAI 3 - MEDIUM"
 	elif "lantai_4_hard" in sp_lower:
-		floor_title = "LANTAI 4"
+		floor_title = "LANTAI 4 - HARD"
 	elif "lantai_5" in sp_lower:
-		floor_title = "LANTAI 5"
+		floor_title = "LANTAI 5 - EVALUASI"
 
 	if fname == "prolog_scene.tscn":
 		return {"title": "", "subtitle": ""}
 	elif fname == "lobby_room.tscn":
-		return {"title": "GEDUNG PUSAT", "subtitle": "Lobby Resepsionis"}
+		return {"title": "GEDUNG PUSAT", "subtitle": "Lobi Resepsionis"}
 	elif fname == "hasil_room.tscn":
-		return {"title": "LANTAI 5", "subtitle": "Ruang Pengumuman Hasil"}
+		return {"title": "LANTAI 5 - EVALUASI", "subtitle": "Ruang Pengumuman Hasil"}
 	elif fname == "main_room.tscn":
-		var subtitle_lorong := "Lorong " + floor_title.capitalize()
-		return {"title": floor_title, "subtitle": subtitle_lorong}
+		return {"title": floor_title, "subtitle": "Tahap 1: Dekomposisi (Lorong Utama)"}
 	elif fname == "room_1_listrik.tscn" or fname.begins_with("room_1_"):
-		return {"title": floor_title, "subtitle": "Ruang Pusat Listrik"}
+		return {"title": floor_title, "subtitle": "Tahap 1: Ruang Pusat Listrik"}
 	elif fname == "room_2_katrol.tscn" or fname.begins_with("room_2_"):
-		return {"title": floor_title, "subtitle": "Ruang Mesin Katrol"}
+		return {"title": floor_title, "subtitle": "Tahap 1: Ruang Mesin Katrol"}
 	elif fname == "room_3_akses.tscn" or fname.begins_with("room_3_"):
-		return {"title": floor_title, "subtitle": "Ruang Otorisasi Akses"}
+		return {"title": floor_title, "subtitle": "Tahap 1: Ruang Otorisasi Akses"}
 	elif fname == "pola_room.tscn":
-		return {"title": floor_title, "subtitle": "Ruang Deret Hologram"}
+		return {"title": floor_title, "subtitle": "Tahap 2: Pengenalan Pola"}
 	elif fname == "abstraksi_room.tscn":
-		return {"title": floor_title, "subtitle": "Ruang Arsip Data"}
+		return {"title": floor_title, "subtitle": "Tahap 3: Abstraksi (Ruang Arsip)"}
 	elif fname == "algoritma_room.tscn":
-		return {"title": floor_title, "subtitle": "Ruang Mesin Arcade"}
+		return {"title": floor_title, "subtitle": "Tahap 4: Algoritma (Mesin Arcade)"}
 	elif fname == "lift_room.tscn":
-		var base_floor := floor_title.split(" ")[0] + " " + floor_title.split(" ")[1]
-		return {"title": base_floor, "subtitle": "Ruang Lift"}
+		return {"title": floor_title, "subtitle": "Ruang Lift - Menuju Lantai Berikutnya"}
 
 	return {"title": "", "subtitle": ""}

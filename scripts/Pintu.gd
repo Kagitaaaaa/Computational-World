@@ -4,7 +4,7 @@ extends Area2D
 @export var target_door_name: String = ""
 
 @export var terkunci: bool = false
-@export var pesan_terkunci: String = "Pintu terkunci! Selesaikan task lain terlebih dahulu."
+@export var pesan_terkunci: String = "Pintu terkunci! Selesaikan tugas lain terlebih dahulu."
 
 var player_di_dekat: CharacterBody2D = null
 var sedang_masuk: bool = false

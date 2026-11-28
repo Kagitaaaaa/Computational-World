@@ -6,7 +6,7 @@
 			"pin": "1234",
 			"papan_tulis": {
 				"judul": "CATATAN PAPAN TULIS",
-				"isi": "PENGUMUMAN RUANG UJIAN:\nSuhu ruangan berada di 22 derajat Celcius dan jam dinding menunjukkan pukul 08:00.\nBerdasarkan aturan akses dasar, [color=#ff3333][b]Digit Pertama[/b][/color] kode PIN adalah angka [color=#ff3333][b]1[/b][/color].\nAbaikan nomor ruangan 905 yang tidak terpakai."
+				"isi": "PENGUMUMAN RUANG UJIAN:\nSuhu ruangan berada di 22 derajat Celsius dan jam dinding menunjukkan pukul 08:00.\nBerdasarkan aturan akses dasar, [color=#ff3333][b]Digit Pertama[/b][/color] kode PIN adalah angka [color=#ff3333][b]1[/b][/color].\nAbaikan nomor ruangan 905 yang tidak terpakai."
 			},
 			"buku": {
 				"judul_halaman_1": "BUKU JURNAL - HALAMAN KIRI",
@@ -84,7 +84,7 @@
 			"pin": "4329",
 			"papan_tulis": {
 				"judul": "CATATAN PAPAN TULIS",
-				"isi": "PAPAN INFORMASI LAB:\nKelembaban ruangan tercatat 50% dengan 6 lampu aktif.\nProtokol pintu menugaskan angka [color=#ff3333][b]4[/b][/color] sebagai [color=#ff3333][b]Digit Pertama[/b][/color] kode PIN.\nAbaikan nomor kode lama 880."
+				"isi": "PAPAN INFORMASI LAB:\nKelembapan ruangan tercatat 50% dengan 6 lampu aktif.\nProtokol pintu menugaskan angka [color=#ff3333][b]4[/b][/color] sebagai [color=#ff3333][b]Digit Pertama[/b][/color] kode PIN.\nAbaikan nomor kode lama 880."
 			},
 			"buku": {
 				"judul_halaman_1": "BUKU JURNAL - HALAMAN KIRI",
@@ -98,7 +98,7 @@
 			},
 			"hint": "Gabungkan Digit Pertama hingga Keempat dari empat catatan utama tanpa menghiraukan angka teknis.",
 			"hints": {
-				"papan_tulis": "Abaikan kelembaban 50%, 6 lampu, dan kode lama 880. Protokol pintu menetapkan [color=#ffff77]Digit Pertama adalah 4[/color].",
+				"papan_tulis": "Abaikan kelembapan 50%, 6 lampu, dan kode lama 880. Protokol pintu menetapkan [color=#ffff77]Digit Pertama adalah 4[/color].",
 				"buku": "Abaikan 14 buku referensi dan jarak 2 meter. Catatan pengawas: [color=#ffff77]Digit Kedua di kiri (3), Digit Ketiga di kanan (2)[/color].",
 				"komputer": "Abaikan suhu CPU 38 C dan seri #712. Bagian penutup menetapkan [color=#ffff77]Digit Keempat adalah 9[/color].",
 				"keypad": "Susun 4 angka merah berurutan: Papan Tulis ([color=#ffff77]4[/color]), Buku Kiri ([color=#ffff77]3[/color]), Buku Kanan ([color=#ffff77]2[/color]), Komputer ([color=#ffff77]9[/color])."
@@ -138,24 +138,24 @@
 			"pin": "4179",
 			"papan_tulis": {
 				"judul": "DIAGRAM ANALISIS SISTEM UTAMA",
-				"isi": "TELEMETRI BATCH #8:\nSensor alpha-4 mencatat fluktuasi 34.2 Hz dengan resistansi kabel 120 Ohm. Rapat kepala peneliti merevisi kode pembuka gerbang dari angka usang 7 menjadi angka 4 sebagai Digit Pertama.\nAbaikan nomor ruang R-088."
+				"isi": "TELEMETRI BATCH #8:\nSensor alpha-4 mencatat fluktuasi 34,2 Hz dengan resistansi kabel 120 Ohm. Rapat kepala peneliti merevisi kode pembuka gerbang dari angka usang 7 menjadi angka 4 sebagai Digit Pertama.\nLokasi pencatatan: Ruang R-088."
 			},
 			"buku": {
 				"judul_halaman_1": "LOG HARIAN LABORATORIUM",
-				"isi_halaman_1": "CATATAN EKSPERIMEN - 14 OKTOBER:\nTitik didih isolator terukur 185 C dengan kelembaban 45%. Pembaruan protokol menentukan bahwa Digit Kedua PIN pengaman diganti dari angka 8 menjadi angka 1.",
+				"isi_halaman_1": "CATATAN EKSPERIMEN - 14 OKTOBER:\nTitik didih isolator terukur 185 derajat Celsius dengan kelembapan 45%. Pembaruan protokol menentukan bahwa Digit Kedua PIN pengaman diganti dari angka 8 menjadi angka 1.",
 				"judul_halaman_2": "CATATAN ENKRIPSI MANUAL",
-				"isi_halaman_2": "PEMELIHARAAN ARSIP:\nTekanan hidrolik berada pada 220 kPa. Tim teknisi memprogram Digit Ketiga kode akses ke angka 7. Jangan memakai nomor registrasi 992 atau kode darurat lama 3."
+				"isi_halaman_2": "PEMELIHARAAN ARSIP:\nTekanan hidrolik berada pada 220 kPa. Tim teknisi memprogram Digit Ketiga kode akses ke angka 7. Nomor registrasi dokumen 992 dan kode darurat lama 3 tersimpan di arsip pemeliharaan."
 			},
 			"komputer": {
 				"judul": "TERMINAL SENTRAL // MAINFRAME V3.2",
-				"isi": "[STATUS: NORMAL // MEMORI: 512 KB // PORT: 8080]\n\nLOG KEAMANAN MALAM:\nOtomasi kunci gerbang aktif pukul 19:00. Untuk menutup kombinasi 4 angka, Digit Keempat disetel pada angka 9 (menggantikan port cadangan 6). Abaikan build sistem #304."
+				"isi": "[STATUS: NORMAL // MEMORI: 512 KB // PORT: 8080]\n\nLOG KEAMANAN MALAM:\nOtomasi kunci gerbang aktif pukul 19:00. Untuk menutup kombinasi 4 angka, Digit Keempat disetel pada angka 9 (menggantikan port cadangan 6). Build sistem aktif tercatat pada #304."
 			},
 			"hint": "Baca tiap sumber dengan cermat untuk menyaring angka revisi terbaru dari angka usang, suhu, frekuensi, atau nomor port.",
 			"hints": {
-				"papan_tulis": "Abaikan 34.2 Hz, 120 Ohm, dan ruang R-088. Cari kalimat [color=#ffff77]revisi dari angka usang 7[/color] untuk menemukan Digit Pertama!",
+				"papan_tulis": "Abaikan 34,2 Hz, 120 Ohm, dan ruang R-088. Cari kalimat [color=#ffff77]revisi dari angka usang 7[/color] untuk menemukan Digit Pertama!",
 				"buku": "Kiri (Digit 2): ambil angka baru yang [color=#ffff77]menggantikan angka 8[/color]. Kanan (Digit 3): ambil angka program teknisi, bukan 992 atau kode darurat lama 3!",
 				"komputer": "Abaikan 512 KB, port 8080, jam 19:00, dan #304. Untuk Digit Keempat, ambil angka yang [color=#ffff77]menggantikan port cadangan 6[/color].",
-				"keypad": "Cek 4 digit revisi: Digit 1 = [color=#ffff77]4[/color] (Papan Tulis), Digit 2 = pengganti 8 di Buku Kiri, Digit 3 = program teknisi Buku Kanan, Digit 4 = pengganti 6 di Komputer."
+				"keypad": "Cek 4 digit revisi: Digit 1 = revisi dari angka usang 7 (Papan Tulis), Digit 2 = pengganti 8 di Buku Kiri, Digit 3 = program teknisi di Buku Kanan, Digit 4 = pengganti 6 di Komputer."
 			}
 		},
 		{
@@ -164,13 +164,13 @@
 			"pin": "3628",
 			"papan_tulis": {
 				"judul": "PAPAN OBSERVASI REAKTOR KORIDOR",
-				"isi": "EVALUASI DAYA #12:\nEfisiensi generator mencapai 88.5% pada frekuensi 440 Hz. Berkas otorisasi terbaru mencabut angka lama 5 dan menetapkan angka 3 untuk Digit Pertama pintu keluar."
+				"isi": "EVALUASI DAYA #12:\nEfisiensi generator mencapai 88,5% pada frekuensi 440 Hz. Berkas otorisasi terbaru mencabut angka lama 5 dan menetapkan angka 3 untuk Digit Pertama pintu keluar."
 			},
 			"buku": {
 				"judul_halaman_1": "JURNAL RISET KOMPUTASI",
-				"isi_halaman_1": "ENTRI RISET #51:\nKompresi array selesai dalam 12 ms dengan deviasi 0.05. Konvensi gedung arsip menetapkan Digit Kedua sandi pintu pada angka 6, bukan 4.",
+				"isi_halaman_1": "ENTRI RISET #51:\nKompresi array selesai dalam 12 ms dengan deviasi 0,05. Konvensi gedung arsip menetapkan Digit Kedua sandi pintu pada angka 6, bukan 4.",
 				"judul_halaman_2": "LOG PEMBAGIAN SEKTOR",
-				"isi_halaman_2": "SEKTOR PENYIMPANAN B-3:\nRak terisi 74 modul microchip di 3 lemari besi. Kode Digit Ketiga dikonfirmasi ke angka 2. Lewati angka uji coba batch 707."
+				"isi_halaman_2": "SEKTOR PENYIMPANAN B-3:\nRak terisi 74 modul microchip di 3 lemari besi. Kode Digit Ketiga dikonfirmasi ke angka 2. Batch uji coba 707 tercatat pada log stok minggu lalu."
 			},
 			"komputer": {
 				"judul": "TERMINAL SENTRAL // LOG OTOMATIS",
@@ -178,10 +178,10 @@
 			},
 			"hint": "Fokus hanya pada aturan kode yang berlaku untuk Digit 1 sampai 4 dan singkirkan parameter teknis maupun angka yang dibatalkan.",
 			"hints": {
-				"papan_tulis": "Abaikan 88.5% dan 440 Hz. Fokus pada kalimat [color=#ffff77]mencabut angka lama 5[/color] untuk menemukan Digit Pertama yang baru!",
+				"papan_tulis": "Abaikan 88,5% dan 440 Hz. Fokus pada kalimat [color=#ffff77]mencabut angka lama 5[/color] untuk menemukan Digit Pertama yang baru!",
 				"buku": "Kiri (Digit 2): ambil ketetapan gedung arsip ([color=#ffff77]bukan angka 4[/color]). Kanan (Digit 3): ambil kode konfirmasi, lewati 74, 3, dan 707.",
 				"komputer": "Abaikan 100 Mbps dan 200 OK. Lihat kalimat akhir: Digit Keempat adalah angka penutup setelah [color=#ffff77]membatalkan token uji 1[/color].",
-				"keypad": "Cek 4 digit: Digit 1 = [color=#ffff77]3[/color] (Papan Tulis), Digit 2 = ketetapan Buku Kiri (bukan 4), Digit 3 = konfirmasi Buku Kanan, Digit 4 = pengganti token 1 di Komputer."
+				"keypad": "Cek 4 digit: Digit 1 = penetapan terbaru pengganti 5 (Papan Tulis), Digit 2 = ketetapan Buku Kiri (bukan 4), Digit 3 = konfirmasi Buku Kanan, Digit 4 = pengganti token 1 di Komputer."
 			}
 		},
 		{
@@ -196,18 +196,18 @@
 				"judul_halaman_1": "MANUAL PENGOPERASIAN PINTU",
 				"isi_halaman_1": "BAB 4 - SANDI PINTU:\nSensor mendeteksi jarak 3 meter di bawah standar SNI 2045. Dokumen manual resmi menentukan Digit Kedua kunci bernilai 2.",
 				"judul_halaman_2": "CATATAN TEKNISI PERAWATAN",
-				"isi_halaman_2": "SERVIS BULANAN - TANGGAL 28:\nPenggantian oli pintu selesai dengan 4 baut baru. Hasil uji terminal mengubah Digit Ketiga sandi dari angka 6 menjadi angka 4. Abaikan ID stempel #876."
+				"isi_halaman_2": "SERVIS BULANAN - TANGGAL 28:\nPenggantian oli pintu selesai dengan 4 baut baru. Hasil uji terminal mengubah Digit Ketiga sandi dari angka 6 menjadi angka 4. ID stempel perawatan tercatat #876."
 			},
 			"komputer": {
 				"judul": "TERMINAL SENTRAL // PUSAT DATA",
-				"isi": "[ROOT ACTIVE // PING: 15 ms // SUHU CPU: 42 C]\n\nDATA AKSES KORIDOR:\nKunci digital membutuhkan 4 digit. Setelah kode uji 7 dihapus, Digit Keempat ditetapkan bernilai 1. Abaikan resolusi 1080p."
+				"isi": "[ROOT ACTIVE // PING: 15 ms // SUHU CPU: 42 C]\n\nDATA AKSES KORIDOR:\nKunci digital membutuhkan 4 digit. Setelah kode uji 7 dihapus, Digit Keempat ditetapkan bernilai 1. Resolusi monitor aktif 1080p."
 			},
 			"hint": "Saring angka terbaru yang menggantikan angka lama untuk masing-masing posisi Digit 1 sampai 4.",
 			"hints": {
 				"papan_tulis": "Abaikan 24 Volt, 50 Ohm, P-101, dan kode lama 9. Cari angka yang [color=#ffff77]disahkan sebagai Digit Pertama[/color]!",
-				"buku": "Kiri (Digit 2): abaikan 3 meter & SNI 2045, ambil [color=#ffff77]angka manual resmi[/color]. Kanan (Digit 3): ambil hasil ubahan [color=#ffff77]dari angka 6[/color] (abaikan #876).",
+				"buku": "Kiri (Digit 2): abaikan 3 meter dan SNI 2045, ambil [color=#ffff77]angka manual resmi[/color]. Kanan (Digit 3): ambil hasil ubahan [color=#ffff77]dari angka 6[/color] (abaikan #876).",
 				"komputer": "Abaikan 15 ms, 42 C, dan 1080p. Setelah [color=#ffff77]kode uji 7 dihapus[/color], ambil angka yang ditetapkan untuk Digit Keempat.",
-				"keypad": "Cek 4 digit: Digit 1 = [color=#ffff77]5[/color] (Papan Tulis), Digit 2 = manual Buku Kiri, Digit 3 = revisi dari 6 di Buku Kanan, Digit 4 = ketetapan pasca hapus 7 di Komputer."
+				"keypad": "Cek 4 digit: Digit 1 = angka yang disahkan pengganti kode lama 9 (Papan Tulis), Digit 2 = manual resmi Buku Kiri, Digit 3 = revisi dari 6 di Buku Kanan, Digit 4 = ketetapan pasca penghapusan 7 di Komputer."
 			}
 		},
 		{
@@ -216,24 +216,24 @@
 			"pin": "7384",
 			"papan_tulis": {
 				"judul": "CATATAN INSPEKSI GERBANG SEKTOR 4",
-				"isi": "PENGECEKAN HARIAN PUKUL 07:30:\nKonsumsi daya standby terukur 180 Watt pada jalur 220V. Kepala pengawas mengganti Digit Pertama dari angka 2 menjadi angka 7. Abaikan kode ruangan L-509."
+				"isi": "PENGECEKAN HARIAN PUKUL 07:30:\nKonsumsi daya standby terukur 180 Watt pada jalur 220V. Kepala pengawas mengganti Digit Pertama dari angka 2 menjadi angka 7. Lokasi panel tercatat di ruangan L-509."
 			},
 			"buku": {
 				"judul_halaman_1": "BUKU KENDALI ARSIP",
 				"isi_halaman_1": "CATATAN RAK D-5:\nSebanyak 19 map laporan telah diverifikasi pada tanggal 11. Buku kendali menetapkan Digit Kedua sandi pintu adalah angka 3, sementara angka 6 hanya untuk gudang bawah.",
 				"judul_halaman_2": "PANDUAN REVISI KEAMANAN",
-				"isi_halaman_2": "UPDATE PROTOKOL #16:\nPengunci magnetik menerima tekanan maksimal 95 kPa. Teknisi menetapkan Digit Ketiga gerbang pada angka 8. Abaikan nomor seri panel #412."
+				"isi_halaman_2": "UPDATE PROTOKOL #16:\nPengunci magnetik menerima tekanan maksimal 95 kPa. Teknisi menetapkan Digit Ketiga gerbang pada angka 8. Nomor seri panel tercatat #412."
 			},
 			"komputer": {
 				"judul": "KONSOL SENTRAL // VERIFIKASI AKHIR",
-				"isi": "[UPTIME: 14 JAM // RAM TERPAKAI: 64 MB // PORT: 8000]\n\nCATATAN PENGUNCI PINTU:\nEntri penutup sebelumnya bernilai 5 telah kadaluwarsa. Untuk membuka gerbang, gunakan angka 4 sebagai Digit Keempat."
+				"isi": "[UPTIME: 14 JAM // RAM TERPAKAI: 64 MB // PORT: 8000]\n\nCATATAN PENGUNCI PINTU:\nEntri penutup sebelumnya bernilai 5 telah kedaluwarsa. Untuk membuka gerbang, gunakan angka 4 sebagai Digit Keempat."
 			},
 			"hint": "Abaikan statistik daya, tanggal, dan kode gudang; ambil 4 angka terbaru yang berlaku untuk gerbang utama.",
 			"hints": {
 				"papan_tulis": "Abaikan 07:30, 180 Watt, 220V, dan L-509. Cari angka baru yang [color=#ffff77]mengganti angka 2[/color] untuk Digit Pertama!",
 				"buku": "Kiri (Digit 2): pakai kode sandi pintu, [color=#ffff77]bukan kode 6 gudang bawah[/color]. Kanan (Digit 3): abaikan 95 kPa dan #412, ambil ketetapan teknisi.",
-				"komputer": "Abaikan 14 jam, 64 MB, port 8000, dan angka 5 yang kadaluwarsa. Ambil angka baru di kalimat terakhir untuk [color=#ffff77]Digit Keempat[/color].",
-				"keypad": "Cek 4 digit: Digit 1 = [color=#ffff77]7[/color] (Papan Tulis), Digit 2 = sandi pintu Buku Kiri (bukan 6), Digit 3 = ketetapan Buku Kanan, Digit 4 = pengganti 5 di Komputer."
+				"komputer": "Abaikan 14 jam, 64 MB, port 8000, dan angka 5 yang kedaluwarsa. Ambil angka baru di kalimat terakhir untuk [color=#ffff77]Digit Keempat[/color].",
+				"keypad": "Cek 4 digit: Digit 1 = pengganti angka 2 (Papan Tulis), Digit 2 = sandi pintu Buku Kiri (bukan 6), Digit 3 = ketetapan teknisi Buku Kanan, Digit 4 = pengganti angka kedaluwarsa 5 di Komputer."
 			}
 		},
 		{
@@ -246,7 +246,7 @@
 			},
 			"buku": {
 				"judul_halaman_1": "JURNAL KODE AKSES LAB",
-				"isi_halaman_1": "REKAP MINGGUAN:\nTercatat 28 dokumen masuk dan 4 kartu rusak. Aturan resmi menetapkan Digit Kedua kunci gerbang pada angka 9 (jangan gunakan nomor rak 2).",
+				"isi_halaman_1": "REKAP MINGGUAN:\nTercatat 28 dokumen masuk dan 4 kartu rusak. Aturan resmi menetapkan Digit Kedua kunci gerbang pada angka 9 dan berkasnya disimpan di rak nomor 2.",
 				"judul_halaman_2": "MEMO PERBAIKAN KONEKTOR",
 				"isi_halaman_2": "SERVIS MODUL K-7:\nResistansi jalur turun menjadi 15 Ohm. Kode uji 3 telah ditarik, sehingga Digit Ketiga kombinasi pintu memakai angka 5."
 			},
@@ -257,9 +257,9 @@
 			"hint": "Cocokkan aturan resmi terbaru per digit dan hindari angka uji coba maupun statistik pengukuran.",
 			"hints": {
 				"papan_tulis": "Abaikan suhu 23 C dan 400 lux. Cari angka baru Digit Pertama setelah [color=#ffff77]kode lama 1 dinonaktifkan[/color]!",
-				"buku": "Kiri (Digit 2): ambil aturan resmi gerbang, [color=#ffff77]jangan pakai nomor rak 2[/color]. Kanan (Digit 3): abaikan 15 Ohm & kode uji 3, ambil angka kombinasi pintu.",
+				"buku": "Kiri (Digit 2): ambil aturan resmi gerbang, [color=#ffff77]bukan nomor rak 2[/color]. Kanan (Digit 3): abaikan 15 Ohm dan kode uji 3, ambil angka kombinasi pintu.",
 				"komputer": "Abaikan 1 Gbps, 9 ms, versi 4.1, dan angka 7 yang dibatalkan. Lihat kalimat terakhir untuk [color=#ffff77]Digit Keempat[/color].",
-				"keypad": "Cek 4 digit: Digit 1 = [color=#ffff77]6[/color] (Papan Tulis), Digit 2 = aturan Buku Kiri (bukan 2), Digit 3 = pengganti 3 di Buku Kanan, Digit 4 = pasca batal 7 di Komputer."
+				"keypad": "Cek 4 digit: Digit 1 = angka baru setelah kode lama 1 nonaktif (Papan Tulis), Digit 2 = aturan resmi Buku Kiri (bukan nomor rak 2), Digit 3 = pengganti kode uji 3 di Buku Kanan, Digit 4 = penetapan setelah kode 7 dibatalkan di Komputer."
 			}
 		}
 	],
@@ -287,7 +287,7 @@
 				"papan_tulis": "Cek Komputer: jalur aktifnya [color=#ffff77]Sektor Barat[/color] dengan mode [color=#ffff77]Otomatis[/color]. Pilih baris di Papan Tulis yang cocok keduanya!",
 				"buku": "Kiri (Digit 2): harus [color=#ffff77]Edisi 2026 sekaligus Permanen[/color]. Kanan (Digit 3): coret server Antena Eksternal (#2, #9) dan yang mati - tinggal satu yang valid!",
 				"komputer": "Catat header [color=#ffff77]SEKTOR BARAT + OTOMATIS[/color] untuk Digit 1. Untuk Digit 4: abaikan 5 dan 9, ambil angka [color=#ffff77]Sensor Cadangan B[/color]!",
-				"keypad": "Rekap filter: Digit 1 = [color=#ffff77]6[/color] (Barat + Otomatis), Digit 2 = 2026 Permanen (Buku Kiri), Digit 3 = Kabel Internal aktif (Buku Kanan), Digit 4 = Sensor Cadangan B (Komputer)."
+				"keypad": "Rekap filter: Digit 1 = kode Sektor Barat + Mode Otomatis (Papan Tulis), Digit 2 = edisi 2026 Permanen (Buku Kiri), Digit 3 = server Kabel Internal aktif (Buku Kanan), Digit 4 = Sensor Cadangan B (Komputer)."
 			}
 		},
 		{
@@ -313,7 +313,7 @@
 				"papan_tulis": "Cek Komputer: yang berlaku adalah [color=#ffff77]Regu Malam[/color] pada [color=#ffff77]Jalur Utama[/color]. Cocokkan langsung ke tabel Papan Tulis untuk Digit 1!",
 				"buku": "Kiri (Digit 2): pilih petugas berwenang yang [color=#ffff77]Hadir[/color] (coret Staf Magang & Cuti). Kanan (Digit 3): ralat melarang nomor genap - pilih [color=#ffff77]sensor ganjil[/color]!",
 				"komputer": "Header aktifnya [color=#ffff77]REGU MALAM + JALUR UTAMA[/color]. Karena shift Regu Malam sedang berjalan, pakai token cadangan khusus [color=#ffff77]Regu Malam[/color] untuk Digit 4!",
-				"keypad": "Rekap filter: Digit 1 = [color=#ffff77]8[/color] (Regu Malam + Utama), Digit 2 = Kepala Teknisi Hadir (Buku Kiri), Digit 3 = Sensor ganjil stabil (Buku Kanan), Digit 4 = Token Regu Malam (Komputer)."
+				"keypad": "Rekap filter: Digit 1 = kode Regu Malam + Jalur Utama (Papan Tulis), Digit 2 = petugas berwenang yang Hadir (Buku Kiri), Digit 3 = sensor ganjil stabil (Buku Kanan), Digit 4 = token Regu Malam (Komputer)."
 			}
 		},
 		{
@@ -322,7 +322,7 @@
 			"pin": "2946",
 			"papan_tulis": {
 				"judul": "DENAH JALUR KORIDOR",
-				"isi": "LAPORAN RUANG: 320 lux, kelembaban 55%.\nDigit Pertama memakai jalur terbuka sesuai jenis kabel pada Komputer:\n- Jalur 2: Kabel Optik (Lajur Terbuka)\n- Jalur 4: Kabel Tembaga (Lajur Terbuka)\n- Jalur 7: Kabel Optik (Lajur Buntu)"
+				"isi": "LAPORAN RUANG: 320 lux, kelembapan 55%.\nDigit Pertama memakai jalur terbuka sesuai jenis kabel pada Komputer:\n- Jalur 2: Kabel Optik (Lajur Terbuka)\n- Jalur 4: Kabel Tembaga (Lajur Terbuka)\n- Jalur 7: Kabel Optik (Lajur Buntu)"
 			},
 			"buku": {
 				"judul_halaman_1": "INVENTARIS KARTU AKSES",
@@ -339,7 +339,7 @@
 				"papan_tulis": "Cek Komputer: jenis kabelnya [color=#ffff77]Kabel Optik[/color]. Pilih jalur di Papan Tulis yang memakai Optik sekaligus [color=#ffff77]Lajur Terbuka[/color] (bukan Buntu)!",
 				"buku": "Kiri (Digit 2): syaratnya [color=#ffff77]Kartu Asli[/color] di [color=#ffff77]Lantai 3[/color]. Kanan (Digit 3): status Komputer adalah [color=#ffff77]Siaga[/color], pilih saluran Siaga yang [color=#ffff77]Jernih[/color]!",
 				"komputer": "Catat status [color=#ffff77]OPTIK[/color] dan [color=#ffff77]SIAGA[/color] untuk Papan Tulis & Buku. Untuk Digit 4: abaikan modul 0 (rusak) & 3 (simulasi), ambil modul terpasang di jalur Optik!",
-				"keypad": "Rekap filter: Digit 1 = [color=#ffff77]2[/color] (Optik Terbuka), Digit 2 = Kartu Asli Lantai 3 (Buku Kiri), Digit 3 = Saluran Siaga Jernih (Buku Kanan), Digit 4 = Modul jalur Optik (Komputer)."
+				"keypad": "Rekap filter: Digit 1 = jalur Kabel Optik + Lajur Terbuka (Papan Tulis), Digit 2 = Kartu Asli Lantai 3 (Buku Kiri), Digit 3 = saluran Siaga Jernih (Buku Kanan), Digit 4 = modul jalur Optik (Komputer)."
 			}
 		},
 		{
@@ -365,7 +365,7 @@
 				"papan_tulis": "Cek Komputer: kategori dokumennya [color=#ffff77]RA-2[/color]. Pilih kode di Papan Tulis yang berkategori RA-2 sekaligus [color=#ffff77]Bebas Segel[/color]!",
 				"buku": "Kiri (Digit 2): angka di bawah 6 dicabut, jadi pilih satu-satunya kandidat [color=#ffff77]>= 6[/color]! Kanan (Digit 3): pilih relay [color=#ffff77]Utama[/color] untuk [color=#ffff77]Pintu Timur[/color]!",
 				"komputer": "Catat kategori [color=#ffff77]RA-2[/color] untuk Digit 1 di Papan Tulis. Untuk Digit 4: kode 4 dibatalkan, pakai angka [color=#ffff77]pengunci akhir[/color] pada memo revisi!",
-				"keypad": "Rekap filter: Digit 1 = [color=#ffff77]5[/color] (RA-2 Bebas Segel), Digit 2 = Kode >= 6 (Buku Kiri), Digit 3 = Relay Utama Pintu Timur (Buku Kanan), Digit 4 = Pengunci akhir pengganti 4 (Komputer)."
+				"keypad": "Rekap filter: Digit 1 = kode Kategori RA-2 + Bebas Segel (Papan Tulis), Digit 2 = kode aktif >= 6 (Buku Kiri), Digit 3 = relay Utama Pintu Timur (Buku Kanan), Digit 4 = pengunci akhir pengganti 4 (Komputer)."
 			}
 		},
 		{
@@ -391,7 +391,7 @@
 				"papan_tulis": "Cek Komputer: divisi aktifnya [color=#ffff77]Pengembangan[/color]. Pilih kunci di Papan Tulis untuk Pengembangan yang punya [color=#ffff77]Izin Penuh[/color]!",
 				"buku": "Kiri (Digit 2): coret angka ganjil DAN panel Mati - tinggal satu panel [color=#ffff77]genap yang Siap[/color]! Kanan (Digit 3): pilih [color=#ffff77]Jalur Lokal + Lolos Final[/color]!",
 				"komputer": "Catat divisi aktif [color=#ffff77]PENGEMBANGAN[/color] untuk Digit 1. Untuk Digit 4: kode 9 kedaluwarsa, ambil [color=#ffff77]digit penutup resmi[/color] di baris terakhir!",
-				"keypad": "Rekap filter: Digit 1 = [color=#ffff77]3[/color] (Pengembangan Izin Penuh), Digit 2 = Panel genap Siap (Buku Kiri), Digit 3 = Jalur Lokal Lolos Final (Buku Kanan), Digit 4 = Penutup resmi (Komputer)."
+				"keypad": "Rekap filter: Digit 1 = kunci Pengembangan + Izin Penuh (Papan Tulis), Digit 2 = panel genap berstatus Siap (Buku Kiri), Digit 3 = modul Jalur Lokal + Lolos Final (Buku Kanan), Digit 4 = digit penutup resmi (Komputer)."
 			}
 		}
 	],
@@ -419,7 +419,7 @@
 				"papan_tulis": "Komputer menunjukkan [color=#ffff77]Mode DARURAT[/color], sedangkan Buku Kiri meralat [color=#ffff77]jalur dipastikan AMAN[/color]. Pilih baris yang memenuhi kedua syarat itu!",
 				"buku": "Kiri (Digit 2): saring sekaligus [color=#ffff77]Aktif + Zona A + Baru[/color] (coret Arsip Lama & Nonaktif). Kanan (Digit 3): cocokkan Komputer yaitu [color=#ffff77]Shift Malam - Gedung Utama[/color]!",
 				"komputer": "Catat status [color=#ffff77]DARURAT + GEDUNG UTAMA + SHIFT MALAM[/color] untuk objek lain. Untuk Digit 4: pilih entri [color=#ffff77]Resmi + Final + Lolos Audit[/color]!",
-				"keypad": "Rekap filter: Digit 1 = [color=#ffff77]5[/color] (Darurat + jalur aman), Digit 2 = Aktif Zona A Baru (Buku Kiri), Digit 3 = Shift Malam Gedung Utama (Buku Kanan), Digit 4 = Resmi Final Lolos Audit (Komputer)."
+				"keypad": "Rekap filter: Digit 1 = kode Mode Darurat + jalur aman (Papan Tulis), Digit 2 = kode Aktif + Zona A + Baru (Buku Kiri), Digit 3 = Shift Malam Gedung Utama (Buku Kanan), Digit 4 = entri Resmi + Final + Lolos Audit (Komputer)."
 			}
 		},
 		{
@@ -445,7 +445,7 @@
 				"papan_tulis": "Saring 3 syarat sekaligus di Papan Tulis: harus [color=#ffff77]Siaga + Utama + Modul B[/color] (coret Cadangan, Modul A, dan Offline)!",
 				"buku": "Kiri (Digit 2): ralat Komputer menetapkan [color=#ffff77]Kunci Penuh[/color]. Kanan (Digit 3): Jalur 5 ditutup pemeliharaan, pilih jalur [color=#ffff77]Terbuka + Terverifikasi + Siap[/color]!",
 				"komputer": "Catat ralat [color=#ffff77]KUNCI PENUH[/color] dan [color=#ffff77]JALUR 5 DITUTUP[/color] untuk Buku. Untuk Digit 4: karena statusnya Kunci Penuh, pakai angka khusus [color=#ffff77]Kunci Penuh[/color]!",
-				"keypad": "Rekap filter: Digit 1 = [color=#ffff77]4[/color] (Siaga Utama Modul B), Digit 2 = Koridor Kunci Penuh (Buku Kiri), Digit 3 = Jalur Terbuka Siap (Buku Kanan), Digit 4 = Memo Kunci Penuh (Komputer)."
+				"keypad": "Rekap filter: Digit 1 = kode Siaga + Utama + Modul B (Papan Tulis), Digit 2 = status Koridor Kunci Penuh (Buku Kiri), Digit 3 = jalur Terbuka + Terverifikasi + Siap (Buku Kanan), Digit 4 = memo Kunci Penuh (Komputer)."
 			}
 		},
 		{
@@ -471,7 +471,7 @@
 				"papan_tulis": "Cek Buku Kanan: versi sah hari ini adalah [color=#ffff77]Versi 2 - Disahkan[/color] (bukan Draft maupun Versi 1). Pilih angka untuk versi itu!",
 				"buku": "Kiri (Digit 2): pilih [color=#ffff77]Aktif + Digital + Ruang Arsip[/color] (bukan Ruang Tamu). Kanan (Digit 3): cocokkan Komputer yaitu [color=#ffff77]Mode Pusat (Utama)[/color]!",
 				"komputer": "Catat mode server [color=#ffff77]PUSAT - UTAMA[/color] untuk Buku Kanan. Untuk Digit 4: pilih token yang sekaligus [color=#ffff77]Valid + Disetujui + Produksi[/color]!",
-				"keypad": "Rekap filter: Digit 1 = [color=#ffff77]9[/color] (Versi 2 Disahkan), Digit 2 = Aktif Digital Arsip (Buku Kiri), Digit 3 = Mode Pusat Utama (Buku Kanan), Digit 4 = Valid Disetujui Produksi (Komputer)."
+				"keypad": "Rekap filter: Digit 1 = kode Versi 2 Disahkan (Papan Tulis), Digit 2 = ruang Aktif + Digital + Arsip (Buku Kiri), Digit 3 = Mode Pusat Utama (Buku Kanan), Digit 4 = token Valid + Disetujui + Produksi (Komputer)."
 			}
 		},
 		{
@@ -497,7 +497,7 @@
 				"papan_tulis": "Log Komputer menyebut [color=#ffff77]Sektor X Mati Total[/color] dan [color=#ffff77]Sektor Y Normal[/color]. Pilih panel [color=#ffff77]Zona Utara[/color] yang berada di Sektor Y!",
 				"buku": "Kiri (Digit 2): tolak seri 2024 & Uji Coba, ambil [color=#ffff77]Resmi Seri 2026[/color]. Kanan (Digit 3): Komputer mencabut Jalur 5 - pilih jalur [color=#ffff77]Aktif selain 5[/color]!",
 				"komputer": "Catat [color=#ffff77]SEKTOR Y NORMAL[/color] dan [color=#ffff77]JALUR 5 DICABUT[/color] untuk objek lain. Untuk Digit 4: karena Sektor Y Normal, pakai angka syarat [color=#ffff77]Sektor Y Normal[/color]!",
-				"keypad": "Rekap filter: Digit 1 = [color=#ffff77]7[/color] (Zona Utara Sektor Y), Digit 2 = Resmi Seri 2026 (Buku Kiri), Digit 3 = Jalur Aktif selain 5 (Buku Kanan), Digit 4 = Syarat Sektor Y Normal (Komputer)."
+				"keypad": "Rekap filter: Digit 1 = panel Zona Utara di Sektor Y (Papan Tulis), Digit 2 = modul Resmi Seri 2026 (Buku Kiri), Digit 3 = jalur Aktif bebas pencabutan (Buku Kanan), Digit 4 = syarat Sektor Y Normal (Komputer)."
 			}
 		},
 		{
@@ -523,7 +523,7 @@
 				"papan_tulis": "Ralat di Buku Kanan menyatakan [color=#ffff77]seluruh jalur Kelas A diblokir[/color]. Pilih satu-satunya jalur di Papan Tulis yang bukan Kelas A!",
 				"buku": "Kiri (Digit 2): ambil kartu [color=#ffff77]Utama + Level Tinggi + Terverifikasi[/color]. Kanan (Digit 3): cocokkan Komputer yaitu [color=#ffff77]Enkripsi KUAT + Server Ganda[/color]!",
 				"komputer": "Catat [color=#ffff77]ENKRIPSI KUAT + SERVER GANDA[/color] untuk Digit 3. Untuk Digit 4: token 2 nonaktif, pakai token khusus kondisi [color=#ffff77]Server Ganda[/color]!",
-				"keypad": "Rekap filter: Digit 1 = [color=#ffff77]3[/color] (Bukan Kelas A), Digit 2 = Utama Level Tinggi (Buku Kiri), Digit 3 = Enkripsi Kuat Server Ganda (Buku Kanan), Digit 4 = Token Server Ganda (Komputer)."
+				"keypad": "Rekap filter: Digit 1 = jalur selain Kelas A (Papan Tulis), Digit 2 = kartu Utama + Level Tinggi + Terverifikasi (Buku Kiri), Digit 3 = Enkripsi Kuat + Server Ganda (Buku Kanan), Digit 4 = token Server Ganda (Komputer)."
 			}
 		}
 	]

@@ -160,11 +160,20 @@ func cek_prasyarat_katrol() -> bool:
 	return true
 
 func set_power_fixed(value: bool = true) -> void:
+	if value:
+		Global.lantai1_power_error = false
 	if power_fixed == value:
 		return
 	if value:
 		tampilkan_banner_selesai("CABANG LISTRIK", "SELESAI")
 	power_fixed = value
+
+func set_power_error(value: bool) -> void:
+	if Global.lantai1_power_error == value:
+		return
+	Global.lantai1_power_error = value
+	if not _sedang_memuat_state:
+		status_changed.emit(power_fixed, gear_fixed, card_scanned)
 
 func set_gear_fixed(value: bool = true) -> void:
 	if gear_fixed == value:
@@ -289,8 +298,8 @@ func _cek_tutorial_masuk() -> void:
 			Global.akhiri_sesi_dialog_bisa_skip()
 			return
 		await Global.jalankan_percakapan([
-			{"speaker": "Prof. Reza Auditzy", "text": "Halo {nama_mc}, dengar suaraku kan? Aturan tes ini sangat simpel: kamu cukup terus maju melewati setiap ruangan sampai lantai terakhir."},
-			{"speaker": "Prof. Reza Auditzy", "text": "Tapi sebelum bisa masuk ke pintu-pintu perbaikan di lorong ini, kamu harus melihat Monitor Diagnosis di sebelah kiri pintu utama dulu supaya tahu apa saja yang rusak!"},
+			{"speaker": "Prof. Reza Auditzy", "text": "Halo {nama_mc}, dengar suaraku, kan? Aturan tes ini sederhana kok: kamu cukup terus maju melewati setiap ruangan sampai lantai terakhir."},
+			{"speaker": "Prof. Reza Auditzy", "text": "Tapi sebelum bisa masuk ke pintu-pintu perbaikan di lorong ini, cek Monitor Diagnosis di sebelah kiri pintu utama dulu biar tahu bagian apa saja yang rusak!"},
 		], player, false)
 		if not is_inside_tree():
 			Global.akhiri_sesi_dialog_bisa_skip()
@@ -335,7 +344,7 @@ func _cek_tutorial_masuk() -> void:
 			return
 		await Global.jalankan_dialog_baris(
 			"Prof. Reza Auditzy",
-			"Mesin katrol ini macet karena roda giginya berkarat. Lepaskan roda gigi yang rusak ke baki, lalu pasang roda gigi baru yang ukurannya pas dengan porosnya."
+			"Mesin katrol ini macet karena roda giginya berkarat. Klik roda gigi yang berkarat untuk melepasnya, lalu pasang roda gigi baru yang ukurannya sesuai dengan porosnya."
 		)
 		if not is_inside_tree():
 			Global.akhiri_sesi_dialog_bisa_skip()
@@ -467,7 +476,7 @@ func _jalankan_tutorial_lorong_beres() -> void:
 	Global.mulai_sesi_dialog_bisa_skip()
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
-		"Kerja bagus! Semua sistem sudah aktif dan terverifikasi. Sekarang pintu otomatis sudah terbuka, silakan lanjut ke lantai berikutnya!"
+		"Kerja bagus! Semua sistem sudah aktif dan terverifikasi. Pintu otomatis kini terbuka, silakan lanjut ke ruangan berikutnya!"
 	)
 	Global.akhiri_sesi_dialog_bisa_skip()
 	if not is_inside_tree():

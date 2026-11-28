@@ -573,8 +573,8 @@ func _hitung_target_posisi_pointer(cell: Vector2i, arah: String) -> Vector2:
 	var r := _cell_rect(cell)
 	var center := r.position + Vector2(CELL_SIZE * 0.5, CELL_SIZE * 0.5)
 	var v := _vektor_arah(arah)
-	var offset := Vector2(float(v.x) * 32.0, float(v.y) * 33.0)
-	return center + offset - Vector2(14.0, 9.0)
+	var ptr_offset := Vector2(float(v.x) * 32.0, float(v.y) * 33.0)
+	return center + ptr_offset - Vector2(14.0, 9.0)
 
 func _perbarui_posisi_visual_mc(pakai_tween: bool = false, durasi: float = 0.24) -> void:
 	if _mc_sprite == null or _ptr_sprite == null:

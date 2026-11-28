@@ -59,7 +59,7 @@ func _cek_tutorial_algoritma_masuk() -> void:
 
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
-		"Ini adalah ruangan ujian terakhir! Petugas keamanan di depan pintu itu tidak akan mengizinkanmu lewat sebelum kamu menyelesaikan simulasi di Mesin Arcade tersebut."
+		"Selamat datang di Ruang Algoritma, tahap terakhir di lantai ini! Selesaikan simulasi di Mesin Arcade agar petugas keamanan membuka jalan menuju ruang lift."
 	)
 	if not is_inside_tree():
 		Global.akhiri_sesi_dialog_bisa_skip()
