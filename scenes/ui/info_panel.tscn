@@ -127,7 +127,7 @@ theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 30
 theme_override_constants/line_spacing = 5
-text = "Computational World adalah game edukasi pixel art untuk melatih dan mengukur kemampuan Computational Thinking (Dekomposisi, Pengenalan Pola, Abstraksi, dan Algoritma) melalui teka-teki interaktif di setiap lantai. Game ini dibuat untuk menyelesaikan mata kuliah Praktikum Multimedia 2."
+text = "Computational World adalah game petualangan teka-teki bergaya pixel art yang mengisahkan perjalanan mengikuti Tes Penentuan di gedung pusat. Selesaikan berbagai rintangan interaktif, pecahkan misteri di setiap lantai, dan buktikan ketangkasan berpikirmu! Game ini dibuat untuk menyelesaikan mata kuliah Praktikum Multimedia 2."
 horizontal_alignment = 1
 autowrap_mode = 3
 
