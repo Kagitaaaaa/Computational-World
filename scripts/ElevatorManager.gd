@@ -262,6 +262,19 @@ func _dapatkan_posisi_fokus(node_name: String, fallback_pos: Vector2, offset: Ve
 	return node.global_position + offset
 
 
+func _cek_skip_tree() -> bool:
+	if is_inside_tree():
+		return true
+	Global.akhiri_sesi_dialog_bisa_skip()
+	return false
+
+func _pan_dan_dialog(player: CharacterBody2D, pos: Vector2, zoom: Vector2, dur_pan: float, speaker: String, teks: String) -> bool:
+	await Global.kamera_pan_zoom(player, pos, zoom, dur_pan)
+	if not _cek_skip_tree():
+		return false
+	await Global.jalankan_dialog_baris(speaker, teks)
+	return _cek_skip_tree()
+
 func _cek_tutorial_masuk() -> void:
 	if tingkat_kesulitan != "tutorial" or not is_inside_tree():
 		return
@@ -294,75 +307,44 @@ func _cek_tutorial_masuk() -> void:
 		Global.tutorial_lorong_awal_done = true
 		var mon_target := _dapatkan_posisi_fokus("MonitorDiagnosis", Vector2(1076.0, 82.0), Vector2(45.0, 45.0))
 		await Global.kamera_pan_zoom(player, mon_target, Vector2(1.22, 1.22), 0.75)
-		if not is_inside_tree():
-			Global.akhiri_sesi_dialog_bisa_skip()
+		if not _cek_skip_tree():
 			return
 		await Global.jalankan_percakapan([
 			{"speaker": "Prof. Reza Auditzy", "text": "Halo {nama_mc}, dengar suaraku, kan? Aturan tes ini sederhana kok: kamu cukup terus maju melewati setiap ruangan sampai lantai terakhir."},
 			{"speaker": "Prof. Reza Auditzy", "text": "Tapi sebelum bisa masuk ke pintu-pintu perbaikan di lorong ini, cek Monitor Diagnosis di sebelah kiri pintu utama dulu biar tahu bagian apa saja yang rusak!"},
 		], player, false)
-		if not is_inside_tree():
-			Global.akhiri_sesi_dialog_bisa_skip()
+		if not _cek_skip_tree():
 			return
 		await Global.kamera_kembali_ke_player(player, 0.65)
 	elif perlu_scanner:
 		Global.tutorial_lorong_scanner_done = true
 		var scan_target := _dapatkan_posisi_fokus("ScannerLift", Vector2(1312.0, 48.0), Vector2(-10.0, 42.0))
 		await Global.kamera_pan_zoom(player, scan_target, Vector2(1.25, 1.25), 0.75)
-		if not is_inside_tree():
-			Global.akhiri_sesi_dialog_bisa_skip()
+		if not _cek_skip_tree():
 			return
 		await Global.jalankan_percakapan([
 			{"speaker": "Prof. Reza Auditzy", "text": "Mantap, Kartu Akses sudah ada di tanganmu! Tapi pintunya belum mengenalimu sebelum kartunya diverifikasi."},
 			{"speaker": "Prof. Reza Auditzy", "text": "Sekarang arahkan langkahmu ke mesin Scanner Verifikasi di sebelah kanan pintu utama ini lalu pindai Kartu Akses tersebut!"},
 		], player, false)
-		if not is_inside_tree():
-			Global.akhiri_sesi_dialog_bisa_skip()
+		if not _cek_skip_tree():
 			return
 		await Global.kamera_kembali_ke_player(player, 0.65)
-	elif perlu_listrik:
-		Global.tutorial_room1_listrik_done = true
-		var panel_pos := _dapatkan_posisi_fokus("PanelListrik", Vector2(531.0, 167.0), Vector2(0.0, 20.0))
-		await Global.kamera_pan_zoom(player, panel_pos, Vector2(1.22, 1.22), 0.7)
-		if not is_inside_tree():
-			Global.akhiri_sesi_dialog_bisa_skip()
-			return
-		await Global.jalankan_dialog_baris(
-			"Prof. Reza Auditzy",
-			"Untuk menyalakan panel listrik ini, kamu hanya perlu menyambungkan kabel-kabel yang putus sesuai warnanya, lalu tarik sakelar utamanya."
-		)
-		if not is_inside_tree():
-			Global.akhiri_sesi_dialog_bisa_skip()
-			return
-		await Global.kamera_kembali_ke_player(player, 0.6)
-	elif perlu_katrol:
-		Global.tutorial_room2_katrol_done = true
-		var katrol_pos := _dapatkan_posisi_fokus("MesinKatrol", Vector2(531.0, 167.0), Vector2(0.0, 20.0))
-		await Global.kamera_pan_zoom(player, katrol_pos, Vector2(1.22, 1.22), 0.7)
-		if not is_inside_tree():
-			Global.akhiri_sesi_dialog_bisa_skip()
-			return
-		await Global.jalankan_dialog_baris(
-			"Prof. Reza Auditzy",
-			"Mesin katrol ini macet karena roda giginya berkarat. Klik roda gigi yang berkarat untuk melepasnya, lalu pasang roda gigi baru yang ukurannya sesuai dengan porosnya."
-		)
-		if not is_inside_tree():
-			Global.akhiri_sesi_dialog_bisa_skip()
-			return
-		await Global.kamera_kembali_ke_player(player, 0.6)
-	elif perlu_akses:
-		Global.tutorial_room3_akses_done = true
-		var meja_pos := _dapatkan_posisi_fokus("MejaKeycard", Vector2(525.0, 366.0), Vector2(0.0, -15.0))
-		await Global.kamera_pan_zoom(player, meja_pos, Vector2(1.22, 1.22), 0.7)
-		if not is_inside_tree():
-			Global.akhiri_sesi_dialog_bisa_skip()
-			return
-		await Global.jalankan_dialog_baris(
-			"Prof. Reza Auditzy",
-			"Di ruangan ini, ambil Kartu Akses di atas meja, lalu bawa keluar kembali ke lorong untuk diverifikasi."
-		)
-		if not is_inside_tree():
-			Global.akhiri_sesi_dialog_bisa_skip()
+	elif perlu_listrik or perlu_katrol or perlu_akses:
+		var focus_pos := Vector2.ZERO
+		var teks_tut := ""
+		if perlu_listrik:
+			Global.tutorial_room1_listrik_done = true
+			focus_pos = _dapatkan_posisi_fokus("PanelListrik", Vector2(531.0, 167.0), Vector2(0.0, 20.0))
+			teks_tut = "Untuk menyalakan panel listrik ini, kamu hanya perlu menyambungkan kabel-kabel yang putus sesuai warnanya, lalu tarik sakelar utamanya."
+		elif perlu_katrol:
+			Global.tutorial_room2_katrol_done = true
+			focus_pos = _dapatkan_posisi_fokus("MesinKatrol", Vector2(531.0, 167.0), Vector2(0.0, 20.0))
+			teks_tut = "Mesin katrol ini macet karena roda giginya berkarat. Klik roda gigi yang berkarat untuk melepasnya, lalu pasang roda gigi baru yang ukurannya sesuai dengan porosnya."
+		else:
+			Global.tutorial_room3_akses_done = true
+			focus_pos = _dapatkan_posisi_fokus("MejaKeycard", Vector2(525.0, 366.0), Vector2(0.0, -15.0))
+			teks_tut = "Di ruangan ini, ambil Kartu Akses di atas meja, lalu bawa keluar kembali ke lorong untuk diverifikasi."
+		if not await _pan_dan_dialog(player, focus_pos, Vector2(1.22, 1.22), 0.7, "Prof. Reza Auditzy", teks_tut):
 			return
 		await Global.kamera_kembali_ke_player(player, 0.6)
 
@@ -372,7 +354,6 @@ func _cek_tutorial_masuk() -> void:
 	Global.bekukan_player_node(player, false)
 	ScoreManager.set_jeda_cutscene(false)
 	Global.sedang_cutscene = false
-
 
 func jalankan_tutorial_diagnosis_jika_perlu() -> void:
 	if tingkat_kesulitan != "tutorial" or Global.tutorial_lorong_lift_done or not is_inside_tree():
@@ -389,52 +370,21 @@ func jalankan_tutorial_diagnosis_jika_perlu() -> void:
 		{"speaker": "Prof. Reza Auditzy", "text": "Nah, bagus! Setelah kamu memeriksa Monitor Diagnosis, akses ketiga ruangan perbaikan di lorong ini sekarang sudah terbuka."},
 		{"speaker": "Prof. Reza Auditzy", "text": "Untuk membuka pintu otomatis utama, selesaikan tiga permasalahan berikut:"},
 	], player, false)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
+	if not _cek_skip_tree():
 		return
 
-	var p1_pos := _dapatkan_posisi_fokus("Pintu_1", Vector2(405.0, 235.0), Vector2(0.0, 12.0))
-	await Global.kamera_pan_zoom(player, p1_pos, Vector2(1.18, 1.18), 0.75)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		return
-	await Global.jalankan_dialog_baris(
-		"Prof. Reza Auditzy",
-		"Pertama, Ruang Pusat Listrik di pintu kiri untuk memulihkan daya utama yang padam."
-	)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		return
-
-	var p2_pos := _dapatkan_posisi_fokus("Pintu_2", Vector2(780.0, 235.0), Vector2(0.0, 12.0))
-	await Global.kamera_pan_zoom(player, p2_pos, Vector2(1.18, 1.18), 0.7)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		return
-	await Global.jalankan_dialog_baris(
-		"Prof. Reza Auditzy",
-		"Kedua, Ruang Mesin Katrol di pintu tengah untuk memperbaiki penggerak pintu otomatis yang macet."
-	)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		return
-
-	var p3_pos := _dapatkan_posisi_fokus("Pintu_3", Vector2(1660.0, 235.0), Vector2(0.0, 12.0))
-	await Global.kamera_pan_zoom(player, p3_pos, Vector2(1.18, 1.18), 0.8)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		return
-	await Global.jalankan_dialog_baris(
-		"Prof. Reza Auditzy",
-		"Dan ketiga, Ruang Otorisasi Akses di pintu kanan untuk mendapatkan kartu akses keamanan pintu."
-	)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		return
+	var pintu_steps: Array = [
+		["Pintu_1", Vector2(405.0, 235.0), 0.75, "Pertama, Ruang Pusat Listrik di pintu kiri untuk memulihkan daya utama yang padam."],
+		["Pintu_2", Vector2(780.0, 235.0), 0.7, "Kedua, Ruang Mesin Katrol di pintu tengah untuk memperbaiki penggerak pintu otomatis yang macet."],
+		["Pintu_3", Vector2(1660.0, 235.0), 0.8, "Dan ketiga, Ruang Otorisasi Akses di pintu kanan untuk mendapatkan kartu akses keamanan pintu."],
+	]
+	for st in pintu_steps:
+		var pos_st := _dapatkan_posisi_fokus(str(st[0]), st[1] as Vector2, Vector2(0.0, 12.0))
+		if not await _pan_dan_dialog(player, pos_st, Vector2(1.18, 1.18), float(st[2]), "Prof. Reza Auditzy", str(st[3])):
+			return
 
 	await Global.kamera_kembali_ke_player(player, 0.7)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
+	if not _cek_skip_tree():
 		return
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
@@ -448,7 +398,6 @@ func jalankan_tutorial_diagnosis_jika_perlu() -> void:
 	ScoreManager.set_jeda_cutscene(false)
 	Global.sedang_cutscene = false
 
-
 func _jalankan_tutorial_lorong_beres() -> void:
 	if not is_inside_tree():
 		return
@@ -457,7 +406,6 @@ func _jalankan_tutorial_lorong_beres() -> void:
 	var player := _dapatkan_player_aktif()
 	Global.bekukan_player_node(player, true)
 
-	# Tunggu antrean banner selesai agar tidak bertabrakan dengan dialog.
 	var batas_ms: int = Time.get_ticks_msec() + 5500
 	while is_inside_tree() and (_sedang_tampil_banner or not _banner_queue.is_empty()) and Time.get_ticks_msec() < batas_ms:
 		await get_tree().create_timer(0.12).timeout
@@ -502,37 +450,19 @@ func masuk_ke_lift() -> void:
 	if scene_berikutnya != "":
 		Global.transisi_ke_scene(scene_berikutnya, target_door_berikutnya, 0.45)
 
+func _kirim_banner(judul: String, status: String, subteks: String, tipe: String, durasi_hold: float, sfx: String) -> void:
+	_antrekan_banner({"judul": judul, "status": status, "subteks": subteks, "tipe": tipe, "durasi_hold": durasi_hold, "sfx": sfx})
+
 func tampilkan_banner_selesai(judul: String, status: String = "SELESAI", durasi_hold: float = 1.45, subteks: String = "") -> void:
-	_antrekan_banner({
-		"judul": judul,
-		"status": status,
-		"subteks": subteks,
-		"tipe": "success",
-		"durasi_hold": durasi_hold,
-		"sfx": "stage_clear",
-	})
+	_kirim_banner(judul, status, subteks, "success", durasi_hold, "stage_clear")
 
 func tampilkan_banner_info(judul: String, status: String, subteks: String = "", durasi_hold: float = 1.2) -> void:
-	_antrekan_banner({
-		"judul": judul,
-		"status": status,
-		"subteks": subteks,
-		"tipe": "info",
-		"durasi_hold": durasi_hold,
-		"sfx": "",
-	})
+	_kirim_banner(judul, status, subteks, "info", durasi_hold, "")
 
 func tampilkan_banner_alert(judul: String, status: String, subteks: String = "", durasi_hold: float = 1.35) -> void:
 	var pesan_gabung := "%s - %s%s" % [judul, status, (": " + subteks) if subteks != "" else ""]
 	notification_requested.emit(pesan_gabung, true)
-	_antrekan_banner({
-		"judul": judul,
-		"status": status,
-		"subteks": subteks,
-		"tipe": "alert",
-		"durasi_hold": durasi_hold,
-		"sfx": "scanner_denied",
-	})
+	_kirim_banner(judul, status, subteks, "alert", durasi_hold, "scanner_denied")
 
 func tampilkan_notifikasi(pesan: String, is_alert: bool = false) -> void:
 	notification_requested.emit(pesan, is_alert)
@@ -547,7 +477,6 @@ func _antrekan_banner(item: Dictionary) -> void:
 		return
 	var tipe: String = str(item.get("tipe", "success"))
 	if tipe == "alert":
-		# Segarkan alert aktif langsung tanpa menumpuk antrean.
 		if _sedang_tampil_banner and str(_banner_aktif.get("tipe", "")) == "alert":
 			if _tween_banner_selesai and _tween_banner_selesai.is_running():
 				_tween_banner_selesai.kill()
@@ -730,42 +659,22 @@ func _buat_toast_overlay() -> void:
 	_banner_selesai_holder.modulate.a = 0.0
 	center_wrap.add_child(_banner_selesai_holder)
 
-	_label_selesai_judul = Label.new()
-	_label_selesai_judul.name = "LabelJudul"
-	if font_pixel:
-		_label_selesai_judul.add_theme_font_override("font", font_pixel)
-	_label_selesai_judul.add_theme_font_size_override("font_size", 62)
-	_label_selesai_judul.add_theme_color_override("font_color", Color.WHITE)
-	_label_selesai_judul.add_theme_constant_override("outline_size", 8)
-	_label_selesai_judul.add_theme_color_override("font_outline_color", COLOR_OUTLINE_NORMAL)
-	_label_selesai_judul.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label_selesai_judul.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label_selesai_judul.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner_selesai_holder.add_child(_label_selesai_judul)
-
-	_label_selesai_status = Label.new()
-	_label_selesai_status.name = "LabelStatus"
-	if font_pixel:
-		_label_selesai_status.add_theme_font_override("font", font_pixel)
-	_label_selesai_status.add_theme_font_size_override("font_size", 82)
-	_label_selesai_status.add_theme_color_override("font_color", COLOR_BANNER_SUCCESS)
-	_label_selesai_status.add_theme_constant_override("outline_size", 10)
-	_label_selesai_status.add_theme_color_override("font_outline_color", COLOR_OUTLINE_NORMAL)
-	_label_selesai_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label_selesai_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label_selesai_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner_selesai_holder.add_child(_label_selesai_status)
-
-	_label_selesai_subteks = Label.new()
-	_label_selesai_subteks.name = "LabelSubteks"
-	if font_pixel:
-		_label_selesai_subteks.add_theme_font_override("font", font_pixel)
-	_label_selesai_subteks.add_theme_font_size_override("font_size", 30)
-	_label_selesai_subteks.add_theme_color_override("font_color", Color(1.0, 0.88, 0.88, 1.0))
-	_label_selesai_subteks.add_theme_constant_override("outline_size", 7)
-	_label_selesai_subteks.add_theme_color_override("font_outline_color", COLOR_OUTLINE_NORMAL)
-	_label_selesai_subteks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label_selesai_subteks.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label_selesai_subteks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label_selesai_judul = _buat_label_banner("LabelJudul", font_pixel, 62, Color.WHITE, 8)
+	_label_selesai_status = _buat_label_banner("LabelStatus", font_pixel, 82, COLOR_BANNER_SUCCESS, 10)
+	_label_selesai_subteks = _buat_label_banner("LabelSubteks", font_pixel, 30, Color(1.0, 0.88, 0.88, 1.0), 7)
 	_label_selesai_subteks.visible = false
-	_banner_selesai_holder.add_child(_label_selesai_subteks)
+
+func _buat_label_banner(nama: String, font_pixel: Font, fsize: int, col: Color, outline: int) -> Label:
+	var lbl := Label.new()
+	lbl.name = nama
+	if font_pixel:
+		lbl.add_theme_font_override("font", font_pixel)
+	lbl.add_theme_font_size_override("font_size", fsize)
+	lbl.add_theme_color_override("font_color", col)
+	lbl.add_theme_constant_override("outline_size", outline)
+	lbl.add_theme_color_override("font_outline_color", COLOR_OUTLINE_NORMAL)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner_selesai_holder.add_child(lbl)
+	return lbl

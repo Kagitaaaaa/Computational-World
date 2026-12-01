@@ -87,28 +87,16 @@ func _perbarui_y_sort_objek() -> void:
 	if not player:
 		return
 	var y_kaki: float = player.global_position.y + (105.0 * player.scale.y)
-
-	# Render objek di depan player (z=4) saat kaki player di belakang garis alasnya.
-	if meja_direktur:
-		meja_direktur.z_index = 4 if y_kaki < 498.0 else 1
-	if prof_reza_npc:
-		prof_reza_npc.z_index = 3 if y_kaki < 384.0 else 0
-	if lemari_piala_kiri:
-		lemari_piala_kiri.z_index = 4 if y_kaki < 354.0 else 1
-	if lemari_piala_kanan:
-		lemari_piala_kanan.z_index = 4 if y_kaki < 354.0 else 1
-	if tanaman_kiri_atas:
-		tanaman_kiri_atas.z_index = 4 if y_kaki < 336.0 else 1
-	if tanaman_kanan_atas:
-		tanaman_kanan_atas.z_index = 4 if y_kaki < 336.0 else 1
-	if sofa_horizontal:
-		sofa_horizontal.z_index = 4 if y_kaki < 549.0 else 1
-	if sofa_vertikal:
-		sofa_vertikal.z_index = 4 if y_kaki < 744.0 else 1
-	if meja_kopi:
-		meja_kopi.z_index = 4 if y_kaki < 687.0 else 1
-	if tanaman_kiri_bawah:
-		tanaman_kiri_bawah.z_index = 4 if y_kaki < 873.0 else 1
+	for row in [
+		[meja_direktur, 498.0, 4, 1], [prof_reza_npc, 384.0, 3, 0],
+		[lemari_piala_kiri, 354.0, 4, 1], [lemari_piala_kanan, 354.0, 4, 1],
+		[tanaman_kiri_atas, 336.0, 4, 1], [tanaman_kanan_atas, 336.0, 4, 1],
+		[sofa_horizontal, 549.0, 4, 1], [sofa_vertikal, 744.0, 4, 1],
+		[meja_kopi, 687.0, 4, 1], [tanaman_kiri_bawah, 873.0, 4, 1],
+	]:
+		var node := row[0] as Node2D
+		if node:
+			node.z_index = int(row[2]) if y_kaki < float(row[1]) else int(row[3])
 
 func _hubungkan_sinyal() -> void:
 	if prof_interact and prof_interact.has_signal("interacted"):
@@ -434,6 +422,15 @@ func _on_prof_interacted(_obj: Node) -> void:
 	Global.bekukan_player_node(player, false)
 	_sedang_buka_sertifikat = false
 
+func _geser_pintu_lift(lx: float, rx: float, sx: float, dur: float, sfx_db: float) -> void:
+	Global.mainkan_sfx_id("door_sliding", sfx_db)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(lift_door_left, "position:x", lx, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(lift_door_left, "scale:x", sx, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(lift_door_right, "position:x", rx, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(lift_door_right, "scale:x", sx, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+
 func _on_lift_interacted(_obj: Node) -> void:
 	if _stage != HasilStage.FREE_ROAM or not Global.boleh_interaksi():
 		return
@@ -452,13 +449,7 @@ func _on_lift_interacted(_obj: Node) -> void:
 	Global.bekukan_player_node(player, true)
 
 	if lift_door_left and lift_door_right:
-		Global.mainkan_sfx_id("door_sliding", -2.0)
-		var tw_open := create_tween().set_parallel(true)
-		tw_open.tween_property(lift_door_left, "position:x", 1248.0, 0.82).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_open.tween_property(lift_door_left, "scale:x", 0.20, 0.82).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_open.tween_property(lift_door_right, "position:x", 1422.0, 0.82).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_open.tween_property(lift_door_right, "scale:x", 0.20, 0.82).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		await tw_open.finished
+		await _geser_pintu_lift(1248.0, 1422.0, 0.20, 0.82, -2.0)
 		if not is_inside_tree():
 			return
 
@@ -499,13 +490,7 @@ func _on_lift_interacted(_obj: Node) -> void:
 			return
 
 	if lift_door_left and lift_door_right:
-		Global.mainkan_sfx_id("door_sliding", -3.0)
-		var tw_close := create_tween().set_parallel(true)
-		tw_close.tween_property(lift_door_left, "position:x", 1302.0, 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_close.tween_property(lift_door_left, "scale:x", 1.5, 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_close.tween_property(lift_door_right, "position:x", 1368.0, 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_close.tween_property(lift_door_right, "scale:x", 1.5, 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		await tw_close.finished
+		await _geser_pintu_lift(1302.0, 1368.0, 1.5, 0.68, -3.0)
 		if not is_inside_tree():
 			return
 		Global.mainkan_sfx_id("elevator_move", -1.0)

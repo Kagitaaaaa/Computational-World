@@ -83,6 +83,23 @@ func _terapkan_visual_style() -> void:
 		rect_shape.size = Vector2(118, 72)
 		interact_col.shape = rect_shape
 
+func _set_daun_pintu(lx: float, rx: float, sx: float) -> void:
+	if door_left:
+		door_left.position.x = lx
+		door_left.scale.x = sx
+	if door_right:
+		door_right.position.x = rx
+		door_right.scale.x = sx
+
+func _animasi_daun_pintu(lx: float, rx: float, sx: float, dur: float, sfx_db: float) -> Tween:
+	Global.mainkan_sfx_id("door_sliding", sfx_db)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(door_left, "position:x", lx, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(door_left, "scale:x", sx, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(door_right, "position:x", rx, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(door_right, "scale:x", sx, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	return tw
+
 func _ready_custom() -> void:
 	_terapkan_visual_style()
 	if always_unlocked:
@@ -92,14 +109,8 @@ func _ready_custom() -> void:
 		if frame_sprite:
 			frame_sprite.texture = TEX_BIG_DOOR_FRAME if use_big_door_style else TEX_FRAME_ON
 		set_prompt_text("[Tekan F]")
-		# Pintu lift mulai tertutup dan baru terbuka saat pemain menekan aksi.
 		_pintu_terbuka_visual = false
-		if door_left:
-			door_left.position.x = _get_closed_left_x()
-			door_left.scale.x = 1.0
-		if door_right:
-			door_right.position.x = _get_closed_right_x()
-			door_right.scale.x = 1.0
+		_set_daun_pintu(_get_closed_left_x(), _get_closed_right_x(), 1.0)
 		return
 	var mgr := ElevatorManager.get_manager(self)
 	var semua_selesai: bool = mgr.is_all_fixed() if mgr else (
@@ -121,35 +132,15 @@ func set_unlocked(terbuka: bool, mainkan_animasi: bool = true) -> void:
 			frame_sprite.texture = TEX_FRAME_ON if terbuka else TEX_FRAME_OFF
 	set_prompt_text("[Tekan F]")
 
-	var open_lx := _get_open_left_x()
-	var open_rx := _get_open_right_x()
-	var closed_lx := _get_closed_left_x()
-	var closed_rx := _get_closed_right_x()
-
 	if terbuka:
 		_pintu_terbuka_visual = true
 		if mainkan_animasi and door_left and door_right:
-			Global.mainkan_sfx_id("door_sliding", -2.0)
-			var tw := create_tween().set_parallel(true)
-			tw.tween_property(door_left, "position:x", open_lx, 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-			tw.tween_property(door_left, "scale:x", DOOR_OPEN_SCALE_X, 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-			tw.tween_property(door_right, "position:x", open_rx, 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-			tw.tween_property(door_right, "scale:x", DOOR_OPEN_SCALE_X, 1.05).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+			_animasi_daun_pintu(_get_open_left_x(), _get_open_right_x(), DOOR_OPEN_SCALE_X, 1.05, -2.0)
 		else:
-			if door_left:
-				door_left.position.x = open_lx
-				door_left.scale.x = DOOR_OPEN_SCALE_X
-			if door_right:
-				door_right.position.x = open_rx
-				door_right.scale.x = DOOR_OPEN_SCALE_X
+			_set_daun_pintu(_get_open_left_x(), _get_open_right_x(), DOOR_OPEN_SCALE_X)
 	else:
 		_pintu_terbuka_visual = false
-		if door_left:
-			door_left.position.x = closed_lx
-			door_left.scale.x = 1.0
-		if door_right:
-			door_right.position.x = closed_rx
-			door_right.scale.x = 1.0
+		_set_daun_pintu(_get_closed_left_x(), _get_closed_right_x(), 1.0)
 
 func _on_interact() -> void:
 	if _sedang_animasi_masuk or not Global.boleh_interaksi():
@@ -183,13 +174,7 @@ func _jalankan_sekuens_masuk_lift(mgr: ElevatorManager) -> void:
 		p.set_physics_process(false)
 
 	if not _pintu_terbuka_visual and door_left and door_right:
-		Global.mainkan_sfx_id("door_sliding", -2.0)
-		var tw_open := create_tween().set_parallel(true)
-		tw_open.tween_property(door_left, "position:x", _get_open_left_x(), 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_open.tween_property(door_left, "scale:x", DOOR_OPEN_SCALE_X, 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_open.tween_property(door_right, "position:x", _get_open_right_x(), 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_open.tween_property(door_right, "scale:x", DOOR_OPEN_SCALE_X, 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		await tw_open.finished
+		await _animasi_daun_pintu(_get_open_left_x(), _get_open_right_x(), DOOR_OPEN_SCALE_X, 0.85, -2.0).finished
 		_pintu_terbuka_visual = true
 
 	if p:
@@ -217,25 +202,26 @@ func _jalankan_sekuens_masuk_lift(mgr: ElevatorManager) -> void:
 		tw_walk.tween_property(p, "global_position", global_position + Vector2(0.0, 18.0), walk_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		tw_walk.tween_property(p, "scale", base_scale * 0.90, walk_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await tw_walk.finished
+		if not is_inside_tree():
+			return
 
-		# Animasi balik badan hanya untuk ruang lift, bukan pintu besar Lantai 1.
 		if not use_big_door_style:
 			if anim_spr:
 				anim_spr.play("idle_down")
 			await get_tree().create_timer(0.18).timeout
+			if not is_inside_tree():
+				return
 
 	if not use_big_door_style and door_left and door_right:
-		Global.mainkan_sfx_id("door_sliding", -3.0)
-		var tw_close := create_tween().set_parallel(true)
-		tw_close.tween_property(door_left, "position:x", _get_closed_left_x(), 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_close.tween_property(door_left, "scale:x", 1.0, 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_close.tween_property(door_right, "position:x", _get_closed_right_x(), 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tw_close.tween_property(door_right, "scale:x", 1.0, 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		await tw_close.finished
+		await _animasi_daun_pintu(_get_closed_left_x(), _get_closed_right_x(), 1.0, 0.68, -3.0).finished
+		if not is_inside_tree():
+			return
 		Global.mainkan_sfx_id("elevator_move", -1.0)
 		await get_tree().create_timer(0.22).timeout
+		if not is_inside_tree():
+			return
 
-	if mgr:
+	if is_instance_valid(mgr):
 		mgr.masuk_ke_lift()
 	elif custom_target_scene != "":
 		Global.transisi_ke_scene(custom_target_scene, custom_target_door, 0.45)

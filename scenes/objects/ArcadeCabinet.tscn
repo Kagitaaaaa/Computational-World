@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ArcadeCabinet.gd" id="1_cab"]
 [ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/world/arcade_anim_sheet.png" id="2_tex"]
-[ext_resource type="Script" path="res://scripts/ArcadeUI.gd" id="3_ui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/arcade_ui.tscn" id="3_ui"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
 size = Vector2(146, 190)
@@ -29,5 +29,4 @@ shape = SubResource("RectangleShape2D_interact")
 position = Vector2(0, 56)
 shape = SubResource("RectangleShape2D_solid")
 
-[node name="ArcadeUI" type="CanvasLayer" parent="."]
-script = ExtResource("3_ui")
+[node name="ArcadeUI" parent="." instance=ExtResource("3_ui")]

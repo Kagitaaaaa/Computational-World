@@ -152,10 +152,24 @@ func _hitung_tray_home_positions() -> void:
 		var cy: float = TRAY_ROW_CY[row_idx]
 		_tray_home_positions[gear_idx] = Vector2(TRAY_CENTER_X - g_size.x * 0.5, cy - g_size.y * 0.5)
 
+func _buat_gear_rect(nama: String, tex: Texture2D, pos: Vector2, sz: Vector2, cursor: Control.CursorShape, cb: Callable, vis: bool = true) -> TextureRect:
+	var gear_rect := TextureRect.new()
+	gear_rect.name = nama
+	gear_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	gear_rect.texture = tex
+	gear_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	gear_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	gear_rect.position = pos
+	gear_rect.size = sz
+	gear_rect.pivot_offset = sz * 0.5
+	gear_rect.mouse_default_cursor_shape = cursor
+	gear_rect.visible = vis
+	gear_rect.gui_input.connect(cb)
+	board.add_child(gear_rect)
+	return gear_rect
+
 func _setup_slot_nodes() -> void:
-	if board == null:
-		return
-	if not slot_gear_nodes.is_empty():
+	if board == null or not slot_gear_nodes.is_empty():
 		return
 
 	for legacy in [gear_small_1, gear_small_2, gear_rusty, gear_new, axle_highlight]:
@@ -173,50 +187,9 @@ func _setup_slot_nodes() -> void:
 
 	for i in range(SLOT_DEFS.size()):
 		var def: Dictionary = SLOT_DEFS[i]
-
-		var hi := TextureRect.new()
-		hi.name = "SlotHighlight_%d" % i
-		hi.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		hi.texture = TEX_AXLE_HIGHLIGHT
-		hi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		hi.stretch_mode = TextureRect.STRETCH_SCALE
-		hi.position = def["hi_topleft"]
-		hi.size = def["hi_size"]
-		hi.pivot_offset = hi.size * 0.5
-		hi.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		hi.visible = false
-		hi.gui_input.connect(_on_slot_hi_gui_input.bind(i))
-		board.add_child(hi)
-		slot_hi_nodes.append(hi)
-
-		var gnode := TextureRect.new()
-		gnode.name = "SlotGear_%d" % i
-		gnode.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		gnode.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		gnode.stretch_mode = TextureRect.STRETCH_SCALE
-		gnode.position = def["topleft"]
-		gnode.size = def["size"]
-		gnode.pivot_offset = gnode.size * 0.5
-		gnode.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		gnode.gui_input.connect(_on_slot_gear_gui_input.bind(i))
-		board.add_child(gnode)
-		slot_gear_nodes.append(gnode)
-
-	for i in range(SLOT_DEFS.size()):
-		var def: Dictionary = SLOT_DEFS[i]
-		var tnode := TextureRect.new()
-		tnode.name = "TrayGear_%d" % i
-		tnode.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		tnode.texture = def["new_tex"]
-		tnode.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tnode.stretch_mode = TextureRect.STRETCH_SCALE
-		tnode.position = def["tray_topleft"]
-		tnode.size = def["tray_size"]
-		tnode.pivot_offset = tnode.size * 0.5
-		tnode.mouse_default_cursor_shape = Control.CURSOR_DRAG
-		tnode.gui_input.connect(_on_tray_gear_gui_input.bind(i))
-		board.add_child(tnode)
-		tray_gear_nodes.append(tnode)
+		slot_hi_nodes.append(_buat_gear_rect("SlotHighlight_%d" % i, TEX_AXLE_HIGHLIGHT, def["hi_topleft"], def["hi_size"], Control.CURSOR_POINTING_HAND, _on_slot_hi_gui_input.bind(i), false))
+		slot_gear_nodes.append(_buat_gear_rect("SlotGear_%d" % i, null, def["topleft"], def["size"], Control.CURSOR_POINTING_HAND, _on_slot_gear_gui_input.bind(i)))
+		tray_gear_nodes.append(_buat_gear_rect("TrayGear_%d" % i, def["new_tex"], def["tray_topleft"], def["tray_size"], Control.CURSOR_DRAG, _on_tray_gear_gui_input.bind(i)))
 
 func _bangun_status_kesulitan() -> void:
 	var cfg: Dictionary = _ambil_konfig_katrol()
@@ -512,9 +485,11 @@ func _coba_pasang_gear_ke_poros(tray_idx: int, slot_idx: int) -> void:
 		puzzle_completed.emit()
 
 		await get_tree().create_timer(1.15).timeout
+		if not is_inside_tree():
+			return
 		_closing_after_win = false
 		close_ui()
-		if mgr:
+		if is_instance_valid(mgr):
 			mgr.set_gear_fixed(true)
 		else:
 			Global.lantai1_gear_fixed = true
@@ -548,26 +523,20 @@ func _perbarui_visual_state() -> void:
 		var hi: TextureRect = slot_hi_nodes[i]
 		var st: int = slot_states[i]
 
-		if st == SlotState.RUSTY:
-			gnode.visible = true
-			gnode.texture = def["rusty_tex"]
-			gnode.position = def["topleft"]
-			gnode.size = def["size"]
-			gnode.mouse_filter = Control.MOUSE_FILTER_STOP
-			gnode.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			hi.visible = false
-			hi.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		elif st == SlotState.EMPTY:
+		if st == SlotState.EMPTY:
 			gnode.visible = false
 			gnode.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			hi.visible = true
 			hi.mouse_filter = Control.MOUSE_FILTER_STOP
 		else:
+			var is_rusty := (st == SlotState.RUSTY)
 			gnode.visible = true
-			gnode.texture = def["new_tex"]
+			gnode.texture = def["rusty_tex"] if is_rusty else def["new_tex"]
 			gnode.position = def["topleft"]
 			gnode.size = def["size"]
-			gnode.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			gnode.mouse_filter = Control.MOUSE_FILTER_STOP if is_rusty else Control.MOUSE_FILTER_IGNORE
+			if is_rusty:
+				gnode.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			hi.visible = false
 			hi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 

@@ -24,6 +24,44 @@ const MOUSE_BUTTONS_ALLOWED: Array[int] = [
 	MOUSE_BUTTON_XBUTTON1,
 	MOUSE_BUTTON_XBUTTON2,
 ]
+const MOUSE_LABELS: Dictionary = {
+	MOUSE_BUTTON_LEFT: "KLIK KIRI",
+	MOUSE_BUTTON_RIGHT: "KLIK KANAN",
+	MOUSE_BUTTON_MIDDLE: "KLIK TGH",
+	MOUSE_BUTTON_XBUTTON1: "MOUSE 4",
+	MOUSE_BUTTON_XBUTTON2: "MOUSE 5",
+}
+const KEY_LABELS: Dictionary = {
+	KEY_SHIFT: "SHIFT", KEY_CTRL: "CTRL", KEY_ALT: "ALT", KEY_SPACE: "SPASI",
+	KEY_ENTER: "ENTER", KEY_KP_ENTER: "ENTER", KEY_TAB: "TAB", KEY_BACKSPACE: "BKSP",
+	KEY_CAPSLOCK: "CAPS", KEY_INSERT: "INS", KEY_DELETE: "DEL", KEY_HOME: "HOME",
+	KEY_END: "END", KEY_PAGEUP: "PGUP", KEY_PAGEDOWN: "PGDN", KEY_PRINT: "PRTSC",
+	KEY_SCROLLLOCK: "SCRLK", KEY_PAUSE: "PAUSE", KEY_NUMLOCK: "NUMLK",
+	KEY_UP: "UP", KEY_DOWN: "DOWN", KEY_LEFT: "LEFT", KEY_RIGHT: "RIGHT",
+	KEY_KP_0: "NUM 0", KEY_KP_1: "NUM 1", KEY_KP_2: "NUM 2", KEY_KP_3: "NUM 3",
+	KEY_KP_4: "NUM 4", KEY_KP_5: "NUM 5", KEY_KP_6: "NUM 6", KEY_KP_7: "NUM 7",
+	KEY_KP_8: "NUM 8", KEY_KP_9: "NUM 9", KEY_KP_ADD: "NUM +", KEY_KP_SUBTRACT: "NUM -",
+	KEY_KP_MULTIPLY: "NUM *", KEY_KP_DIVIDE: "NUM /", KEY_KP_PERIOD: "NUM .",
+	KEY_MINUS: "-", KEY_EQUAL: "=", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]",
+	KEY_BACKSLASH: "\\", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'",
+	KEY_COMMA: ",", KEY_PERIOD: ".", KEY_SLASH: "/", KEY_QUOTELEFT: "`",
+}
+const TUTORIAL_FLAGS: Array[StringName] = [
+	&"tutorial_lorong_awal_done", &"tutorial_lorong_lift_done", &"tutorial_lorong_scanner_done",
+	&"tutorial_room1_listrik_done", &"tutorial_room2_katrol_done", &"tutorial_room3_akses_done",
+	&"tutorial_lorong_beres_done", &"tutorial_pola_masuk_done", &"tutorial_pola_hologram_done",
+	&"tutorial_abstraksi_masuk_done", &"tutorial_algoritma_masuk_done", &"tutorial_algoritma_arcade_done",
+	&"tutorial_lift1_done", &"tutorial_ui_diagnosis_done", &"tutorial_ui_fusebox_done",
+	&"tutorial_ui_katrol_done", &"tutorial_ui_keycard_done", &"tutorial_ui_whiteboard_done",
+	&"tutorial_ui_buku_done", &"tutorial_ui_komputer_done", &"tutorial_ui_keypad_done",
+]
+const SCENE_SUBTITLES: Dictionary = {
+	"main_room.tscn": "Tahap 1: Dekomposisi (Lorong Utama)",
+	"pola_room.tscn": "Tahap 2: Pengenalan Pola",
+	"abstraksi_room.tscn": "Tahap 3: Abstraksi (Ruang Arsip)",
+	"algoritma_room.tscn": "Tahap 4: Algoritma (Mesin Arcade)",
+	"lift_room.tscn": "Ruang Lift - Menuju Lantai Berikutnya",
+}
 
 const BUS_BGM := "BGM"
 const BUS_BGM_DUCK := "BGM_Duck"
@@ -115,7 +153,7 @@ var lantai1_card_scanned: bool = false
 var lantai1_lift_opened: bool = false
 var lantai1_fusebox_layout: Dictionary = {}
 var lantai1_katrol_layout: Dictionary = {}
-var lantai1_fusebox_pairs: Dictionary = {} # int left_idx -> int right_idx
+var lantai1_fusebox_pairs: Dictionary = {}
 var lantai1_fusebox_breaker_on: bool = false
 var lantai1_power_error: bool = false
 
@@ -167,11 +205,8 @@ var _amb_active_is_a: bool = true
 var _tween_amb: Tween = null
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
-@warning_ignore("unused_private_class_variable")
-var _sfx_pool_idx: int = 0
 var _ui_pool: Array[AudioStreamPlayer] = []
-@warning_ignore("unused_private_class_variable")
-var _ui_pool_idx: int = 0
+var _pool_idx: Dictionary = {"sfx": 0, "ui": 0}
 var _loop_players: Dictionary = {}
 
 var _duck_dialog_aktif: bool = false
@@ -281,48 +316,35 @@ func pilih_variasi_acak(kunci_grup: String, daftar: Array) -> Dictionary:
 	_terakhir_variasi_soal[kunci_grup] = idx_terpilih
 	return (daftar[idx_terpilih] as Dictionary).duplicate(true)
 
+func _buat_audio_player(nama: String, bus_name: StringName, max_poly: int = 1, selalu_proses: bool = true) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.name = nama
+	p.bus = bus_name
+	p.max_polyphony = max_poly
+	if selalu_proses:
+		p.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(p)
+	return p
+
+func _buat_audio_pool(prefix: String, bus_name: StringName, jumlah: int, selalu_proses: bool) -> Array[AudioStreamPlayer]:
+	var pool: Array[AudioStreamPlayer] = []
+	for i in range(jumlah):
+		pool.append(_buat_audio_player("%s_%d" % [prefix, i], bus_name, 2, selalu_proses))
+	return pool
+
 func _siapkan_audio_players() -> void:
 	if _bgm_a == null:
-		_bgm_a = AudioStreamPlayer.new()
-		_bgm_a.name = "GlobalBGMPlayerA"
-		_bgm_a.bus = &"BGM_Duck"
-		_bgm_a.process_mode = Node.PROCESS_MODE_ALWAYS
-		add_child(_bgm_a)
+		_bgm_a = _buat_audio_player("GlobalBGMPlayerA", &"BGM_Duck")
 	if _bgm_b == null:
-		_bgm_b = AudioStreamPlayer.new()
-		_bgm_b.name = "GlobalBGMPlayerB"
-		_bgm_b.bus = &"BGM_Duck"
-		_bgm_b.process_mode = Node.PROCESS_MODE_ALWAYS
-		add_child(_bgm_b)
+		_bgm_b = _buat_audio_player("GlobalBGMPlayerB", &"BGM_Duck")
 	if _amb_a == null:
-		_amb_a = AudioStreamPlayer.new()
-		_amb_a.name = "GlobalAmbiencePlayerA"
-		_amb_a.bus = &"Ambience"
-		_amb_a.process_mode = Node.PROCESS_MODE_ALWAYS
-		add_child(_amb_a)
+		_amb_a = _buat_audio_player("GlobalAmbiencePlayerA", &"Ambience")
 	if _amb_b == null:
-		_amb_b = AudioStreamPlayer.new()
-		_amb_b.name = "GlobalAmbiencePlayerB"
-		_amb_b.bus = &"Ambience"
-		_amb_b.process_mode = Node.PROCESS_MODE_ALWAYS
-		add_child(_amb_b)
+		_amb_b = _buat_audio_player("GlobalAmbiencePlayerB", &"Ambience")
 	if _sfx_pool.is_empty():
-		for i in range(8):
-			var p := AudioStreamPlayer.new()
-			p.name = "GlobalSFXPool_%d" % i
-			p.bus = &"SFX"
-			p.max_polyphony = 2
-			add_child(p)
-			_sfx_pool.append(p)
+		_sfx_pool = _buat_audio_pool("GlobalSFXPool", &"SFX", 8, false)
 	if _ui_pool.is_empty():
-		for i in range(6):
-			var p := AudioStreamPlayer.new()
-			p.name = "GlobalUIPool_%d" % i
-			p.bus = &"UI"
-			p.process_mode = Node.PROCESS_MODE_ALWAYS
-			p.max_polyphony = 2
-			add_child(p)
-			_ui_pool.append(p)
+		_ui_pool = _buat_audio_pool("GlobalUIPool", &"UI", 6, true)
 
 func _pastikan_loop_stream(stream: AudioStream) -> void:
 	if stream is AudioStreamWAV:
@@ -360,7 +382,6 @@ func mainkan_bgm(stream: AudioStream = null, volume_db: float = -3.0, crossfade_
 	var aktif := _bgm_aktif()
 	var cadangan := _bgm_cadangan()
 	if aktif and aktif.stream == target_stream and aktif.playing:
-		# Jangan potong crossfade BGM yang sedang berjalan.
 		if _tween_bgm and _tween_bgm.is_running():
 			return
 		if not is_equal_approx(aktif.volume_db, volume_db):
@@ -394,7 +415,6 @@ func mainkan_bgm(stream: AudioStream = null, volume_db: float = -3.0, crossfade_
 		)
 		return
 
-	# Equal-power crossfade (cos/sin) agar volume tidak turun di tengah transisi.
 	var old_player := aktif
 	var new_player := cadangan
 	var start_old_lin: float = db_to_linear(old_player.volume_db)
@@ -418,22 +438,24 @@ func mainkan_bgm(stream: AudioStream = null, volume_db: float = -3.0, crossfade_
 			new_player.volume_db = volume_db
 	)
 
-func hentikan_bgm(fade_dur: float = 0.4) -> void:
-	if _tween_bgm and _tween_bgm.is_running():
-		_tween_bgm.kill()
-	var aktif := _bgm_aktif()
-	var cadangan := _bgm_cadangan()
+func _hentikan_kanal_audio(aktif: AudioStreamPlayer, cadangan: AudioStreamPlayer, tw_lama: Tween, fade_dur: float) -> Tween:
+	if tw_lama and tw_lama.is_running():
+		tw_lama.kill()
 	if cadangan and cadangan.playing:
 		cadangan.stop()
 	if aktif == null or not aktif.playing:
-		return
+		return null
 	if fade_dur <= 0.0:
 		aktif.stop()
-		return
-	_tween_bgm = create_tween()
-	_tween_bgm.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_tween_bgm.tween_property(aktif, "volume_db", -42.0, fade_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	_tween_bgm.tween_callback(aktif.stop)
+		return null
+	var tw := create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(aktif, "volume_db", -42.0, fade_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(aktif.stop)
+	return tw
+
+func hentikan_bgm(fade_dur: float = 0.4) -> void:
+	_tween_bgm = _hentikan_kanal_audio(_bgm_aktif(), _bgm_cadangan(), _tween_bgm, fade_dur)
 
 func mainkan_ambience(stream: AudioStream, volume_db: float = -6.0, crossfade_dur: float = 1.1) -> void:
 	if _amb_a == null:
@@ -463,28 +485,14 @@ func mainkan_ambience(stream: AudioStream, volume_db: float = -6.0, crossfade_du
 	_tween_amb.chain().tween_callback(aktif.stop)
 
 func hentikan_ambience(fade_dur: float = 0.5) -> void:
-	if _tween_amb and _tween_amb.is_running():
-		_tween_amb.kill()
-	var aktif := _amb_aktif()
-	var cadangan := _amb_cadangan()
-	if cadangan and cadangan.playing:
-		cadangan.stop()
-	if aktif == null or not aktif.playing:
-		return
-	if fade_dur <= 0.0:
-		aktif.stop()
-		return
-	_tween_amb = create_tween()
-	_tween_amb.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_tween_amb.tween_property(aktif, "volume_db", -42.0, fade_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	_tween_amb.tween_callback(aktif.stop)
+	_tween_amb = _hentikan_kanal_audio(_amb_aktif(), _amb_cadangan(), _tween_amb, fade_dur)
 
-func _ambil_player_dari_pool(pool: Array[AudioStreamPlayer], idx_ref: String) -> AudioStreamPlayer:
+func _ambil_player_dari_pool(pool: Array[AudioStreamPlayer], pool_key: String) -> AudioStreamPlayer:
 	for p in pool:
 		if is_instance_valid(p) and not p.playing:
 			return p
-	var idx: int = int(get(idx_ref)) % pool.size()
-	set(idx_ref, (idx + 1) % pool.size())
+	var idx: int = int(_pool_idx.get(pool_key, 0)) % pool.size()
+	_pool_idx[pool_key] = (idx + 1) % pool.size()
 	return pool[idx]
 
 func mainkan_sfx(stream: AudioStream, volume_db: float = 0.0, pitch_scale: float = 1.0) -> void:
@@ -492,7 +500,7 @@ func mainkan_sfx(stream: AudioStream, volume_db: float = 0.0, pitch_scale: float
 		_siapkan_audio_players()
 	if stream == null or _sfx_pool.is_empty():
 		return
-	var p := _ambil_player_dari_pool(_sfx_pool, "_sfx_pool_idx")
+	var p := _ambil_player_dari_pool(_sfx_pool, "sfx")
 	p.stream = stream
 	p.volume_db = volume_db
 	p.pitch_scale = pitch_scale
@@ -511,7 +519,7 @@ func mainkan_ui_sfx(id: String, volume_db: float = 0.0, pitch_jitter: float = 0.
 	var stream: AudioStream = SFX_STREAMS.get(id, null) as AudioStream
 	if stream == null or _ui_pool.is_empty():
 		return
-	var p := _ambil_player_dari_pool(_ui_pool, "_ui_pool_idx")
+	var p := _ambil_player_dari_pool(_ui_pool, "ui")
 	p.stream = stream
 	p.volume_db = volume_db
 	p.pitch_scale = 1.0 if pitch_jitter <= 0.0 else randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
@@ -783,65 +791,11 @@ func ambil_nama_tombol(action_name: String) -> String:
 
 func nama_keycode_singkat(code: int) -> String:
 	if is_mouse_binding(code):
-		match decode_mouse_button(code):
-			MOUSE_BUTTON_LEFT: return "KLIK KIRI"
-			MOUSE_BUTTON_RIGHT: return "KLIK KANAN"
-			MOUSE_BUTTON_MIDDLE: return "KLIK TGH"
-			MOUSE_BUTTON_XBUTTON1: return "MOUSE 4"
-			MOUSE_BUTTON_XBUTTON2: return "MOUSE 5"
-			_: return "MOUSE"
-	match code:
-		KEY_SHIFT: return "SHIFT"
-		KEY_CTRL: return "CTRL"
-		KEY_ALT: return "ALT"
-		KEY_SPACE: return "SPASI"
-		KEY_ENTER, KEY_KP_ENTER: return "ENTER"
-		KEY_TAB: return "TAB"
-		KEY_BACKSPACE: return "BKSP"
-		KEY_CAPSLOCK: return "CAPS"
-		KEY_INSERT: return "INS"
-		KEY_DELETE: return "DEL"
-		KEY_HOME: return "HOME"
-		KEY_END: return "END"
-		KEY_PAGEUP: return "PGUP"
-		KEY_PAGEDOWN: return "PGDN"
-		KEY_PRINT: return "PRTSC"
-		KEY_SCROLLLOCK: return "SCRLK"
-		KEY_PAUSE: return "PAUSE"
-		KEY_NUMLOCK: return "NUMLK"
-		KEY_UP: return "UP"
-		KEY_DOWN: return "DOWN"
-		KEY_LEFT: return "LEFT"
-		KEY_RIGHT: return "RIGHT"
-		KEY_KP_0: return "NUM 0"
-		KEY_KP_1: return "NUM 1"
-		KEY_KP_2: return "NUM 2"
-		KEY_KP_3: return "NUM 3"
-		KEY_KP_4: return "NUM 4"
-		KEY_KP_5: return "NUM 5"
-		KEY_KP_6: return "NUM 6"
-		KEY_KP_7: return "NUM 7"
-		KEY_KP_8: return "NUM 8"
-		KEY_KP_9: return "NUM 9"
-		KEY_KP_ADD: return "NUM +"
-		KEY_KP_SUBTRACT: return "NUM -"
-		KEY_KP_MULTIPLY: return "NUM *"
-		KEY_KP_DIVIDE: return "NUM /"
-		KEY_KP_PERIOD: return "NUM ."
-		KEY_MINUS: return "-"
-		KEY_EQUAL: return "="
-		KEY_BRACKETLEFT: return "["
-		KEY_BRACKETRIGHT: return "]"
-		KEY_BACKSLASH: return "\\"
-		KEY_SEMICOLON: return ";"
-		KEY_APOSTROPHE: return "'"
-		KEY_COMMA: return ","
-		KEY_PERIOD: return "."
-		KEY_SLASH: return "/"
-		KEY_QUOTELEFT: return "`"
-		_:
-			var s := OS.get_keycode_string(code as Key).strip_edges().to_upper()
-			return s if s != "" else "?"
+		return str(MOUSE_LABELS.get(decode_mouse_button(code), "MOUSE"))
+	if KEY_LABELS.has(code):
+		return str(KEY_LABELS[code])
+	var s := OS.get_keycode_string(code as Key).strip_edges().to_upper()
+	return s if s != "" else "?"
 
 func format_prompt_aksi() -> String:
 	return "[Tekan %s]" % ambil_nama_tombol("action")
@@ -929,27 +883,8 @@ func reset_progres_baru() -> void:
 	reset_skip_dialog()
 	main_menu_sertifikat_diperbarui = false
 	lewati_tutorial = false
-	tutorial_lorong_awal_done = false
-	tutorial_lorong_lift_done = false
-	tutorial_lorong_scanner_done = false
-	tutorial_room1_listrik_done = false
-	tutorial_room2_katrol_done = false
-	tutorial_room3_akses_done = false
-	tutorial_lorong_beres_done = false
-	tutorial_pola_masuk_done = false
-	tutorial_pola_hologram_done = false
-	tutorial_abstraksi_masuk_done = false
-	tutorial_algoritma_masuk_done = false
-	tutorial_algoritma_arcade_done = false
-	tutorial_lift1_done = false
-	tutorial_ui_diagnosis_done = false
-	tutorial_ui_fusebox_done = false
-	tutorial_ui_katrol_done = false
-	tutorial_ui_keycard_done = false
-	tutorial_ui_whiteboard_done = false
-	tutorial_ui_buku_done = false
-	tutorial_ui_komputer_done = false
-	tutorial_ui_keypad_done = false
+	for flag in TUTORIAL_FLAGS:
+		set(flag, false)
 	if ScoreManager.has_method("reset_semua_skor"):
 		ScoreManager.reset_semua_skor()
 	else:
@@ -975,6 +910,18 @@ func reset_lantai_1(kesulitan_baru: String = "") -> void:
 	lantai1_fusebox_pairs = {}
 	lantai1_fusebox_breaker_on = false
 	lantai1_power_error = false
+
+func _buat_label_banner(font_size: int, shadow_off: int) -> Label:
+	var lbl := Label.new()
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_override("font", FONT_PIXEL)
+	lbl.add_theme_font_size_override("font_size", font_size)
+	lbl.add_theme_color_override("font_color", Color.WHITE)
+	lbl.add_theme_color_override("font_shadow_color", Color(0.16, 0.19, 0.25, 0.92))
+	lbl.add_theme_constant_override("shadow_offset_x", shadow_off)
+	lbl.add_theme_constant_override("shadow_offset_y", shadow_off)
+	return lbl
 
 func _bangun_transition_ui() -> void:
 	if _transition_layer != null:
@@ -1016,32 +963,12 @@ func _bangun_transition_ui() -> void:
 	center_box.add_child(vbox)
 	_banner_panel = vbox
 
-	_label_title = Label.new()
-	_label_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label_title.add_theme_font_override("font", FONT_PIXEL)
-	_label_title.add_theme_font_size_override("font_size", 64)
-	_label_title.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
-	_label_title.add_theme_color_override("font_shadow_color", Color(0.16, 0.19, 0.25, 0.92))
-	_label_title.add_theme_constant_override("shadow_offset_x", 3)
-	_label_title.add_theme_constant_override("shadow_offset_y", 3)
+	_label_title = _buat_label_banner(64, 3)
 	vbox.add_child(_label_title)
-
-	_label_subtitle = Label.new()
-	_label_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label_subtitle.add_theme_font_override("font", FONT_PIXEL)
-	_label_subtitle.add_theme_font_size_override("font_size", 36)
-	_label_subtitle.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
-	_label_subtitle.add_theme_color_override("font_shadow_color", Color(0.16, 0.19, 0.25, 0.92))
-	_label_subtitle.add_theme_constant_override("shadow_offset_x", 2)
-	_label_subtitle.add_theme_constant_override("shadow_offset_y", 2)
+	_label_subtitle = _buat_label_banner(36, 2)
 	vbox.add_child(_label_subtitle)
 
-func transisi_ke_scene(scene_path: String, door_target: String = "", durasi_fade: float = 0.38, warna_fade: Color = Color.BLACK) -> void:
-	if scene_path == "":
-		return
-	reset_skip_dialog()
+func _persiapkan_transisi_keluar(door_target: String) -> void:
 	_sedang_transisi_manual = true
 	ScoreManager.set_jeda_transisi(true)
 	var emgr := get_tree().get_first_node_in_group("elevator_manager")
@@ -1052,12 +979,23 @@ func transisi_ke_scene(scene_path: String, door_target: String = "", durasi_fade
 	if door_target != "":
 		target_door_name = door_target
 
+func _jalankan_fade_keluar(durasi_fade: float, warna_fade: Color, set_rgb: bool) -> void:
 	if _tween_fade and _tween_fade.is_running():
 		_tween_fade.kill()
-	_fade_rect.color = Color(warna_fade.r, warna_fade.g, warna_fade.b, 0.0)
+	if set_rgb:
+		_fade_rect.color = Color(warna_fade.r, warna_fade.g, warna_fade.b, 0.0)
+	else:
+		_fade_rect.color.a = 0.0
 	_tween_fade = create_tween()
 	_tween_fade.tween_property(_fade_rect, "color:a", 1.0, durasi_fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await _tween_fade.finished
+
+func transisi_ke_scene(scene_path: String, door_target: String = "", durasi_fade: float = 0.38, warna_fade: Color = Color.BLACK) -> void:
+	if scene_path == "":
+		return
+	reset_skip_dialog()
+	_persiapkan_transisi_keluar(door_target)
+	await _jalankan_fade_keluar(durasi_fade, warna_fade, true)
 
 	get_tree().change_scene_to_file(scene_path)
 	await get_tree().process_frame
@@ -1075,23 +1013,9 @@ func transisi_ke_scene(scene_path: String, door_target: String = "", durasi_fade
 	_mainkan_fade_masuk_dan_judul(scene_path, durasi_fade)
 
 func ulang_scene_dengan_transisi(door_target: String = "Spawn_Masuk", durasi_fade: float = 0.38) -> void:
-	_sedang_transisi_manual = true
-	ScoreManager.set_jeda_transisi(true)
-	var emgr := get_tree().get_first_node_in_group("elevator_manager")
-	if emgr and emgr.has_method("sembunyikan_banner_langsung"):
-		emgr.sembunyikan_banner_langsung()
-	if _pause_menu_layer and _pause_menu_layer.has_method("atur_hud_aktif"):
-		_pause_menu_layer.atur_hud_aktif(false)
-	if door_target != "":
-		target_door_name = door_target
-
+	_persiapkan_transisi_keluar(door_target)
 	var sp: String = get_tree().current_scene.scene_file_path if get_tree().current_scene else ""
-	if _tween_fade and _tween_fade.is_running():
-		_tween_fade.kill()
-	_fade_rect.color.a = 0.0
-	_tween_fade = create_tween()
-	_tween_fade.tween_property(_fade_rect, "color:a", 1.0, durasi_fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await _tween_fade.finished
+	await _jalankan_fade_keluar(durasi_fade, Color.BLACK, false)
 
 	get_tree().reload_current_scene()
 	await get_tree().process_frame
@@ -1353,40 +1277,29 @@ func kamera_kembali_ke_player(player: CharacterBody2D, durasi: float = 0.65) -> 
 func _dapatkan_info_judul_scene(scene_path: String) -> Dictionary:
 	var sp_lower := scene_path.to_lower()
 	var fname := sp_lower.get_file()
+	if fname == "lobby_room.tscn":
+		return {"title": "GEDUNG PUSAT", "subtitle": "Lobi Resepsionis"}
+	if fname == "hasil_room.tscn":
+		return {"title": "LANTAI 5 - EVALUASI", "subtitle": "Ruang Pengumuman Hasil"}
 
 	var floor_title := "LANTAI 1 - TUTORIAL"
-	if "lantai_1_tutorial" in sp_lower:
-		floor_title = "LANTAI 1 - TUTORIAL"
-	elif "lantai_2_easy" in sp_lower:
-		floor_title = "LANTAI 2 - EASY"
-	elif "lantai_3_medium" in sp_lower:
-		floor_title = "LANTAI 3 - MEDIUM"
-	elif "lantai_4_hard" in sp_lower:
-		floor_title = "LANTAI 4 - HARD"
-	elif "lantai_5" in sp_lower:
-		floor_title = "LANTAI 5 - EVALUASI"
+	for entry in [
+		["lantai_2_easy", "LANTAI 2 - EASY"],
+		["lantai_3_medium", "LANTAI 3 - MEDIUM"],
+		["lantai_4_hard", "LANTAI 4 - HARD"],
+		["lantai_5", "LANTAI 5 - EVALUASI"],
+	]:
+		if entry[0] in sp_lower:
+			floor_title = entry[1]
+			break
 
-	if fname == "prolog_scene.tscn":
-		return {"title": "", "subtitle": ""}
-	elif fname == "lobby_room.tscn":
-		return {"title": "GEDUNG PUSAT", "subtitle": "Lobi Resepsionis"}
-	elif fname == "hasil_room.tscn":
-		return {"title": "LANTAI 5 - EVALUASI", "subtitle": "Ruang Pengumuman Hasil"}
-	elif fname == "main_room.tscn":
-		return {"title": floor_title, "subtitle": "Tahap 1: Dekomposisi (Lorong Utama)"}
-	elif fname == "room_1_listrik.tscn" or fname.begins_with("room_1_"):
-		return {"title": floor_title, "subtitle": "Tahap 1: Ruang Pusat Listrik"}
-	elif fname == "room_2_katrol.tscn" or fname.begins_with("room_2_"):
-		return {"title": floor_title, "subtitle": "Tahap 1: Ruang Mesin Katrol"}
-	elif fname == "room_3_akses.tscn" or fname.begins_with("room_3_"):
-		return {"title": floor_title, "subtitle": "Tahap 1: Ruang Otorisasi Akses"}
-	elif fname == "pola_room.tscn":
-		return {"title": floor_title, "subtitle": "Tahap 2: Pengenalan Pola"}
-	elif fname == "abstraksi_room.tscn":
-		return {"title": floor_title, "subtitle": "Tahap 3: Abstraksi (Ruang Arsip)"}
-	elif fname == "algoritma_room.tscn":
-		return {"title": floor_title, "subtitle": "Tahap 4: Algoritma (Mesin Arcade)"}
-	elif fname == "lift_room.tscn":
-		return {"title": floor_title, "subtitle": "Ruang Lift - Menuju Lantai Berikutnya"}
-
+	if SCENE_SUBTITLES.has(fname):
+		return {"title": floor_title, "subtitle": str(SCENE_SUBTITLES[fname])}
+	for entry in [
+		["room_1_", "Tahap 1: Ruang Pusat Listrik"],
+		["room_2_", "Tahap 1: Ruang Mesin Katrol"],
+		["room_3_", "Tahap 1: Ruang Otorisasi Akses"],
+	]:
+		if fname.begins_with(entry[0]):
+			return {"title": floor_title, "subtitle": entry[1]}
 	return {"title": "", "subtitle": ""}

@@ -92,7 +92,6 @@ func _apakah_interaksi_utama() -> bool:
 		player_di_dekat.global_position.y + (105.0 * player_di_dekat.scale.y)
 	)
 	var my_pos := _ambil_titik_fokus_interaksi()
-	# Bobot vertikal lebih besar agar pemilihan NPC atas/tengah/bawah di sofa sangat presisi
 	var my_score := absf(p_pos.y - my_pos.y) * 2.2 + absf(p_pos.x - my_pos.x) * 0.5
 	for node in get_tree().get_nodes_in_group("interactable_objects"):
 		if node == self or not (node is InteractableObject):

@@ -83,28 +83,16 @@ func _perbarui_y_sort_objek() -> void:
 	if not player:
 		return
 	var y_kaki: float = player.global_position.y + (105.0 * player.scale.y)
-
-	# Render objek di depan player (z=4) saat kaki player di belakang garis alasnya.
-	if meja_resepsionis:
-		meja_resepsionis.z_index = 4 if y_kaki < 304.0 else 1
-	if resepsionis_npc:
-		resepsionis_npc.z_index = 3 if y_kaki < 240.0 else 0
-	if meja_tunggu:
-		meja_tunggu.z_index = 4 if y_kaki < 416.0 else 1
-	if sofa_tunggu:
-		sofa_tunggu.z_index = 3 if y_kaki < 248.0 else 0
-	if npc_wanita:
-		npc_wanita.z_index = 4 if y_kaki < 324.0 else 1
-	if npc_pria:
-		npc_pria.z_index = 4 if y_kaki < 436.0 else 1
-	if tanaman_kiri_atas:
-		tanaman_kiri_atas.z_index = 4 if y_kaki < 211.0 else 1
-	if tanaman_kanan_atas:
-		tanaman_kanan_atas.z_index = 4 if y_kaki < 215.0 else 1
-	if tanaman_kiri_bawah:
-		tanaman_kiri_bawah.z_index = 4 if y_kaki < 591.0 else 1
-	if tanaman_kanan_bawah:
-		tanaman_kanan_bawah.z_index = 4 if y_kaki < 593.0 else 1
+	for row in [
+		[meja_resepsionis, 304.0, 4, 1], [resepsionis_npc, 240.0, 3, 0],
+		[meja_tunggu, 416.0, 4, 1], [sofa_tunggu, 248.0, 3, 0],
+		[npc_wanita, 324.0, 4, 1], [npc_pria, 436.0, 4, 1],
+		[tanaman_kiri_atas, 211.0, 4, 1], [tanaman_kanan_atas, 215.0, 4, 1],
+		[tanaman_kiri_bawah, 591.0, 4, 1], [tanaman_kanan_bawah, 593.0, 4, 1],
+	]:
+		var node := row[0] as Node2D
+		if node:
+			node.z_index = int(row[2]) if y_kaki < float(row[1]) else int(row[3])
 
 func _exit_tree() -> void:
 	Global.sedang_cutscene = false
@@ -132,6 +120,13 @@ func _set_player_visual_visible(vis: bool) -> void:
 	if shadow_node:
 		shadow_node.visible = vis
 
+func _dialog_sesi(speaker: String, teks: String, partner: String = "") -> bool:
+	await Global.jalankan_dialog_baris(speaker, teks, partner)
+	if is_inside_tree():
+		return true
+	Global.akhiri_sesi_dialog_bisa_skip()
+	return false
+
 func _mulai_intro_lobby() -> void:
 	if player:
 		var pos_akhir: Vector2 = spawn_masuk.global_position if spawn_masuk else Vector2(512.0, 588.0)
@@ -146,13 +141,9 @@ func _mulai_intro_lobby() -> void:
 		return
 
 	Global.mulai_sesi_dialog_bisa_skip()
-	await Global.jalankan_dialog_baris("MC", "Huf... huf... huf... Akhirnya sampai juga tepat waktu.")
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
+	if not await _dialog_sesi("MC", "Huf... huf... huf... Akhirnya sampai juga tepat waktu."):
 		return
-	await Global.jalankan_dialog_baris("MC", "Gedungnya besar banget... Terus sekarang aku harus ke mana ya?")
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
+	if not await _dialog_sesi("MC", "Gedungnya besar banget... Terus sekarang aku harus ke mana ya?"):
 		return
 
 	await Global.kamera_pan_zoom(player, Vector2(512.0, 240.0), Vector2(1.18, 1.18), 0.75)
@@ -168,10 +159,9 @@ func _mulai_intro_lobby() -> void:
 		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
-	await Global.jalankan_dialog_baris("MC", "Coba tanya Kakak Resepsionis di meja depan itu dulu deh.")
-	Global.akhiri_sesi_dialog_bisa_skip()
-	if not is_inside_tree():
+	if not await _dialog_sesi("MC", "Coba tanya Kakak Resepsionis di meja depan itu dulu deh."):
 		return
+	Global.akhiri_sesi_dialog_bisa_skip()
 
 	if controls_guide_ui and controls_guide_ui.has_method("tampilkan_panduan_async"):
 		await controls_guide_ui.tampilkan_panduan_async()
@@ -205,14 +195,11 @@ func _jalankan_pendaftaran() -> void:
 	Global.bekukan_player_node(player, true)
 
 	Global.mulai_sesi_dialog_bisa_skip()
-	await Global.jalankan_dialog_baris("MC", "Permisi, Kak. Kalau mau ikut tes hari ini harus daftar di mana ya?", "intan")
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
+	if not await _dialog_sesi("MC", "Permisi, Kak. Kalau mau ikut tes hari ini harus daftar di mana ya?", "intan"):
 		return
-	await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Halo, selamat pagi! Untuk peserta tes baru, silakan isi Formulir Pendaftaran ini terlebih dahulu ya.")
+	if not await _dialog_sesi("Resepsionis (Intan)", "Halo, selamat pagi! Untuk peserta tes baru, silakan isi Formulir Pendaftaran ini terlebih dahulu ya."):
+		return
 	Global.akhiri_sesi_dialog_bisa_skip()
-	if not is_inside_tree():
-		return
 
 	if reg_form_ui and reg_form_ui.has_method("open_form"):
 		reg_form_ui.open_form()
@@ -221,32 +208,25 @@ func _jalankan_pendaftaran() -> void:
 		return
 
 	Global.mulai_sesi_dialog_bisa_skip()
-	await Global.jalankan_dialog_baris("MC", "Ini Kak formulirnya, sudah saya isi.", "intan")
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
+	if not await _dialog_sesi("MC", "Ini Kak formulirnya, sudah saya isi.", "intan"):
 		return
-	await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Baik, terima kasih Kak {nama_mc}! Data kamu sudah masuk sistem.")
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
+	if not await _dialog_sesi("Resepsionis (Intan)", "Baik, terima kasih Kak {nama_mc}! Data kamu sudah masuk sistem."):
 		return
 
 	await Global.kamera_pan_zoom(player, Vector2(115.0, 465.0), Vector2(1.18, 1.18), 0.72)
 	if not is_inside_tree():
 		Global.akhiri_sesi_dialog_bisa_skip()
 		return
-	await Global.jalankan_dialog_baris("Resepsionis (Intan)", "Silakan duduk dulu di kursi tunggu sebelah sana ya. Nanti kalau giliranmu tiba, namamu akan dipanggil.")
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
+	if not await _dialog_sesi("Resepsionis (Intan)", "Silakan duduk dulu di kursi tunggu sebelah sana ya. Nanti kalau giliranmu tiba, namamu akan dipanggil."):
 		return
 	await Global.kamera_kembali_ke_player(player, 0.65)
 	if not is_inside_tree():
 		Global.akhiri_sesi_dialog_bisa_skip()
 		return
 
-	await Global.jalankan_dialog_baris("MC", "Baik, terima kasih Kak.", "intan")
-	Global.akhiri_sesi_dialog_bisa_skip()
-	if not is_inside_tree():
+	if not await _dialog_sesi("MC", "Baik, terima kasih Kak.", "intan"):
 		return
+	Global.akhiri_sesi_dialog_bisa_skip()
 
 	_stage = LobbyStage.CAN_SIT
 	if kursi_tunggu:

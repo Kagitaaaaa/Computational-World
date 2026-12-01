@@ -137,10 +137,7 @@ func verifikasi_pin() -> void:
 		Global.mainkan_sfx_id("answer_correct", 0.0)
 		Global.mainkan_sfx_id("door_unlock", -1.0)
 		if pin_display:
-			var disp := ""
-			for i in range(current_input.length()):
-				disp += current_input[i] + " "
-			pin_display.text = "[ " + disp.strip_edges() + " ]"
+			pin_display.text = _format_pin_lcd(current_input, false)
 			pin_display.add_theme_color_override("font_color", COLOR_LCD_UNLOCKED)
 		_perbarui_led()
 
@@ -171,15 +168,16 @@ func _perbarui_led() -> void:
 	if led_green:
 		led_green.visible = not _is_locked
 
+func _format_pin_lcd(teks: String, pad_slots: bool = true) -> String:
+	var n: int = 4 if pad_slots else teks.length()
+	var s := ""
+	for i in range(n):
+		s += (teks[i] if i < teks.length() else "_") + " "
+	return "[ " + s.strip_edges() + " ]"
+
 func _perbarui_tampilan() -> void:
 	if pin_display:
-		var display_str := ""
-		for i in range(4):
-			if i < current_input.length():
-				display_str += current_input[i] + " "
-			else:
-				display_str += "_ "
-		pin_display.text = "[ " + display_str.strip_edges() + " ]"
+		pin_display.text = _format_pin_lcd(current_input, true)
 		pin_display.add_theme_color_override(
 			"font_color",
 			COLOR_LCD_UNLOCKED if not _is_locked else COLOR_LCD_DEFAULT

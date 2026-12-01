@@ -111,7 +111,7 @@ horizontal_scroll_mode = 0
 [node name="MarginScroll" type="MarginContainer" parent="Center/Susun/Panel/VBox/ScrollKonten"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 4
+theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 10
@@ -119,88 +119,87 @@ theme_override_constants/margin_bottom = 10
 [node name="ListKonten" type="VBoxContainer" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="ParagrafIntro" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 30
 theme_override_constants/line_spacing = 5
-text = "Selamat datang di sebuah gedung riset penuh rahasia. Mengira hanya mengikuti tes biasa, kamu justru harus membuktikan ketajaman logika dan ketelitianmu di setiap lantai untuk bisa melangkah menuju ruang pimpinan di lantai puncak."
+text = "Computational World adalah game edukasi pixel art untuk melatih dan mengukur kemampuan Computational Thinking (Dekomposisi, Pengenalan Pola, Abstraksi, dan Algoritma) melalui teka-teki interaktif di setiap lantai. Game ini dibuat untuk menyelesaikan mata kuliah Praktikum Multimedia 2."
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Spasi1" type="Control" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
-custom_minimum_size = Vector2(0, 6)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
-[node name="HeaderFitur" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
-theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 34
-text = "YANG MENANTI DI DALAM GEDUNG"
-
-[node name="GarisFitur" type="ColorRect" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
-custom_minimum_size = Vector2(0, 3)
-layout_mode = 2
-color = Color(0.55, 0.35, 0.1, 0.45)
-
-[node name="Fitur1" type="RichTextLabel" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
-layout_mode = 2
-theme_override_colors/default_color = Color(0.227, 0.133, 0, 1)
-theme_override_fonts/normal_font = ExtResource("1_font")
-theme_override_fonts/bold_font = ExtResource("1_font")
-theme_override_font_sizes/normal_font_size = 30
-theme_override_font_sizes/bold_font_size = 30
-theme_override_constants/line_separation = 5
-bbcode_enabled = true
-text = "- [b]Ragam Teka-Teki Interaktif:[/b] Setiap lantai membawa tantangan berbeda - memulihkan instalasi listrik & mesin katrol, membaca kode hologram, menyaring informasi demi membuka kunci pintu, hingga mengarahkan simulasi di mesin arcade."
-fit_content = true
-scroll_active = false
-autowrap_mode = 3
-
-[node name="Fitur2" type="RichTextLabel" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
-layout_mode = 2
-theme_override_colors/default_color = Color(0.227, 0.133, 0, 1)
-theme_override_fonts/normal_font = ExtResource("1_font")
-theme_override_fonts/bold_font = ExtResource("1_font")
-theme_override_font_sizes/normal_font_size = 30
-theme_override_font_sizes/bold_font_size = 30
-theme_override_constants/line_separation = 5
-bbcode_enabled = true
-text = "- [b]Variasi Tantangan Bertingkat:[/b] Mulai dari sesi latihan opsional hingga tingkat Easy, Medium, dan Hard dengan soal yang diacak di tiap percobaan."
-fit_content = true
-scroll_active = false
-autowrap_mode = 3
-
-[node name="Spasi2" type="Control" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
-custom_minimum_size = Vector2(0, 6)
-layout_mode = 2
-
-[node name="HeaderKredit" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+[node name="HeaderPengembang" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 34
-text = "PENGEMBANG & KREDIT"
+text = "PENGEMBANG"
+horizontal_alignment = 1
 
-[node name="GarisKredit" type="ColorRect" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
-custom_minimum_size = Vector2(0, 3)
-layout_mode = 2
-color = Color(0.55, 0.35, 0.1, 0.45)
-
-[node name="IsiKredit" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+[node name="IsiPengembang" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 30
 theme_override_constants/line_spacing = 6
-text = "- Angger Cahya Utama (K3524044)
-- Nadhif Athaasyam Nurdewana (K3524062)
-Mata Kuliah Praktikum Multimedia 2
-Dosen Pengampu: Febri Liantoni, S.ST., M.Kom
-Dibangun dengan Godot Engine 4.7"
+text = "Angger Cahya Utama (K3524044)
+Nadhif Athaasyam Nurdewana (K3524062)"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Spasi2" type="Control" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="HeaderDosen" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "DOSEN PENGAMPU"
+horizontal_alignment = 1
+
+[node name="IsiDosen" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 30
+theme_override_constants/line_spacing = 6
+text = "Febri Liantoni, S.ST., M.Kom."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Spasi3" type="Control" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="HeaderThanks" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.26, 0.04, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 34
+text = "SPECIAL THANKS"
+horizontal_alignment = 1
+
+[node name="IsiThanks" type="Label" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.133, 0, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 30
+theme_override_constants/line_spacing = 6
+text = "Terima kasih kepada para penguji dan pengoreksi atas masukan serta saran perbaikannya:
+Varrel Ferryanto
+Yusharyahya Al-Ghifari
+Fatih Nur Faiq
+Kahfi A. Aziz"
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="BtnTutup" type="Button" parent="Center/Susun"]

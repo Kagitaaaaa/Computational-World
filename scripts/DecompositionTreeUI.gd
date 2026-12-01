@@ -8,12 +8,23 @@ const TEX_BOX_RED: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diag
 const TEX_BOX_GREEN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/node_box_green.png")
 const TEX_ROOT_RED: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/node_box_root_red.png")
 const TEX_ROOT_GREEN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/node_box_root_green.png")
+const TEX_LED_GREEN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/led_bar_green.png")
+const TEX_LED_RED: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/led_bar_red.png")
+const TEX_LED_OFF: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/led_bar_off.png")
+const TEX_SEG_GREEN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/seg_green.png")
+const TEX_SEG_RED: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/seg_red.png")
+const TEX_SEG_OFF: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/seg_off.png")
+const TEX_PILL_GREEN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/pill_green.png")
+const TEX_PILL_RED: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/pill_red.png")
+const TEX_PILL_CYAN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/pill_cyan.png")
+const TEX_PILL_AMBER: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/pill_amber.png")
+const TEX_PILL_LOCKED: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/pill_locked.png")
+const TEX_PILL_DARK: Texture2D = preload("res://assets/puzzle/puzzle_lantai_1/diagnosis/pill_dark.png")
 
 const COLOR_GREEN := Color(0.28, 0.94, 0.50, 1.0)
 const COLOR_GREEN_TEXT := Color(0.54, 1.0, 0.68, 1.0)
 const COLOR_CYAN := Color(0.28, 0.84, 0.96, 1.0)
 const COLOR_CYAN_TEXT := Color(0.64, 0.95, 1.0, 1.0)
-const COLOR_AMBER := Color(1.0, 0.74, 0.26, 1.0)
 const COLOR_AMBER_TEXT := Color(1.0, 0.86, 0.48, 1.0)
 const COLOR_RED := Color(0.92, 0.30, 0.28, 1.0)
 const COLOR_RED_TEXT := Color(1.0, 0.54, 0.50, 1.0)
@@ -59,6 +70,7 @@ var _branch_ui: Dictionary = {}
 
 var _order_bar_panel: PanelContainer = null
 var _order_bar_hbox: HBoxContainer = null
+var _sb_cache: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group("ui_popup_interaksi")
@@ -70,78 +82,48 @@ func _ready() -> void:
 		mgr.status_changed.connect(refresh_status)
 	_sync_from_manager()
 
-func _buat_style_box(bg: Color, border: Color, border_w: int = 2, pad_h: int = 0, pad_v: int = 0) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(border_w)
-	sb.set_corner_radius_all(0)
+func _buat_sb_tex(tex: Texture2D, margin: float = 6.0, pad_h: int = 0, pad_v: int = 0) -> StyleBoxTexture:
+	var key := "%s:%d:%d:%d" % [tex.resource_path, int(margin), pad_h, pad_v]
+	if _sb_cache.has(key):
+		return _sb_cache[key] as StyleBoxTexture
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.texture_margin_left = margin
+	sb.texture_margin_top = margin
+	sb.texture_margin_right = margin
+	sb.texture_margin_bottom = margin
 	sb.content_margin_left = float(pad_h)
 	sb.content_margin_right = float(pad_h)
 	sb.content_margin_top = float(pad_v)
 	sb.content_margin_bottom = float(pad_v)
+	_sb_cache[key] = sb
 	return sb
-
-func _siapkan_lampu_persegi(lamp_panel: Panel) -> void:
-	if lamp_panel == null or lamp_panel.has_node("LedFill"):
-		return
-	lamp_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.06, 0.09, 0.14, 1.0), Color(0.46, 0.54, 0.64, 1.0), 2))
-
-	var fill := ColorRect.new()
-	fill.name = "LedFill"
-	fill.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fill.offset_left = 4.0
-	fill.offset_top = 4.0
-	fill.offset_right = -4.0
-	fill.offset_bottom = -4.0
-	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lamp_panel.add_child(fill)
-
-	var hi := ColorRect.new()
-	hi.name = "LedHi"
-	hi.anchor_left = 0.0
-	hi.anchor_right = 1.0
-	hi.anchor_top = 0.0
-	hi.anchor_bottom = 0.0
-	hi.offset_left = 4.0
-	hi.offset_top = 4.0
-	hi.offset_right = -4.0
-	hi.offset_bottom = 7.0
-	hi.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lamp_panel.add_child(hi)
 
 func _atur_warna_lampu_persegi(lamp_panel: Panel, state: String) -> void:
 	if lamp_panel == null:
 		return
-	_siapkan_lampu_persegi(lamp_panel)
-	var fill := lamp_panel.get_node_or_null("LedFill") as ColorRect
-	var hi := lamp_panel.get_node_or_null("LedHi") as ColorRect
-	match state:
-		"green":
-			lamp_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.06, 0.16, 0.10, 1.0), COLOR_GREEN, 2))
-			if fill:
-				fill.color = Color(0.20, 0.88, 0.44, 1.0)
-			if hi:
-				hi.color = Color(0.66, 1.0, 0.78, 0.92)
-		"red":
-			lamp_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.18, 0.06, 0.07, 1.0), COLOR_RED, 2))
-			if fill:
-				fill.color = Color(0.90, 0.24, 0.22, 1.0)
-			if hi:
-				hi.color = Color(1.0, 0.64, 0.60, 0.90)
-		_:
-			lamp_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.08, 0.10, 0.14, 1.0), COLOR_LOCKED_LINE, 2))
-			if fill:
-				fill.color = Color(0.20, 0.24, 0.31, 1.0)
-			if hi:
-				hi.color = Color(0.34, 0.40, 0.49, 0.70)
+	lamp_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var tex: Texture2D = TEX_LED_GREEN if state == "green" else (TEX_LED_RED if state == "red" else TEX_LED_OFF)
+	lamp_panel.add_theme_stylebox_override("panel", _buat_sb_tex(tex, 6.0))
+
+func _buat_badge_label(teks: String, col: Color, fsize: int, nama: String = "") -> Label:
+	var lbl := Label.new()
+	if nama != "":
+		lbl.name = nama
+	lbl.add_theme_font_override("font", FONT_PIXEL)
+	lbl.add_theme_font_size_override("font_size", fsize)
+	lbl.add_theme_color_override("font_color", col)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.text = teks
+	return lbl
 
 func _bangun_tampilan_status() -> void:
 	if _ui_built or root_box == null or main_panel == null:
 		return
 	_ui_built = true
 
-	_siapkan_lampu_persegi(root_lamp)
+	_atur_warna_lampu_persegi(root_lamp, "off")
 
 	var seg_x0: float = 94.0
 	for i in range(3):
@@ -150,7 +132,8 @@ func _bangun_tampilan_status() -> void:
 		seg.position = Vector2(seg_x0 + i * 44.0, 56.0)
 		seg.size = Vector2(36.0, 14.0)
 		seg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		seg.add_theme_stylebox_override("panel", _buat_style_box(Color(0.10, 0.14, 0.22, 0.95), Color(0.45, 0.56, 0.70, 0.9), 2))
+		seg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		seg.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_SEG_OFF, 4.0))
 		root_box.add_child(seg)
 		_root_progress_segs.append(seg)
 
@@ -167,24 +150,18 @@ func _bangun_tampilan_status() -> void:
 		var lbl_status: Label = d["status"]
 		if box == null:
 			continue
-		_siapkan_lampu_persegi(lamp)
+		_atur_warna_lampu_persegi(lamp, "off")
 
 		var num_panel := PanelContainer.new()
 		num_panel.name = "StepNumBox"
 		num_panel.position = Vector2(20.0, 18.0)
 		num_panel.size = Vector2(32.0, 28.0)
 		num_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		num_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.08, 0.15, 0.24, 0.95), COLOR_CYAN, 2))
+		num_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		num_panel.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_PILL_CYAN, 6.0))
 		box.add_child(num_panel)
 
-		var num_lbl := Label.new()
-		num_lbl.name = "LabelNum"
-		num_lbl.add_theme_font_override("font", FONT_PIXEL)
-		num_lbl.add_theme_font_size_override("font_size", 22)
-		num_lbl.add_theme_color_override("font_color", COLOR_CYAN_TEXT)
-		num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		num_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		num_lbl.text = str(b_id)
+		var num_lbl := _buat_badge_label(str(b_id), COLOR_CYAN_TEXT, 22, "LabelNum")
 		num_panel.add_child(num_lbl)
 
 		var card_tag: PanelContainer = null
@@ -194,28 +171,15 @@ func _bangun_tampilan_status() -> void:
 			card_tag.position = Vector2(148.0, 18.0)
 			card_tag.size = Vector2(76.0, 28.0)
 			card_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			card_tag.add_theme_stylebox_override("panel", _buat_style_box(Color(0.06, 0.18, 0.26, 0.95), COLOR_CYAN, 2))
+			card_tag.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			card_tag.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_PILL_CYAN, 6.0))
 			card_tag.visible = false
 			box.add_child(card_tag)
+			card_tag.add_child(_buat_badge_label("+ KARTU", COLOR_CYAN_TEXT, 18))
 
-			var card_lbl := Label.new()
-			card_lbl.add_theme_font_override("font", FONT_PIXEL)
-			card_lbl.add_theme_font_size_override("font_size", 18)
-			card_lbl.add_theme_color_override("font_color", COLOR_CYAN_TEXT)
-			card_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			card_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			card_lbl.text = "+ KARTU"
-			card_tag.add_child(card_lbl)
-
-		var lbl_room := Label.new()
-		lbl_room.name = "LabelRoom"
+		var lbl_room := _buat_badge_label("", Color(0.68, 0.86, 0.96, 1.0), 21, "LabelRoom")
 		lbl_room.position = Vector2(18.0, 120.0)
 		lbl_room.size = Vector2(208.0, 26.0)
-		lbl_room.add_theme_font_override("font", FONT_PIXEL)
-		lbl_room.add_theme_font_size_override("font_size", 21)
-		lbl_room.add_theme_color_override("font_color", Color(0.68, 0.86, 0.96, 1.0))
-		lbl_room.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl_room.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		box.add_child(lbl_room)
 
 		var status_pill := Panel.new()
@@ -223,7 +187,8 @@ func _bangun_tampilan_status() -> void:
 		status_pill.position = Vector2(24.0, 158.0)
 		status_pill.size = Vector2(196.0, 36.0)
 		status_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		status_pill.add_theme_stylebox_override("panel", _buat_style_box(Color(0.08, 0.12, 0.18, 0.94), COLOR_RED, 2))
+		status_pill.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		status_pill.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_PILL_RED, 6.0))
 		box.add_child(status_pill)
 
 		if lbl_status:
@@ -254,7 +219,8 @@ func _bangun_tampilan_status() -> void:
 	_order_bar_panel = PanelContainer.new()
 	_order_bar_panel.name = "OrderBottomBar"
 	_order_bar_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_order_bar_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.05, 0.09, 0.15, 0.95), Color(0.22, 0.44, 0.60, 0.85), 2, 20, 10))
+	_order_bar_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_order_bar_panel.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_PILL_DARK, 6.0, 20, 10))
 	bottom_wrap.add_child(_order_bar_panel)
 
 	_order_bar_hbox = HBoxContainer.new()
@@ -264,29 +230,16 @@ func _bangun_tampilan_status() -> void:
 	_order_bar_hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_order_bar_panel.add_child(_order_bar_hbox)
 
-func _buat_chip_urutan(teks: String, bg: Color, border: Color, text_col: Color) -> PanelContainer:
+func _buat_chip_urutan(teks: String, pill_tex: Texture2D, text_col: Color) -> PanelContainer:
 	var pc := PanelContainer.new()
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pc.add_theme_stylebox_override("panel", _buat_style_box(bg, border, 2, 12, 4))
-	var lbl := Label.new()
-	lbl.add_theme_font_override("font", FONT_PIXEL)
-	lbl.add_theme_font_size_override("font_size", 22)
-	lbl.add_theme_color_override("font_color", text_col)
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.text = teks
-	pc.add_child(lbl)
+	pc.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pc.add_theme_stylebox_override("panel", _buat_sb_tex(pill_tex, 6.0, 12, 4))
+	pc.add_child(_buat_badge_label(teks, text_col, 22))
 	return pc
 
 func _buat_label_simbol(teks: String, col: Color, fsize: int = 24) -> Label:
-	var lbl := Label.new()
-	lbl.add_theme_font_override("font", FONT_PIXEL)
-	lbl.add_theme_font_size_override("font_size", fsize)
-	lbl.add_theme_color_override("font_color", col)
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.text = teks
-	return lbl
+	return _buat_badge_label(teks, col, fsize)
 
 func _perbarui_bar_urutan(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 	if _order_bar_hbox == null or _order_bar_panel == null:
@@ -296,14 +249,14 @@ func _perbarui_bar_urutan(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 
 	var all_ok := power_ok and gear_ok and card_ok
 	if all_ok:
-		_order_bar_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.05, 0.16, 0.10, 0.95), COLOR_GREEN, 2, 22, 10))
+		_order_bar_panel.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_PILL_GREEN, 6.0, 22, 10))
 		_order_bar_hbox.add_child(_buat_label_simbol("[OK]  SEMUA SISTEM AKTIF  -  SILAKAN LEWATI PINTU OTOMATIS", COLOR_GREEN_TEXT, 24))
 		if label_footer:
 			label_footer.text = "SEMUA SISTEM AKTIF - SILAKAN LEWATI PINTU OTOMATIS"
 		return
 
 	if _difficulty == "hard":
-		_order_bar_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.06, 0.09, 0.15, 0.95), COLOR_AMBER, 2, 20, 10))
+		_order_bar_panel.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_PILL_AMBER, 6.0, 20, 10))
 		_order_bar_hbox.add_child(_buat_label_simbol("URUTAN :", COLOR_AMBER_TEXT, 22))
 		_order_bar_hbox.add_child(_buat_chip_tahap(1, "LISTRIK", power_ok, true))
 		_order_bar_hbox.add_child(_buat_label_simbol("->", COLOR_GREEN_TEXT if power_ok else COLOR_AMBER_TEXT, 26))
@@ -313,8 +266,7 @@ func _perbarui_bar_urutan(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 		if label_footer:
 			label_footer.text = "URUTAN: 1 LISTRIK -> 2 KATROL -> 3 AKSES"
 	elif _difficulty == "medium":
-		var bar_border := COLOR_CYAN if power_ok else COLOR_AMBER
-		_order_bar_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.06, 0.09, 0.15, 0.95), bar_border, 2, 20, 10))
+		_order_bar_panel.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_PILL_CYAN if power_ok else TEX_PILL_AMBER, 6.0, 20, 10))
 		_order_bar_hbox.add_child(_buat_label_simbol("URUTAN :", COLOR_AMBER_TEXT if not power_ok else COLOR_CYAN_TEXT, 22))
 		_order_bar_hbox.add_child(_buat_chip_tahap(1, "LISTRIK", power_ok, true))
 		_order_bar_hbox.add_child(_buat_label_simbol("->", COLOR_GREEN_TEXT if power_ok else COLOR_AMBER_TEXT, 26))
@@ -324,9 +276,9 @@ func _perbarui_bar_urutan(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 		if label_footer:
 			label_footer.text = "URUTAN: 1 LISTRIK -> 3 AKSES | 2 KATROL"
 	else:
-		_order_bar_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.05, 0.09, 0.15, 0.95), Color(0.24, 0.62, 0.78, 0.9), 2, 22, 10))
+		_order_bar_panel.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_PILL_DARK, 6.0, 22, 10))
 		_order_bar_hbox.add_child(_buat_label_simbol("URUTAN :", Color(0.70, 0.86, 0.96, 1.0), 22))
-		_order_bar_hbox.add_child(_buat_chip_urutan("BEBAS", Color(0.06, 0.16, 0.24, 0.96), COLOR_CYAN, COLOR_CYAN_TEXT))
+		_order_bar_hbox.add_child(_buat_chip_urutan("BEBAS", TEX_PILL_CYAN, COLOR_CYAN_TEXT))
 		_order_bar_hbox.add_child(_buat_label_simbol("-", COLOR_LOCKED_LINE, 22))
 		_order_bar_hbox.add_child(_buat_label_simbol("Kerjakan Pintu 1, 2, dan 3 dari mana saja", Color(0.76, 0.88, 0.96, 1.0), 22))
 		if label_footer:
@@ -334,10 +286,10 @@ func _perbarui_bar_urutan(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 
 func _buat_chip_tahap(num: int, nama: String, selesai: bool, terbuka: bool) -> PanelContainer:
 	if selesai:
-		return _buat_chip_urutan("[OK] %d %s" % [num, nama], Color(0.06, 0.20, 0.12, 0.96), COLOR_GREEN, COLOR_GREEN_TEXT)
+		return _buat_chip_urutan("[OK] %d %s" % [num, nama], TEX_PILL_GREEN, COLOR_GREEN_TEXT)
 	elif terbuka:
-		return _buat_chip_urutan("%d %s" % [num, nama], Color(0.06, 0.16, 0.24, 0.96), COLOR_CYAN, COLOR_CYAN_TEXT)
-	return _buat_chip_urutan("%d %s" % [num, nama], Color(0.10, 0.11, 0.16, 0.95), COLOR_LOCKED_LINE, COLOR_LOCKED_TEXT)
+		return _buat_chip_urutan("%d %s" % [num, nama], TEX_PILL_CYAN, COLOR_CYAN_TEXT)
+	return _buat_chip_urutan("%d %s" % [num, nama], TEX_PILL_LOCKED, COLOR_LOCKED_TEXT)
 
 func _deteksi_kesulitan() -> String:
 	var mgr := ElevatorManager.get_manager(self)
@@ -427,12 +379,8 @@ func refresh_status(power_ok: bool, gear_ok: bool, card_ok: bool) -> void:
 	]
 	for i in range(_root_progress_segs.size()):
 		var seg: Panel = _root_progress_segs[i]
-		if status_arr[i]:
-			seg.add_theme_stylebox_override("panel", _buat_style_box(COLOR_GREEN, COLOR_GREEN_TEXT, 2))
-		elif ready_arr[i]:
-			seg.add_theme_stylebox_override("panel", _buat_style_box(Color(0.32, 0.14, 0.14, 0.95), COLOR_RED, 2))
-		else:
-			seg.add_theme_stylebox_override("panel", _buat_style_box(Color(0.10, 0.13, 0.20, 0.95), COLOR_LOCKED_LINE, 2))
+		var seg_tex: Texture2D = TEX_SEG_GREEN if status_arr[i] else (TEX_SEG_RED if ready_arr[i] else TEX_SEG_OFF)
+		seg.add_theme_stylebox_override("panel", _buat_sb_tex(seg_tex, 4.0))
 
 	if line_stem_root:
 		line_stem_root.color = COLOR_GREEN if all_ok else COLOR_CYAN
@@ -498,13 +446,13 @@ func _perbarui_cabang(
 
 	if num_panel and num_lbl:
 		if selesai:
-			num_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.08, 0.24, 0.14, 0.96), COLOR_GREEN, 2))
+			num_panel.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_PILL_GREEN, 6.0))
 			num_lbl.add_theme_color_override("font_color", COLOR_GREEN_TEXT)
 		elif not terbuka:
-			num_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.12, 0.13, 0.18, 0.95), COLOR_AMBER, 2))
+			num_panel.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_PILL_AMBER, 6.0))
 			num_lbl.add_theme_color_override("font_color", COLOR_AMBER_TEXT)
 		else:
-			num_panel.add_theme_stylebox_override("panel", _buat_style_box(Color(0.07, 0.16, 0.25, 0.96), COLOR_CYAN, 2))
+			num_panel.add_theme_stylebox_override("panel", _buat_sb_tex(TEX_PILL_CYAN, 6.0))
 			num_lbl.add_theme_color_override("font_color", COLOR_CYAN_TEXT)
 
 	if card_tag:
@@ -528,19 +476,16 @@ func _perbarui_cabang(
 				lbl_room.text = "Pintu 3 + Scanner"
 
 	var status_teks := "BELUM"
-	var pill_bg := Color(0.22, 0.07, 0.08, 0.94)
-	var pill_border := COLOR_RED
+	var pill_tex: Texture2D = TEX_PILL_RED
 	var pill_text_col := COLOR_RED_TEXT
 
 	if selesai:
 		status_teks = "SELESAI"
-		pill_bg = Color(0.06, 0.22, 0.12, 0.95)
-		pill_border = COLOR_GREEN
+		pill_tex = TEX_PILL_GREEN
 		pill_text_col = COLOR_GREEN_TEXT
 	elif power_err:
 		status_teks = "CEK KABEL"
-		pill_bg = Color(0.28, 0.06, 0.07, 0.96)
-		pill_border = COLOR_RED
+		pill_tex = TEX_PILL_RED
 		pill_text_col = COLOR_RED_TEXT
 	elif not terbuka:
 		if branch_id == 2:
@@ -549,22 +494,19 @@ func _perbarui_cabang(
 			status_teks = "BUTUH #1"
 		else:
 			status_teks = "BUTUH #2" if power_ok else "BUTUH #1 & #2"
-		pill_bg = Color(0.14, 0.11, 0.06, 0.95)
-		pill_border = COLOR_AMBER
+		pill_tex = TEX_PILL_AMBER
 		pill_text_col = COLOR_AMBER_TEXT
 	elif branch_id == 3 and punya_kartu:
 		status_teks = "PINDAI KARTU"
-		pill_bg = Color(0.06, 0.18, 0.26, 0.95)
-		pill_border = COLOR_CYAN
+		pill_tex = TEX_PILL_CYAN
 		pill_text_col = COLOR_CYAN_TEXT
 	elif _difficulty == "hard":
 		status_teks = "SIAP"
-		pill_bg = Color(0.06, 0.18, 0.26, 0.95)
-		pill_border = COLOR_CYAN
+		pill_tex = TEX_PILL_CYAN
 		pill_text_col = COLOR_CYAN_TEXT
 
 	if status_pill:
-		status_pill.add_theme_stylebox_override("panel", _buat_style_box(pill_bg, pill_border, 2))
+		status_pill.add_theme_stylebox_override("panel", _buat_sb_tex(pill_tex, 6.0))
 	if lbl_status:
 		lbl_status.text = status_teks
 		lbl_status.add_theme_color_override("font_color", pill_text_col)

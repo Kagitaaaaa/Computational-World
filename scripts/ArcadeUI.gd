@@ -6,9 +6,17 @@ signal algorithm_failed
 
 const TEX_MC_SHEET: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/grid/mc_mini_4arah.png")
 const TEX_ICONS_CMD: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/ui/icon_perintah_sheet.png")
-const TEX_TILE_GRID: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/grid/tile_lantai_grid.png")
 const TEX_BALOK: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/grid/balok_rintangan.png")
 const TEX_KUNCI: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/grid/kunci_goal.png")
+const TEX_BOARD_FRAME: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/ui/arcade_board_frame.png")
+const TEX_TILE_EVEN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/ui/arcade_tile_even.png")
+const TEX_TILE_ODD: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/ui/arcade_tile_odd.png")
+const TEX_SLOT_EMPTY: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/ui/arcade_slot_empty.png")
+const TEX_SLOT_STEP: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/ui/arcade_slot_step.png")
+const TEX_SLOT_TURN: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/ui/arcade_slot_turn.png")
+const TEX_SLOT_ACTIVE: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/ui/arcade_slot_active.png")
+const TEX_SCROLL_TRACK: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/ui/arcade_scroll_track.png")
+const TEX_SCROLL_GRAB: Texture2D = preload("res://assets/puzzle/puzzle_lantai_4/ui/arcade_scroll_grab.png")
 const FONT_PIXEL: FontFile = preload("res://assets/fonts/Pixeltype.ttf")
 
 const CELL_SIZE: float = 64.0
@@ -16,13 +24,6 @@ const SLOT_HEIGHT: float = 28.0
 const SLOT_GAP: float = 4.0
 
 const COLOR_CYAN := Color(0.28, 0.89, 0.94, 1.0)
-const COLOR_CYAN_SOFT := Color(0.18, 0.56, 0.68, 1.0)
-const COLOR_BG_BEZEL := Color(0.07, 0.10, 0.17, 1.0)
-const COLOR_BG_PANEL := Color(0.04, 0.07, 0.13, 1.0)
-const COLOR_BG_MAP := Color(0.03, 0.06, 0.12, 1.0)
-const COLOR_SLOT_EMPTY := Color(0.05, 0.09, 0.15, 1.0)
-const COLOR_SLOT_STEP := Color(0.07, 0.16, 0.27, 1.0)
-const COLOR_SLOT_TURN := Color(0.14, 0.12, 0.28, 1.0)
 const COLOR_STEP_ACTIVE := Color(1.0, 0.92, 0.36, 1.0)
 const COLOR_STEP_ERROR := Color(1.0, 0.36, 0.36, 1.0)
 const COLOR_STEP_SUCCESS := Color(0.32, 1.0, 0.56, 1.0)
@@ -41,6 +42,9 @@ const CMD_META: Dictionary = {
 
 const ZOOM_STEP: float = 0.18
 const MAX_ZOOM: float = 2.20
+const DIR_VEC: Dictionary = {"up": Vector2i(0, -1), "down": Vector2i(0, 1), "left": Vector2i(-1, 0), "right": Vector2i(1, 0)}
+const TURN_LEFT: Dictionary = {"up": "left", "left": "down", "down": "right", "right": "up"}
+const TURN_RIGHT: Dictionary = {"up": "right", "right": "down", "down": "left", "left": "up"}
 
 var grid_cols: int = 5
 var grid_rows: int = 5
@@ -72,38 +76,49 @@ var _zoom_scale: float = 1.0
 var _pan_offset: Vector2 = Vector2.ZERO
 var _is_dragging_map: bool = false
 
-var _viewport_box: Control = null
-var _counter_label: Label = null
-var _queue_scroll: ScrollContainer = null
-var _queue_vbox: VBoxContainer = null
-var _slot_rows: Array[Dictionary] = []
+@onready var _dim_overlay: ColorRect = $DimOverlay
+@onready var _viewport_box: Control = $DimOverlay/CenterContainer/ArcadeViewport
+@onready var _counter_label: Label = $DimOverlay/CenterContainer/ArcadeViewport/LeftQueuePanel/CounterBox/CounterLabel
+@onready var _queue_scroll: ScrollContainer = $DimOverlay/CenterContainer/ArcadeViewport/LeftQueuePanel/QueueScroll
+@onready var _queue_vbox: VBoxContainer = $DimOverlay/CenterContainer/ArcadeViewport/LeftQueuePanel/QueueScroll/QueueList
+@onready var _map_clip: Control = $DimOverlay/CenterContainer/ArcadeViewport/RightMapPanel/MapViewport
+@onready var _map_world: Control = $DimOverlay/CenterContainer/ArcadeViewport/RightMapPanel/MapViewport/MapWorld
+@onready var _btn_zoom_out: Button = $DimOverlay/CenterContainer/ArcadeViewport/RightMapPanel/ZoomBar/BtnZoomOut
+@onready var _btn_zoom_in: Button = $DimOverlay/CenterContainer/ArcadeViewport/RightMapPanel/ZoomBar/BtnZoomIn
+@onready var _btn_zoom_fit: Button = $DimOverlay/CenterContainer/ArcadeViewport/RightMapPanel/ZoomBar/BtnZoomFit
+@onready var _btn_forward: Button = $DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnForward
+@onready var _btn_backward: Button = $DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnBackward
+@onready var _btn_turn_left: Button = $DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnTurnLeft
+@onready var _btn_turn_right: Button = $DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnTurnRight
+@onready var _btn_run: Button = $DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnRun
+@onready var _btn_undo: Button = $DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnUndo
+@onready var _btn_reset: Button = $DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnReset
 
-var _map_clip: Control = null
-var _map_world: Control = null
+var _slot_rows: Array[Dictionary] = []
 var _mc_sprite: TextureRect = null
 var _ptr_sprite: TextureRect = null
 var _key_sprite: TextureRect = null
 var _tween_pan: Tween = null
 var _tween_mc: Tween = null
 
-var _btn_forward: Button = null
-var _btn_backward: Button = null
-var _btn_turn_left: Button = null
-var _btn_turn_right: Button = null
-var _btn_run: Button = null
-var _btn_undo: Button = null
-var _btn_reset: Button = null
-
 var _tex_mc_dirs: Dictionary = {}
 var _tex_ptr_dirs: Dictionary = {}
 var _tex_cmd_icons: Dictionary = {}
+var _sb_board_frame: StyleBoxTexture = null
+var _sb_slot_empty: StyleBoxTexture = null
+var _sb_slot_step: StyleBoxTexture = null
+var _sb_slot_turn: StyleBoxTexture = null
+var _sb_slot_active: StyleBoxTexture = null
+var _sb_scroll_track: StyleBoxTexture = null
+var _sb_scroll_grab: StyleBoxTexture = null
 
 func _ready() -> void:
 	add_to_group("ui_popup_interaksi")
 	layer = 40
 	visible = false
 	_siapkan_atlas_aset()
-	_bangun_ui()
+	_siapkan_styles()
+	_hubungkan_ui()
 	_bangun_slot_urutan()
 	_reset_ke_posisi_awal()
 	_gambar_ulang_grid()
@@ -130,210 +145,86 @@ func _siapkan_atlas_aset() -> void:
 		at_cmd.region = Rect2(col * 48, 0, 48, 48)
 		_tex_cmd_icons[col] = at_cmd
 
-func _buat_panel_style(bg: Color, border: Color, border_w: int = 2) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(border_w)
+func _buat_sb_tex(tex: Texture2D, m_h: float = 6.0, m_v: float = 6.0) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.texture_margin_left = m_h
+	sb.texture_margin_top = m_v
+	sb.texture_margin_right = m_h
+	sb.texture_margin_bottom = m_v
+	sb.content_margin_left = 0.0
+	sb.content_margin_top = 0.0
+	sb.content_margin_right = 0.0
+	sb.content_margin_bottom = 0.0
 	return sb
 
-func _terapkan_style_tombol(btn: Button, normal_bg: Color, hover_bg: Color, press_bg: Color, border_col: Color) -> void:
-	btn.focus_mode = Control.FOCUS_NONE
-	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	btn.add_theme_stylebox_override("normal", _buat_panel_style(normal_bg, border_col, 2))
-	btn.add_theme_stylebox_override("hover", _buat_panel_style(hover_bg, border_col.lightened(0.18), 2))
-	btn.add_theme_stylebox_override("pressed", _buat_panel_style(press_bg, border_col, 2))
-	btn.add_theme_stylebox_override("disabled", _buat_panel_style(normal_bg.darkened(0.4), border_col.darkened(0.4), 2))
-	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+func _siapkan_styles() -> void:
+	_sb_board_frame = _buat_sb_tex(TEX_BOARD_FRAME, 8.0, 8.0)
+	_sb_slot_empty = _buat_sb_tex(TEX_SLOT_EMPTY, 5.0, 5.0)
+	_sb_slot_step = _buat_sb_tex(TEX_SLOT_STEP, 5.0, 5.0)
+	_sb_slot_turn = _buat_sb_tex(TEX_SLOT_TURN, 5.0, 5.0)
+	_sb_slot_active = _buat_sb_tex(TEX_SLOT_ACTIVE, 5.0, 5.0)
+	_sb_scroll_track = _buat_sb_tex(TEX_SCROLL_TRACK, 4.0, 4.0)
+	_sb_scroll_grab = _buat_sb_tex(TEX_SCROLL_GRAB, 4.0, 4.0)
 
-func _bangun_ui() -> void:
-	for c in get_children():
-		c.queue_free()
+func _hubungkan_ui() -> void:
+	if _dim_overlay:
+		_dim_overlay.gui_input.connect(_on_dim_overlay_gui_input)
+	if _map_clip:
+		_map_clip.gui_input.connect(_on_map_gui_input)
+	if _queue_scroll:
+		var vbar := _queue_scroll.get_v_scroll_bar()
+		if vbar:
+			vbar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			vbar.add_theme_stylebox_override("scroll", _sb_scroll_track)
+			for st in ["grabber", "grabber_highlight", "grabber_pressed"]:
+				vbar.add_theme_stylebox_override(st, _sb_scroll_grab)
+	if _btn_zoom_out:
+		_btn_zoom_out.pressed.connect(func() -> void: _ubah_zoom(-ZOOM_STEP))
+	if _btn_zoom_in:
+		_btn_zoom_in.pressed.connect(func() -> void: _ubah_zoom(ZOOM_STEP))
+	if _btn_zoom_fit:
+		_btn_zoom_fit.pressed.connect(_reset_zoom_fit)
+	var cmd_btns := {
+		_btn_forward: CMD_FORWARD,
+		_btn_backward: CMD_BACKWARD,
+		_btn_turn_left: CMD_LEFT,
+		_btn_turn_right: CMD_RIGHT,
+	}
+	for btn in cmd_btns.keys():
+		if btn:
+			(btn as Button).pressed.connect(_on_arrow_pressed.bind(str(cmd_btns[btn])))
+	if _btn_run:
+		_btn_run.pressed.connect(_on_run_pressed)
+	if _btn_undo:
+		_btn_undo.pressed.connect(_on_undo_pressed)
+	if _btn_reset:
+		_btn_reset.pressed.connect(_on_reset_pressed)
 
-	var dim := ColorRect.new()
-	dim.name = "DimOverlay"
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.0, 0.0, 0.0, 0.88)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	dim.gui_input.connect(_on_dim_overlay_gui_input)
-	add_child(dim)
+func _buat_panel(parent: Node, nama: String, pos: Vector2, sz: Vector2, sb: StyleBox) -> Panel:
+	var p := Panel.new()
+	if nama != "":
+		p.name = nama
+	p.position = pos
+	p.size = sz
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	p.add_theme_stylebox_override("panel", sb)
+	parent.add_child(p)
+	return p
 
-	var center := CenterContainer.new()
-	center.name = "CenterContainer"
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_PASS
-	dim.add_child(center)
-
-	# Kanvas tanpa header judul atau tombol keluar; ditutup via Esc.
-	_viewport_box = Control.new()
-	_viewport_box.name = "ArcadeViewport"
-	_viewport_box.custom_minimum_size = Vector2(1040, 616)
-	_viewport_box.size = Vector2(1040, 616)
-	_viewport_box.mouse_filter = Control.MOUSE_FILTER_PASS
-	center.add_child(_viewport_box)
-
-	var outer_frame := Panel.new()
-	outer_frame.name = "OuterBezel"
-	outer_frame.position = Vector2(8, 8)
-	outer_frame.size = Vector2(1024, 600)
-	outer_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	outer_frame.add_theme_stylebox_override("panel", _buat_panel_style(COLOR_BG_BEZEL, COLOR_CYAN, 2))
-	_viewport_box.add_child(outer_frame)
-
-	var left_panel := Panel.new()
-	left_panel.name = "LeftQueuePanel"
-	left_panel.position = Vector2(22, 22)
-	left_panel.size = Vector2(282, 464)
-	left_panel.add_theme_stylebox_override("panel", _buat_panel_style(COLOR_BG_PANEL, COLOR_CYAN_SOFT, 2))
-	_viewport_box.add_child(left_panel)
-
-	var counter_box := Panel.new()
-	counter_box.name = "CounterBox"
-	counter_box.position = Vector2(12, 10)
-	counter_box.size = Vector2(258, 32)
-	counter_box.add_theme_stylebox_override("panel", _buat_panel_style(Color(0.06, 0.14, 0.23, 1.0), COLOR_CYAN, 2))
-	left_panel.add_child(counter_box)
-
-	_counter_label = Label.new()
-	_counter_label.name = "CounterLabel"
-	_counter_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_counter_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_counter_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_counter_label.add_theme_font_override("font", FONT_PIXEL)
-	_counter_label.add_theme_font_size_override("font_size", 26)
-	_counter_label.add_theme_color_override("font_color", COLOR_CYAN)
-	counter_box.add_child(_counter_label)
-
-	_queue_scroll = ScrollContainer.new()
-	_queue_scroll.name = "QueueScroll"
-	_queue_scroll.position = Vector2(12, 50)
-	_queue_scroll.size = Vector2(258, 404)
-	_queue_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left_panel.add_child(_queue_scroll)
-
-	_queue_vbox = VBoxContainer.new()
-	_queue_vbox.name = "QueueList"
-	_queue_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_queue_vbox.add_theme_constant_override("separation", int(SLOT_GAP))
-	_queue_scroll.add_child(_queue_vbox)
-
-	var right_frame := Panel.new()
-	right_frame.name = "RightMapPanel"
-	right_frame.position = Vector2(316, 22)
-	right_frame.size = Vector2(702, 464)
-	right_frame.add_theme_stylebox_override("panel", _buat_panel_style(COLOR_BG_MAP, COLOR_CYAN, 2))
-	_viewport_box.add_child(right_frame)
-
-	_map_clip = Control.new()
-	_map_clip.name = "MapViewport"
-	_map_clip.position = Vector2(2, 2)
-	_map_clip.size = Vector2(698, 460)
-	_map_clip.clip_contents = true
-	_map_clip.mouse_filter = Control.MOUSE_FILTER_STOP
-	_map_clip.gui_input.connect(_on_map_gui_input)
-	right_frame.add_child(_map_clip)
-
-	_map_world = Control.new()
-	_map_world.name = "MapWorld"
-	_map_world.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_map_clip.add_child(_map_world)
-
-	var zoom_row := HBoxContainer.new()
-	zoom_row.name = "ZoomBar"
-	zoom_row.position = Vector2(580, 424)
-	zoom_row.size = Vector2(110, 30)
-	zoom_row.add_theme_constant_override("separation", 4)
-	right_frame.add_child(zoom_row)
-
-	_buat_tombol_zoom(zoom_row, "BtnZoomOut", "-", func() -> void: _ubah_zoom(-ZOOM_STEP))
-	_buat_tombol_zoom(zoom_row, "BtnZoomIn", "+", func() -> void: _ubah_zoom(ZOOM_STEP))
-	_buat_tombol_zoom(zoom_row, "BtnZoomFit", "1:1", _reset_zoom_fit)
-
-	var bottom_panel := Panel.new()
-	bottom_panel.name = "BottomInputPanel"
-	bottom_panel.position = Vector2(22, 498)
-	bottom_panel.size = Vector2(996, 100)
-	bottom_panel.add_theme_stylebox_override("panel", _buat_panel_style(Color(0.05, 0.09, 0.15, 1.0), COLOR_CYAN, 2))
-	_viewport_box.add_child(bottom_panel)
-
-	_btn_forward = _buat_tombol_perintah(bottom_panel, "BtnForward", Vector2(14, 10), CMD_FORWARD, Color(0.09, 0.30, 0.45), Color(0.14, 0.42, 0.62), Color(0.28, 0.89, 0.94))
-	_btn_backward = _buat_tombol_perintah(bottom_panel, "BtnBackward", Vector2(174, 10), CMD_BACKWARD, Color(0.09, 0.30, 0.45), Color(0.14, 0.42, 0.62), Color(0.28, 0.89, 0.94))
-	_btn_turn_left = _buat_tombol_perintah(bottom_panel, "BtnTurnLeft", Vector2(334, 10), CMD_LEFT, Color(0.21, 0.19, 0.43), Color(0.30, 0.27, 0.58), Color(0.61, 0.57, 1.0))
-	_btn_turn_right = _buat_tombol_perintah(bottom_panel, "BtnTurnRight", Vector2(494, 10), CMD_RIGHT, Color(0.21, 0.19, 0.43), Color(0.30, 0.27, 0.58), Color(0.61, 0.57, 1.0))
-
-	var div := ColorRect.new()
-	div.position = Vector2(658, 12)
-	div.size = Vector2(3, 76)
-	div.color = Color(0.18, 0.37, 0.50, 1.0)
-	div.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom_panel.add_child(div)
-
-	_btn_run = _buat_tombol_aksi(bottom_panel, "BtnRun", "> RUN", Vector2(676, 10), Vector2(306, 36), Color(0.08, 0.56, 0.34), Color(0.12, 0.68, 0.42), Color(0.38, 1.0, 0.66), _on_run_pressed)
-	_btn_undo = _buat_tombol_aksi(bottom_panel, "BtnUndo", "<- UNDO", Vector2(676, 53), Vector2(148, 37), Color(0.10, 0.37, 0.74), Color(0.15, 0.47, 0.86), Color(0.43, 0.73, 1.0), _on_undo_pressed)
-	_btn_reset = _buat_tombol_aksi(bottom_panel, "BtnReset", "O RESET", Vector2(834, 53), Vector2(148, 37), Color(0.72, 0.42, 0.07), Color(0.84, 0.52, 0.12), Color(1.0, 0.78, 0.34), _on_reset_pressed)
-
-func _buat_tombol_zoom(parent: HBoxContainer, nama: String, teks: String, cb: Callable) -> void:
-	var btn := Button.new()
-	btn.name = nama
-	btn.text = teks
-	btn.custom_minimum_size = Vector2(34, 30)
-	btn.add_theme_font_override("font", FONT_PIXEL)
-	btn.add_theme_font_size_override("font_size", 20)
-	btn.add_theme_color_override("font_color", Color(0.86, 0.97, 1.0))
-	_terapkan_style_tombol(btn, Color(0.06, 0.14, 0.23, 0.92), Color(0.12, 0.26, 0.40, 0.95), Color(0.04, 0.10, 0.18, 0.95), COLOR_CYAN_SOFT)
-	btn.pressed.connect(cb)
-	parent.add_child(btn)
-
-func _buat_tombol_perintah(parent: Control, nama: String, pos: Vector2, cmd: String, bg_norm: Color, bg_hov: Color, border_col: Color) -> Button:
-	var meta: Dictionary = CMD_META.get(cmd, {})
-	var btn := Button.new()
-	btn.name = nama
-	btn.position = pos
-	btn.size = Vector2(148, 80)
-	_terapkan_style_tombol(btn, bg_norm, bg_hov, bg_norm.darkened(0.25), border_col)
-	btn.pressed.connect(_on_arrow_pressed.bind(cmd))
-	parent.add_child(btn)
-
-	var vbox := VBoxContainer.new()
-	vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 4)
-	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn.add_child(vbox)
-
-	var ic := TextureRect.new()
-	ic.texture = _tex_cmd_icons.get(int(meta.get("icon_col", 0)), null) as Texture2D
-	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	ic.custom_minimum_size = Vector2(30, 30)
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vbox.add_child(ic)
-
-	var lbl := Label.new()
-	lbl.text = str(meta.get("label", cmd))
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_override("font", FONT_PIXEL)
-	lbl.add_theme_font_size_override("font_size", 24)
-	lbl.add_theme_color_override("font_color", Color.WHITE)
-	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vbox.add_child(lbl)
-	return btn
-
-func _buat_tombol_aksi(parent: Control, nama: String, teks: String, pos: Vector2, sz: Vector2, bg_norm: Color, bg_hov: Color, border_col: Color, cb: Callable) -> Button:
-	var btn := Button.new()
-	btn.name = nama
-	btn.text = teks
-	btn.position = pos
-	btn.size = sz
-	btn.add_theme_font_override("font", FONT_PIXEL)
-	btn.add_theme_font_size_override("font_size", 26)
-	btn.add_theme_color_override("font_color", Color.WHITE)
-	_terapkan_style_tombol(btn, bg_norm, bg_hov, bg_norm.darkened(0.25), border_col)
-	btn.pressed.connect(cb)
-	parent.add_child(btn)
-	return btn
+func _buat_sprite_grid(parent: Node, nama: String, tex: Texture2D, pos: Vector2, sz: Vector2, stretch: TextureRect.StretchMode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED) -> TextureRect:
+	var tex_rect := TextureRect.new()
+	if nama != "":
+		tex_rect.name = nama
+	tex_rect.texture = tex
+	tex_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex_rect.stretch_mode = stretch
+	tex_rect.position = pos
+	tex_rect.size = sz
+	tex_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(tex_rect)
+	return tex_rect
 
 func _bangun_slot_urutan() -> void:
 	if _queue_vbox == null:
@@ -347,7 +238,8 @@ func _bangun_slot_urutan() -> void:
 		row.name = "Slot_%02d" % (i + 1)
 		row.custom_minimum_size = Vector2(246, SLOT_HEIGHT)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_theme_stylebox_override("panel", _buat_panel_style(COLOR_SLOT_EMPTY, Color(0.13, 0.23, 0.34, 1.0), 1))
+		row.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		row.add_theme_stylebox_override("panel", _sb_slot_empty)
 		_queue_vbox.add_child(row)
 
 		var margin := MarginContainer.new()
@@ -502,66 +394,23 @@ func _gambar_ulang_grid() -> void:
 	var bsize: Vector2 = _board_pixel_size()
 	_map_world.size = bsize
 
-	var board_frame := Panel.new()
-	board_frame.name = "BoardFrame"
-	board_frame.position = Vector2(-4.0, -4.0)
-	board_frame.size = bsize + Vector2(8.0, 8.0)
+	var board_frame := _buat_panel(_map_world, "BoardFrame", Vector2(-4.0, -4.0), bsize + Vector2(8.0, 8.0), _sb_board_frame)
 	board_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	board_frame.add_theme_stylebox_override("panel", _buat_panel_style(Color(0.04, 0.09, 0.17, 1.0), COLOR_CYAN, 2))
-	_map_world.add_child(board_frame)
 
 	for r in range(grid_rows):
 		for col in range(grid_cols):
-			var tile := Panel.new()
-			tile.position = Vector2(float(col) * CELL_SIZE, float(r) * CELL_SIZE)
-			tile.size = Vector2(CELL_SIZE, CELL_SIZE)
-			tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var col_bg := Color(0.06, 0.17, 0.28, 1.0) if (r + col) % 2 == 0 else Color(0.05, 0.14, 0.24, 1.0)
-			tile.add_theme_stylebox_override("panel", _buat_panel_style(col_bg, Color(0.18, 0.50, 0.66, 1.0), 1))
-			_map_world.add_child(tile)
+			var tile_tex: Texture2D = TEX_TILE_EVEN if (r + col) % 2 == 0 else TEX_TILE_ODD
+			_buat_sprite_grid(_map_world, "", tile_tex, Vector2(float(col) * CELL_SIZE, float(r) * CELL_SIZE), Vector2(CELL_SIZE, CELL_SIZE), TextureRect.STRETCH_SCALE)
 
 	for obs in obstacles:
-		var r := _cell_rect(obs)
-		var blk := TextureRect.new()
-		blk.texture = TEX_BALOK
-		blk.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		blk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		blk.stretch_mode = TextureRect.STRETCH_SCALE
-		blk.position = r.position + Vector2(3.0, 3.0)
-		blk.size = Vector2(CELL_SIZE - 6.0, CELL_SIZE - 6.0)
-		blk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_map_world.add_child(blk)
+		_buat_sprite_grid(_map_world, "", TEX_BALOK, _cell_rect(obs).position + Vector2(3.0, 3.0), Vector2(CELL_SIZE - 6.0, CELL_SIZE - 6.0), TextureRect.STRETCH_SCALE)
 
 	var gr := _cell_rect(goal_pos)
-	_key_sprite = TextureRect.new()
-	_key_sprite.name = "GoalKey"
-	_key_sprite.texture = TEX_KUNCI
-	_key_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_key_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_key_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_key_sprite.size = Vector2(CELL_SIZE - 10.0, CELL_SIZE - 10.0)
-	_key_sprite.position = gr.position + Vector2(5.0, 5.0)
+	_key_sprite = _buat_sprite_grid(_map_world, "GoalKey", TEX_KUNCI, gr.position + Vector2(5.0, 5.0), Vector2(CELL_SIZE - 10.0, CELL_SIZE - 10.0))
 	_key_sprite.pivot_offset = _key_sprite.size * 0.5
-	_key_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_map_world.add_child(_key_sprite)
 
-	_mc_sprite = TextureRect.new()
-	_mc_sprite.name = "MiniMC"
-	_mc_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_mc_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_mc_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_mc_sprite.size = Vector2(50.0, 59.0)
-	_mc_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_map_world.add_child(_mc_sprite)
-
-	_ptr_sprite = TextureRect.new()
-	_ptr_sprite.name = "DirPointer"
-	_ptr_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_ptr_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_ptr_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_ptr_sprite.size = Vector2(28.0, 18.0)
-	_ptr_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_map_world.add_child(_ptr_sprite)
+	_mc_sprite = _buat_sprite_grid(_map_world, "MiniMC", null, Vector2.ZERO, Vector2(50.0, 59.0))
+	_ptr_sprite = _buat_sprite_grid(_map_world, "DirPointer", null, Vector2.ZERO, Vector2(28.0, 18.0))
 
 	_perbarui_posisi_visual_mc(false)
 
@@ -705,9 +554,8 @@ func _perbarui_tampilan_terminal() -> void:
 			var is_active: bool = (_is_running and i == _active_line_idx)
 			var is_turn: bool = bool(meta.get("is_turn", false))
 
-			var bg_col: Color = Color(0.28, 0.24, 0.07, 1.0) if is_active else (COLOR_SLOT_TURN if is_turn else COLOR_SLOT_STEP)
-			var bdr_col: Color = COLOR_STEP_ACTIVE if is_active else (Color(0.61, 0.57, 1.0, 1.0) if is_turn else COLOR_CYAN)
-			panel.add_theme_stylebox_override("panel", _buat_panel_style(bg_col, bdr_col, 2 if is_active else 1))
+			var sb_slot: StyleBoxTexture = _sb_slot_active if is_active else (_sb_slot_turn if is_turn else _sb_slot_step)
+			panel.add_theme_stylebox_override("panel", sb_slot)
 
 			lbl_num.add_theme_color_override("font_color", COLOR_STEP_ACTIVE if is_active else Color(0.70, 0.88, 0.96, 1.0))
 			ic.visible = true
@@ -715,7 +563,7 @@ func _perbarui_tampilan_terminal() -> void:
 			lbl_cmd.text = str(meta.get("label", cmd))
 			lbl_cmd.add_theme_color_override("font_color", COLOR_STEP_ACTIVE if is_active else Color.WHITE)
 		else:
-			panel.add_theme_stylebox_override("panel", _buat_panel_style(COLOR_SLOT_EMPTY, Color(0.13, 0.23, 0.34, 1.0), 1))
+			panel.add_theme_stylebox_override("panel", _sb_slot_empty)
 			lbl_num.add_theme_color_override("font_color", Color(0.32, 0.46, 0.60, 1.0))
 			ic.visible = false
 			lbl_cmd.text = ""
@@ -752,62 +600,35 @@ func _on_arrow_pressed(cmd: String) -> void:
 	command_queue.append(cmd)
 	_perbarui_tampilan_terminal()
 
+func _segar_urutan_reset() -> void:
+	_counter_override_text = ""
+	_reset_ke_posisi_awal()
+	_perbarui_posisi_visual_mc(false)
+	_perbarui_tampilan_terminal()
+
 func _on_undo_pressed() -> void:
 	if _is_running or _is_solved:
 		return
 	Global.mainkan_sfx_id("arcade_undo", -2.0)
-	_counter_override_text = ""
 	if not command_queue.is_empty():
 		command_queue.pop_back()
-	_reset_ke_posisi_awal()
-	_perbarui_posisi_visual_mc(false)
-	_perbarui_tampilan_terminal()
+	_segar_urutan_reset()
 
 func _on_reset_pressed() -> void:
 	if _is_running or _is_solved:
 		return
 	Global.mainkan_sfx_id("arcade_undo", -2.0)
-	_counter_override_text = ""
 	command_queue.clear()
-	_reset_ke_posisi_awal()
-	_perbarui_posisi_visual_mc(false)
-	_perbarui_tampilan_terminal()
+	_segar_urutan_reset()
 
 func _vektor_arah(arah: String) -> Vector2i:
-	match arah:
-		"up":
-			return Vector2i(0, -1)
-		"down":
-			return Vector2i(0, 1)
-		"left":
-			return Vector2i(-1, 0)
-		"right":
-			return Vector2i(1, 0)
-	return Vector2i(1, 0)
+	return DIR_VEC.get(arah, Vector2i(1, 0)) as Vector2i
 
 func _putar_kiri(arah: String) -> String:
-	match arah:
-		"up":
-			return "left"
-		"left":
-			return "down"
-		"down":
-			return "right"
-		"right":
-			return "up"
-	return "up"
+	return str(TURN_LEFT.get(arah, "up"))
 
 func _putar_kanan(arah: String) -> String:
-	match arah:
-		"up":
-			return "right"
-		"right":
-			return "down"
-		"down":
-			return "left"
-		"left":
-			return "up"
-	return "down"
+	return str(TURN_RIGHT.get(arah, "down"))
 
 func _apakah_sel_valid(cell: Vector2i) -> bool:
 	if cell.x < 0 or cell.x >= grid_cols or cell.y < 0 or cell.y >= grid_rows:
@@ -837,13 +658,13 @@ func _on_run_pressed() -> void:
 	_perbarui_tampilan_terminal()
 
 	await get_tree().create_timer(0.20).timeout
-	if not _is_open or _ui_session_id != my_session:
+	if not is_inside_tree() or not _is_open or _ui_session_id != my_session:
 		ScoreManager.set_jeda_cutscene(false)
 		return
 
 	var gagal := false
 	for i in range(command_queue.size()):
-		if not _is_open or _ui_session_id != my_session:
+		if not is_inside_tree() or not _is_open or _ui_session_id != my_session:
 			ScoreManager.set_jeda_cutscene(false)
 			return
 		_active_line_idx = i
@@ -876,13 +697,13 @@ func _on_run_pressed() -> void:
 			_perbarui_posisi_visual_mc(true, 0.24)
 			await get_tree().create_timer(0.30).timeout
 
-		if not _is_open or _ui_session_id != my_session:
+		if not is_inside_tree() or not _is_open or _ui_session_id != my_session:
 			ScoreManager.set_jeda_cutscene(false)
 			return
 		if current_pos == goal_pos:
 			break
 
-	if not _is_open or _ui_session_id != my_session:
+	if not is_inside_tree() or not _is_open or _ui_session_id != my_session:
 		ScoreManager.set_jeda_cutscene(false)
 		return
 
@@ -899,7 +720,7 @@ func _on_run_pressed() -> void:
 			tw.tween_property(_key_sprite, "modulate:a", 0.0, 0.22)
 		algorithm_solved.emit()
 		await get_tree().create_timer(0.95).timeout
-		if _is_open and _ui_session_id == my_session:
+		if is_inside_tree() and _is_open and _ui_session_id == my_session:
 			close_ui()
 	else:
 		_is_running = false
@@ -911,7 +732,7 @@ func _on_run_pressed() -> void:
 			Global.mainkan_sfx_id("answer_wrong", -1.0)
 		algorithm_failed.emit()
 		await get_tree().create_timer(0.70).timeout
-		if _ui_session_id != my_session:
+		if not is_inside_tree() or _ui_session_id != my_session:
 			return
 		ScoreManager.set_jeda_cutscene(false)
 		if _is_open and not _is_running and _ui_session_id == my_session:
@@ -1058,6 +879,25 @@ func _cari_jalur_terpendek(awal_pos: Vector2i, awal_dir: String) -> Array[String
 	hasil.reverse()
 	return hasil
 
+func _simulasikan_antrean(cmds: Array[String]) -> Dictionary:
+	var sim_pos: Vector2i = start_pos
+	var sim_dir: String = start_dir
+	for i in range(cmds.size()):
+		var cmd: String = cmds[i]
+		if cmd == CMD_LEFT:
+			sim_dir = _putar_kiri(sim_dir)
+		elif cmd == CMD_RIGHT:
+			sim_dir = _putar_kanan(sim_dir)
+		elif cmd == CMD_FORWARD or cmd == CMD_BACKWARD:
+			var step_vec := _vektor_arah(sim_dir) * (-1 if cmd == CMD_BACKWARD else 1)
+			var next_pos := sim_pos + step_vec
+			if not _apakah_sel_valid(next_pos):
+				return {"pos": sim_pos, "dir": sim_dir, "idx_tabrak": i, "sampai_goal": false}
+			sim_pos = next_pos
+		if sim_pos == goal_pos:
+			return {"pos": sim_pos, "dir": sim_dir, "idx_tabrak": -1, "sampai_goal": true}
+	return {"pos": sim_pos, "dir": sim_dir, "idx_tabrak": -1, "sampai_goal": false}
+
 func dapatkan_hint_spesifik() -> String:
 	if _is_solved:
 		return "Simulasi arcade sudah berhasil! Tutup layar ini lalu bicara dengan petugas keamanan di sebelah kanan."
@@ -1072,75 +912,36 @@ func dapatkan_hint_spesifik() -> String:
 
 	if command_queue.is_empty():
 		var cuplikan: String = _format_ringkas_perintah(jalur_awal, jumlah_awal_tampil)
-		return "Rute terpendek butuh [color=#ffff77]%d langkah[/color] (batas %d). Awali dengan: [color=#ffff77]%s[/color], lalu lanjutkan menuju Kunci Emas!" % [
-			jalur_awal.size(),
-			max_steps,
-			cuplikan
-		]
+		return "Rute terpendek butuh [color=#ffff77]%d langkah[/color] (batas %d). Awali dengan: [color=#ffff77]%s[/color], lalu lanjutkan menuju Kunci Emas!" % [jalur_awal.size(), max_steps, cuplikan]
 
-	var sim_pos: Vector2i = start_pos
-	var sim_dir: String = start_dir
-	var idx_tabrak: int = -1
-	var sampai_goal: bool = false
-	for i in range(command_queue.size()):
-		var cmd: String = command_queue[i]
-		if cmd == CMD_LEFT:
-			sim_dir = _putar_kiri(sim_dir)
-		elif cmd == CMD_RIGHT:
-			sim_dir = _putar_kanan(sim_dir)
-		elif cmd == CMD_FORWARD or cmd == CMD_BACKWARD:
-			var step_vec := _vektor_arah(sim_dir)
-			if cmd == CMD_BACKWARD:
-				step_vec = -step_vec
-			var next_pos := sim_pos + step_vec
-			if not _apakah_sel_valid(next_pos):
-				idx_tabrak = i
-				break
-			sim_pos = next_pos
-		if sim_pos == goal_pos:
-			sampai_goal = true
-			break
-
-	if sampai_goal:
+	var sim: Dictionary = _simulasikan_antrean(command_queue)
+	if bool(sim["sampai_goal"]):
 		return "Urutan %d langkahmu sudah tepat mencapai Kunci Emas! Langsung tekan tombol [color=#ffff77]> RUN[/color]!" % command_queue.size()
+
+	var sim_pos: Vector2i = sim["pos"]
+	var sim_dir: String = str(sim["dir"])
+	var idx_tabrak: int = int(sim["idx_tabrak"])
 
 	if idx_tabrak >= 0:
 		var cmd_salah: String = _nama_singkat_cmd(command_queue[idx_tabrak])
 		var jalur_perbaikan: Array[String] = _cari_jalur_terpendek(sim_pos, sim_dir)
 		if not jalur_perbaikan.is_empty() and idx_tabrak + jalur_perbaikan.size() <= max_steps:
 			var ambil_b: int = clampi(int(ceil(float(jalur_perbaikan.size()) * 0.6)), 2, 5)
-			var teks_b: String = _format_ringkas_perintah(jalur_perbaikan, ambil_b)
 			return "Langkah ke-%d ([color=#ff6666]%s[/color]) menabrak rintangan! Hapus sampai langkah ke-%d, lalu lanjutkan: [color=#ffff77]%s[/color] (sisa %d langkah)." % [
-				idx_tabrak + 1,
-				cmd_salah,
-				idx_tabrak,
-				teks_b,
-				jalur_perbaikan.size()
+				idx_tabrak + 1, cmd_salah, idx_tabrak, _format_ringkas_perintah(jalur_perbaikan, ambil_b), jalur_perbaikan.size()
 			]
-		var cuplikan_reset: String = _format_ringkas_perintah(jalur_awal, jumlah_awal_tampil)
 		return "Langkah ke-%d ([color=#ff6666]%s[/color]) menabrak dan rutenya terlalu panjang. Tekan RESET lalu mulai dengan: [color=#ffff77]%s[/color] (optimal %d langkah)." % [
-			idx_tabrak + 1,
-			cmd_salah,
-			cuplikan_reset,
-			jalur_awal.size()
+			idx_tabrak + 1, cmd_salah, _format_ringkas_perintah(jalur_awal, jumlah_awal_tampil), jalur_awal.size()
 		]
 
 	var jalur_lanjut: Array[String] = _cari_jalur_terpendek(sim_pos, sim_dir)
 	var sisa_slot: int = max_steps - command_queue.size()
 	if not jalur_lanjut.is_empty() and jalur_lanjut.size() <= sisa_slot:
 		var ambil_c: int = clampi(int(ceil(float(jalur_lanjut.size()) * 0.6)), 2, 5)
-		var teks_c: String = _format_ringkas_perintah(jalur_lanjut, ambil_c)
 		return "Urutan %d langkahmu aman! Dari posisi sekarang, lanjutkan: [color=#ffff77]%s[/color] (butuh %d langkah lagi dari %d slot tersisa)." % [
-			command_queue.size(),
-			teks_c,
-			jalur_lanjut.size(),
-			sisa_slot
+			command_queue.size(), _format_ringkas_perintah(jalur_lanjut, ambil_c), jalur_lanjut.size(), sisa_slot
 		]
 
-	var cuplikan_ulang: String = _format_ringkas_perintah(jalur_awal, jumlah_awal_tampil)
 	return "Urutan %d langkahmu terlalu jauh untuk batas %d slot. Tekan RESET lalu mulai dengan: [color=#ffff77]%s[/color] (rute terpendek %d langkah)." % [
-		command_queue.size(),
-		max_steps,
-		cuplikan_ulang,
-		jalur_awal.size()
+		command_queue.size(), max_steps, _format_ringkas_perintah(jalur_awal, jumlah_awal_tampil), jalur_awal.size()
 	]

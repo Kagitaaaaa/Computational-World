@@ -46,18 +46,20 @@ func _ready() -> void:
 	_terapkan_shader_blur_pada_teks()
 	_jalankan_prolog()
 
+func _set_dialogue_terjeda(terjeda: bool) -> void:
+	var db := Global.dapatkan_dialogue_box()
+	if db and db.has_method("set_input_terjeda"):
+		db.set_input_terjeda(terjeda)
+
 func _exit_tree() -> void:
 	Global.hapus_handler_skip_khusus(_on_btn_skip_pressed)
 	if get_tree() and get_tree().paused:
 		get_tree().paused = false
-	var db := Global.dapatkan_dialogue_box()
-	if db and db.has_method("set_input_terjeda"):
-		db.set_input_terjeda(false)
+	_set_dialogue_terjeda(false)
 	Global.sedang_cutscene = false
 	ScoreManager.set_jeda_cutscene(false)
 
 func _siapkan_skip_ui() -> void:
-	# Gunakan bar kontrol global (2X / AUTO / SKIP) di DialogueBox agar tidak dobel tombol skip.
 	if btn_skip:
 		btn_skip.visible = false
 	Global.daftar_handler_skip_khusus(_on_btn_skip_pressed)
@@ -103,11 +105,7 @@ func _on_btn_skip_pressed() -> void:
 		return
 	_konfirmasi_terbuka = true
 	Global.mainkan_ui_sfx("ui_open", -2.0)
-
-	var db := Global.dapatkan_dialogue_box()
-	if db and db.has_method("set_input_terjeda"):
-		db.set_input_terjeda(true)
-
+	_set_dialogue_terjeda(true)
 	get_tree().paused = true
 	if btn_skip:
 		btn_skip.visible = false
@@ -150,9 +148,7 @@ func _tutup_konfirmasi_skip() -> void:
 			return
 		popup_konfirmasi_skip.visible = false
 		get_tree().paused = false
-		var db := Global.dapatkan_dialogue_box()
-		if db and db.has_method("set_input_terjeda"):
-			db.set_input_terjeda(false)
+		_set_dialogue_terjeda(false)
 	)
 
 func _konfirmasi_skip_ya() -> void:
@@ -258,29 +254,29 @@ func _sembunyikan_teks_samar() -> void:
 	if blurry_container:
 		blurry_container.visible = false
 
+func _baris_prolog(speaker: String, teks: String, partner: String = "", show_portraits: bool = true) -> bool:
+	await Global.jalankan_dialog_baris(speaker, teks, partner, show_portraits)
+	return is_inside_tree() and not _prolog_dilewati
+
 func _jalankan_prolog() -> void:
 	await get_tree().create_timer(0.5, false).timeout
 	if not is_inside_tree() or _prolog_dilewati:
 		return
 
 	_tampilkan_teks_samar("Saaa... yaaang... baa... nguuun...")
-	await Global.jalankan_dialog_baris("Mamah (???)", "Saaa... yaaang... baa... nguuun...", "", false)
-	if not is_inside_tree() or _prolog_dilewati:
+	if not await _baris_prolog("Mamah (???)", "Saaa... yaaang... baa... nguuun...", "", false):
 		return
 
 	_sembunyikan_teks_samar()
-	await Global.jalankan_dialog_baris("MC", "Mmmm....", "", false)
-	if not is_inside_tree() or _prolog_dilewati:
+	if not await _baris_prolog("MC", "Mmmm....", "", false):
 		return
 
 	_tampilkan_teks_samar("Banguuun... sudah jam berapa iniii...")
-	await Global.jalankan_dialog_baris("Mamah", "Banguuun... sudah jam berapa iniii...", "", false)
-	if not is_inside_tree() or _prolog_dilewati:
+	if not await _baris_prolog("Mamah", "Banguuun... sudah jam berapa iniii...", "", false):
 		return
 
 	_sembunyikan_teks_samar()
-	await Global.jalankan_dialog_baris("MC", "Hmmm... lima menit lagi, Mah...", "", false)
-	if not is_inside_tree() or _prolog_dilewati:
+	if not await _baris_prolog("MC", "Hmmm... lima menit lagi, Mah...", "", false):
 		return
 
 	await get_tree().create_timer(0.25, false).timeout
@@ -304,16 +300,14 @@ func _jalankan_prolog() -> void:
 		tw_fl.tween_callback(func(): flash_rect.visible = false)
 
 	_mulai_screen_shake(0.65, 20.0)
-	await Global.jalankan_dialog_baris("Mamah", "BANGUN!! NANTI KAMU TELAT IKUT TES!!", "", false)
-	if not is_inside_tree() or _prolog_dilewati:
+	if not await _baris_prolog("Mamah", "BANGUN!! NANTI KAMU TELAT IKUT TES!!", "", false):
 		return
 
 	if jumpscare_container:
 		jumpscare_container.visible = false
 
 	_mulai_screen_shake(0.25, 8.0)
-	await Global.jalankan_dialog_baris("MC", "Hah?! Astaga!!")
-	if not is_inside_tree() or _prolog_dilewati:
+	if not await _baris_prolog("MC", "Hah?! Astaga!!"):
 		return
 
 	Global.mainkan_bgm()
@@ -321,25 +315,18 @@ func _jalankan_prolog() -> void:
 	if not is_inside_tree() or _prolog_dilewati:
 		return
 
-	await Global.jalankan_dialog_baris("MC (Dalam Hati)", "(Hari ini aku genap berusia 18 tahun.)")
-	if not is_inside_tree() or _prolog_dilewati:
-		return
-	await Global.jalankan_dialog_baris("MC (Dalam Hati)", "(Di dunia ini, setiap warga yang menginjak usia 18 tahun wajib mengikuti Tes Penentuan di gedung pusat.)")
-	if not is_inside_tree() or _prolog_dilewati:
-		return
-	await Global.jalankan_dialog_baris("MC (Dalam Hati)", "(Tes ini menguji bagaimana cara kita berpikir dan menyelesaikan berbagai rintangan...)")
-	if not is_inside_tree() or _prolog_dilewati:
-		return
-	await Global.jalankan_dialog_baris("MC (Dalam Hati)", "(Dari hasil tes hari inilah, jalur karier dan masa depanku akan ditentukan!)")
-	if not is_inside_tree() or _prolog_dilewati:
-		return
+	for batin in [
+		"(Hari ini aku genap berusia 18 tahun.)",
+		"(Di dunia ini, setiap warga yang menginjak usia 18 tahun wajib mengikuti Tes Penentuan di gedung pusat.)",
+		"(Tes ini menguji bagaimana cara kita berpikir dan menyelesaikan berbagai rintangan...)",
+		"(Dari hasil tes hari inilah, jalur karier dan masa depanku akan ditentukan!)",
+	]:
+		if not await _baris_prolog("MC (Dalam Hati)", batin):
+			return
 
-	await Global.jalankan_dialog_baris("MC", "Mah, aku berangkat dulu ya! Doain lancar!")
-	if not is_inside_tree() or _prolog_dilewati:
+	if not await _baris_prolog("MC", "Mah, aku berangkat dulu ya! Doain lancar!"):
 		return
-
-	await Global.jalankan_dialog_baris("Mamah", "Iya, hati-hati di jalan ya! Jangan sampai salah masuk ruangan!", "mc")
-	if not is_inside_tree() or _prolog_dilewati:
+	if not await _baris_prolog("Mamah", "Iya, hati-hati di jalan ya! Jangan sampai salah masuk ruangan!", "mc"):
 		return
 
 	_sedang_transisi_lobby = true

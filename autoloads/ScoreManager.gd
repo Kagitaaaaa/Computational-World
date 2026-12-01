@@ -118,14 +118,17 @@ func _ready() -> void:
 	_bersihkan_arsip_sertifikat_lama()
 	muat_sertifikat_terakhir()
 
+func _cfg_kesulitan(kesulitan: String = "") -> Dictionary:
+	var key := kesulitan if kesulitan != "" else kesulitan_aktif
+	return KONFIG_KESULITAN.get(key, KONFIG_KESULITAN["easy"]) as Dictionary
+
+func _hapus_daftar_file(paths: Array[String]) -> void:
+	for p in paths:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
 func _bersihkan_arsip_sertifikat_lama() -> void:
-	for path_lama in [
-		PATH_SERTIFIKAT_LEGACY,
-		PATH_SERTIFIKAT_LEGACY + ".bak",
-		PATH_SERTIFIKAT_LEGACY + ".tmp",
-	]:
-		if FileAccess.file_exists(path_lama):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(path_lama))
+	_hapus_daftar_file([PATH_SERTIFIKAT_LEGACY, PATH_SERTIFIKAT_LEGACY + ".bak", PATH_SERTIFIKAT_LEGACY + ".tmp"])
 
 func _process(delta: float) -> void:
 	if get_tree().paused or not timer_aktif or timer_menunggu_interaksi or timer_dijeda_transisi or timer_dijeda_cutscene:
@@ -136,17 +139,11 @@ func _process(delta: float) -> void:
 
 	if cetak_debug_tiap_detik and OS.is_debug_build() and _akumulator_debug >= 1.0:
 		_akumulator_debug -= 1.0
-		var cfg: Dictionary = KONFIG_KESULITAN.get(kesulitan_aktif, KONFIG_KESULITAN["easy"])
+		var cfg := _cfg_kesulitan()
 		print("[DEBUG WAKTU & SKOR] Stage: %s (%s) | Waktu: %d dtk (Penalti Waktu: -%d/%d) | Skor: %d/%d Poin | Salah: %dx, Clue: %dx" % [
-			cabang_aktif.to_upper(),
-			kesulitan_aktif.to_upper(),
-			int(waktu_berjalan),
-			hitung_total_penalti_waktu(),
-			int(cfg.get("maks_penalti_waktu", 0)),
-			hitung_skor_saat_ini(),
-			int(cfg.get("poin_maksimal", 20)),
-			jumlah_salah,
-			jumlah_clue
+			cabang_aktif.to_upper(), kesulitan_aktif.to_upper(), int(waktu_berjalan),
+			hitung_total_penalti_waktu(), int(cfg.get("maks_penalti_waktu", 0)),
+			hitung_skor_saat_ini(), int(cfg.get("poin_maksimal", 20)), jumlah_salah, jumlah_clue
 		])
 
 func set_jeda_transisi(dijeda: bool) -> void:
@@ -367,7 +364,7 @@ func reset_hint_terbuka() -> void:
 func selesaikan_stage() -> int:
 	timer_aktif = false
 	timer_menunggu_interaksi = false
-	var cfg: Dictionary = KONFIG_KESULITAN.get(kesulitan_aktif, KONFIG_KESULITAN["easy"])
+	var cfg := _cfg_kesulitan()
 	var skor_akhir: int = hitung_skor_saat_ini()
 	var poin_maks_stage: int = int(cfg["poin_maksimal"])
 
@@ -376,27 +373,17 @@ func selesaikan_stage() -> int:
 		poin_maks_terkumpul_ct[cabang_aktif] = mini(POIN_MAKS_CABANG_CT, int(poin_maks_terkumpul_ct[cabang_aktif]) + poin_maks_stage)
 		persentase_ct[cabang_aktif] = float(skor_ct[cabang_aktif])
 
-	var detik_akhir: int = int(floor(waktu_berjalan))
-	var unit_efektif: int = hitung_detik_efektif_penalti()
-	var total_penalti_waktu: int = hitung_total_penalti_waktu()
-
 	print("==========================================================")
 	print("[DEBUG SKOR] STAGE SELESAI: %s - %s" % [cabang_aktif.to_upper(), kesulitan_aktif.to_upper()])
 	print("  - Poin Dasar (Maks)    : %d Poin" % poin_maks_stage)
 	print("  - Waktu Total          : %d detik (Unit Penalti: %d -> -%d Poin, Cap: -%d)" % [
-		detik_akhir,
-		unit_efektif,
-		total_penalti_waktu,
-		int(cfg.get("maks_penalti_waktu", 0))
+		int(floor(waktu_berjalan)), hitung_detik_efektif_penalti(),
+		hitung_total_penalti_waktu(), int(cfg.get("maks_penalti_waktu", 0))
 	])
 	print("  - Jumlah Salah         : %dx (Penalti Salah: -%d Poin)" % [jumlah_salah, penalti_salah_terkumpul])
 	print("  - Penggunaan Clue      : %dx (Penalti Clue: -%d Poin)" % [jumlah_clue, penalti_clue_terkumpul])
 	print("  - SKOR STAGE INI       : +%d / %d Poin" % [skor_akhir, poin_maks_stage])
-	print("  - TOTAL %s : %d / %d Poin" % [
-		cabang_aktif.to_upper(),
-		int(skor_ct.get(cabang_aktif, 0)),
-		POIN_MAKS_CABANG_CT
-	])
+	print("  - TOTAL %s : %d / %d Poin" % [cabang_aktif.to_upper(), int(skor_ct.get(cabang_aktif, 0)), POIN_MAKS_CABANG_CT])
 	print("  - Rekap Poin CT (0-100): %s" % str(skor_ct))
 	print("==========================================================")
 
@@ -522,16 +509,10 @@ func muat_sertifikat_terakhir() -> void:
 
 func hapus_sertifikat_terakhir() -> void:
 	_sertifikat_terakhir = {}
-	for path_file in [
-		PATH_SERTIFIKAT_TERAKHIR,
-		PATH_SERTIFIKAT_TERAKHIR + ".bak",
-		PATH_SERTIFIKAT_TERAKHIR + ".tmp",
-		PATH_SERTIFIKAT_LEGACY,
-		PATH_SERTIFIKAT_LEGACY + ".bak",
-		PATH_SERTIFIKAT_LEGACY + ".tmp",
-	]:
-		if FileAccess.file_exists(path_file):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(path_file))
+	_hapus_daftar_file([
+		PATH_SERTIFIKAT_TERAKHIR, PATH_SERTIFIKAT_TERAKHIR + ".bak", PATH_SERTIFIKAT_TERAKHIR + ".tmp",
+		PATH_SERTIFIKAT_LEGACY, PATH_SERTIFIKAT_LEGACY + ".bak", PATH_SERTIFIKAT_LEGACY + ".tmp",
+	])
 	sertifikat_berubah.emit()
 
 func apakah_punya_sertifikat_tersimpan() -> bool:

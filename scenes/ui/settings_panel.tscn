@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://cexp3doifgwen" path="res://assets/ui_ux/tombol/Slider_Grabber.png" id="8_grab"]
 [ext_resource type="Texture2D" uid="uid://d0kba61egy4vt" path="res://assets/ui_ux/tombol/Slider_Grabber_Highlight.png" id="9_grabh"]
 [ext_resource type="Script" path="res://scripts/ui/SettingsPanel.gd" id="10_setpnl"]
+[ext_resource type="Texture2D" uid="uid://dsofjt45o7eup" path="res://assets/ui_ux/panel/slider_track.png" id="11_sltrack"]
+[ext_resource type="Texture2D" uid="uid://bkkq7mab30il4" path="res://assets/ui_ux/panel/slider_fill_white.png" id="12_slfill"]
 
 [sub_resource type="StyleBoxTexture" id="sb_panel"]
 content_margin_left = 48.0
@@ -22,25 +24,24 @@ texture_margin_top = 27.0
 texture_margin_right = 27.0
 texture_margin_bottom = 27.0
 
-[sub_resource type="StyleBoxFlat" id="sb_slider_track"]
+[sub_resource type="StyleBoxTexture" id="sb_slider_track"]
 content_margin_top = 6.0
 content_margin_bottom = 6.0
-bg_color = Color(0.388, 0.224, 0, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.314, 0.173, 0.008, 1)
+texture = ExtResource("11_sltrack")
+texture_margin_left = 3.0
+texture_margin_top = 4.0
+texture_margin_right = 3.0
+texture_margin_bottom = 4.0
 
-[sub_resource type="StyleBoxFlat" id="sb_slider_isi"]
+[sub_resource type="StyleBoxTexture" id="sb_slider_isi"]
 content_margin_top = 6.0
 content_margin_bottom = 6.0
-bg_color = Color(0.31, 0.66, 0.29, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.314, 0.173, 0.008, 1)
+texture = ExtResource("12_slfill")
+texture_margin_left = 3.0
+texture_margin_top = 4.0
+texture_margin_right = 3.0
+texture_margin_bottom = 4.0
+modulate_color = Color(0.31, 0.66, 0.29, 1)
 
 [sub_resource type="StyleBoxTexture" id="sb_merah_normal"]
 content_margin_left = 24.0
@@ -170,6 +171,7 @@ text = "MUSIK"
 vertical_alignment = 1
 
 [node name="Slider" type="HSlider" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisMusik" unique_id=859830109 node_paths=PackedStringArray("label_persen")]
+texture_filter = 1
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -207,6 +209,7 @@ text = "EFEK SUARA"
 vertical_alignment = 1
 
 [node name="Slider" type="HSlider" parent="Center/Susun/Panel/VBox/ScrollKonten/MarginScroll/ListKonten/BarisSfx" unique_id=1813749423 node_paths=PackedStringArray("label_persen")]
+texture_filter = 1
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4

@@ -130,7 +130,7 @@ var _terms_right: Array[TextureRect] = []
 var _dynamic_container: Control = null
 var _active_layout_id: String = ""
 
-var _wire_pairs: Dictionary = {} # int left_idx -> int right_idx
+var _wire_pairs: Dictionary = {}
 var breaker_on: bool = false
 var _power_error: bool = false
 var _closing_after_win: bool = false
@@ -233,6 +233,32 @@ func _buat_overlay_simbol(simbol: String, sisi: String) -> TextureRect:
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return overlay
 
+func _buat_led_indikator(pos: Vector2) -> TextureRect:
+	var led := TextureRect.new()
+	led.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	led.texture = TEX_LED_OFF
+	led.position = pos
+	led.size = Vector2(32, 20)
+	led.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dynamic_container.add_child(led)
+	return led
+
+func _buat_terminal_node(side: String, idx: int, item: Dictionary, y_pos: float) -> TextureRect:
+	var col_name: String = str(item["color"])
+	var sym: String = str(item["symbol"])
+	var term := TextureRect.new()
+	term.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	term.texture = WIRE_BLANK_TEXTURES[col_name] if sym != "" else WIRE_TEXTURES[col_name]
+	term.flip_h = (side == "right")
+	term.position = Vector2(456 if side == "right" else 8, y_pos - 16)
+	term.size = Vector2(80, 32)
+	term.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	term.gui_input.connect(func(ev: InputEvent): _on_terminal_gui_input(ev, side, idx))
+	if sym != "":
+		term.add_child(_buat_overlay_simbol(sym, side))
+	_dynamic_container.add_child(term)
+	return term
+
 func _bangun_terminal_sesuai_kesulitan() -> void:
 	if _dynamic_container == null:
 		return
@@ -252,73 +278,24 @@ func _bangun_terminal_sesuai_kesulitan() -> void:
 
 	var cfg: Dictionary = _ambil_konfig_kabel()
 	_active_layout_id = str(cfg.get("id", difficulty))
-	for entry in cfg["left"]:
-		var item := _normalisasi_item_kabel(entry)
-		_left_items.append(item)
-		if str(item["symbol"]) != "":
-			_pakai_simbol_khusus = true
-	for entry in cfg["right"]:
-		var item := _normalisasi_item_kabel(entry)
-		_right_items.append(item)
-		if str(item["symbol"]) != "":
-			_pakai_simbol_khusus = true
+	for side_key in ["left", "right"]:
+		var target_arr: Array[Dictionary] = _left_items if side_key == "left" else _right_items
+		for entry in cfg[side_key]:
+			var item := _normalisasi_item_kabel(entry)
+			target_arr.append(item)
+			if str(item["symbol"]) != "":
+				_pakai_simbol_khusus = true
 
 	var y_list: Array = cfg["y_centers"]
 	var total: int = mini(y_list.size(), mini(_left_items.size(), _right_items.size()))
 
 	for i in range(total):
 		var yc: float = float(y_list[i])
-		var item_l: Dictionary = _left_items[i]
-		var item_r: Dictionary = _right_items[i]
-		var col_l: String = str(item_l["color"])
-		var col_r: String = str(item_r["color"])
-		var sym_l: String = str(item_l["symbol"])
-		var sym_r: String = str(item_r["symbol"])
-
-		var led_l := TextureRect.new()
-		led_l.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		led_l.texture = TEX_LED_OFF
-		led_l.position = Vector2(16, yc - 36)
-		led_l.size = Vector2(32, 20)
-		led_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_dynamic_container.add_child(led_l)
-		_leds_left.append(led_l)
-
-		var led_r := TextureRect.new()
-		led_r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		led_r.texture = TEX_LED_OFF
-		led_r.position = Vector2(492, yc - 36)
-		led_r.size = Vector2(32, 20)
-		led_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_dynamic_container.add_child(led_r)
-		_leds_right.append(led_r)
-
-		var term_l := TextureRect.new()
-		term_l.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		term_l.texture = WIRE_BLANK_TEXTURES[col_l] if sym_l != "" else WIRE_TEXTURES[col_l]
-		term_l.position = Vector2(8, yc - 16)
-		term_l.size = Vector2(80, 32)
-		term_l.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var idx: int = i
-		term_l.gui_input.connect(func(ev: InputEvent): _on_terminal_gui_input(ev, "left", idx))
-		if sym_l != "":
-			term_l.add_child(_buat_overlay_simbol(sym_l, "left"))
-		_dynamic_container.add_child(term_l)
-		_terms_left.append(term_l)
+		_leds_left.append(_buat_led_indikator(Vector2(16, yc - 36)))
+		_leds_right.append(_buat_led_indikator(Vector2(492, yc - 36)))
+		_terms_left.append(_buat_terminal_node("left", i, _left_items[i], yc))
 		_left_tips.append(Vector2(84, yc))
-
-		var term_r := TextureRect.new()
-		term_r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		term_r.texture = WIRE_BLANK_TEXTURES[col_r] if sym_r != "" else WIRE_TEXTURES[col_r]
-		term_r.flip_h = true
-		term_r.position = Vector2(456, yc - 16)
-		term_r.size = Vector2(80, 32)
-		term_r.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		term_r.gui_input.connect(func(ev: InputEvent): _on_terminal_gui_input(ev, "right", idx))
-		if sym_r != "":
-			term_r.add_child(_buat_overlay_simbol(sym_r, "right"))
-		_dynamic_container.add_child(term_r)
-		_terms_right.append(term_r)
+		_terms_right.append(_buat_terminal_node("right", i, _right_items[i], yc))
 		_right_tips.append(Vector2(464, yc))
 
 	if label_header:
@@ -339,11 +316,7 @@ func open_ui() -> void:
 			_bangun_terminal_sesuai_kesulitan()
 
 	_muat_state_dari_global()
-	_active_side = ""
-	_active_index = -1
-	_active_color = ""
-	_active_key = ""
-	_is_dragging = false
+	_batal_pilihan_aktif()
 	_perbarui_visual()
 	visible = true
 	_frame_open = Engine.get_process_frames()
@@ -365,13 +338,7 @@ func close_ui() -> void:
 	if not visible:
 		return
 	Global.tandai_popup_ditutup()
-	_active_side = ""
-	_active_index = -1
-	_active_color = ""
-	_active_key = ""
-	_is_dragging = false
-	if wire_canvas:
-		wire_canvas.queue_redraw()
+	_batal_pilihan_aktif()
 	visible = false
 	Global.mainkan_ui_sfx("ui_close", -2.0)
 	ui_closed.emit()

@@ -110,17 +110,10 @@ func _ready() -> void:
 		call_deferred("_mainkan_startup_intro")
 	else:
 		Global.sedang_startup_splash = false
-		if backdrop_pan:
-			backdrop_pan.position = Vector2.ZERO
 		if btn_certificate:
 			btn_certificate.visible = punya_arsip
 			btn_certificate.modulate.a = 1.0
-		_set_elemen_menu_tampil(true, 1.0)
-		_atur_ui_interaktif(true)
-		if rooftop_ambient and rooftop_ambient.has_method("mulai_ambient"):
-			rooftop_ambient.mulai_ambient()
-		if start:
-			start.grab_focus()
+		_masuk_menu_siap()
 
 func _exit_tree() -> void:
 	Global.sedang_startup_splash = false
@@ -288,6 +281,21 @@ func _lewati_startup_intro() -> void:
 	_startup_skip_triggered.emit()
 	_selesaikan_startup_intro()
 
+func _masuk_menu_siap() -> void:
+	if backdrop_pan:
+		backdrop_pan.position = Vector2.ZERO
+	_set_elemen_menu_tampil(true, 1.0)
+	_atur_ui_interaktif(true)
+	if rooftop_ambient and rooftop_ambient.has_method("mulai_ambient"):
+		rooftop_ambient.mulai_ambient()
+	_pulihkan_fokus_menu()
+
+func _pulihkan_fokus_menu() -> void:
+	if is_instance_valid(_focus_kembali) and _focus_kembali.visible:
+		_focus_kembali.grab_focus()
+	elif start:
+		start.grab_focus()
+
 func _selesaikan_startup_intro() -> void:
 	for tw in [_tween_splash, _tween_intro, _tween_reveal]:
 		if tw and tw.is_running():
@@ -302,19 +310,11 @@ func _selesaikan_startup_intro() -> void:
 		startup_splash_layer.visible = false
 	if street_intro_layer and street_intro_layer.has_method("hentikan_adegan_jalan"):
 		street_intro_layer.hentikan_adegan_jalan()
-	if backdrop_pan:
-		backdrop_pan.position = Vector2.ZERO
 	if btn_certificate:
 		btn_certificate.visible = _punya_sertifikat_tersimpan()
 		btn_certificate.modulate = Color.WHITE
 		btn_certificate.scale = Vector2.ONE
-
-	_set_elemen_menu_tampil(true, 1.0)
-	_atur_ui_interaktif(true)
-	if rooftop_ambient and rooftop_ambient.has_method("mulai_ambient"):
-		rooftop_ambient.mulai_ambient()
-	if start:
-		start.grab_focus()
+	_masuk_menu_siap()
 
 func _mainkan_intro_dari_credits(sertifikat_diperbarui: bool = false) -> void:
 	if not is_inside_tree():
@@ -501,10 +501,7 @@ func _on_btn_certificate_pressed() -> void:
 func _on_certificate_closed() -> void:
 	_sertifikat_terbuka = false
 	_atur_ui_interaktif(true)
-	if is_instance_valid(_focus_kembali) and _focus_kembali.visible:
-		_focus_kembali.grab_focus()
-	elif start:
-		start.grab_focus()
+	_pulihkan_fokus_menu()
 
 func _on_btn_kembali_pressed() -> void:
 	_tutup_popup()
@@ -559,8 +556,5 @@ func _tutup_popup() -> void:
 	_tween_popup.chain().tween_callback(func() -> void:
 		popup.visible = false
 		_atur_ui_interaktif(true)
-		if is_instance_valid(_focus_kembali) and _focus_kembali.visible:
-			_focus_kembali.grab_focus()
-		elif start:
-			start.grab_focus()
+		_pulihkan_fokus_menu()
 	)

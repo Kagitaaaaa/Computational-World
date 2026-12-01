@@ -84,31 +84,21 @@ func _buat_bayangan_pixel() -> void:
 	add_child(_bayangan)
 	move_child(_bayangan, 0)
 
+func _terapkan_glow_label(lbl: Label, col: Color, out_col: Color, sh_col: Color, out_sz: int, sh_sz: int) -> void:
+	if lbl == null:
+		return
+	lbl.add_theme_color_override("font_color", col)
+	lbl.add_theme_color_override("font_outline_color", out_col)
+	lbl.add_theme_color_override("font_shadow_color", sh_col)
+	lbl.add_theme_constant_override("outline_size", out_sz)
+	lbl.add_theme_constant_override("shadow_outline_size", sh_sz)
+	lbl.add_theme_constant_override("shadow_offset_x", 0)
+	lbl.add_theme_constant_override("shadow_offset_y", 0)
+
 func _terapkan_gaya_menyala_ui() -> void:
-	if label_judul:
-		label_judul.add_theme_color_override("font_color", Color(0.88, 0.99, 1.0, 1.0))
-		label_judul.add_theme_color_override("font_outline_color", Color(0.02, 0.35, 0.55, 1.0))
-		label_judul.add_theme_color_override("font_shadow_color", Color(0.0, 0.85, 1.0, 0.8))
-		label_judul.add_theme_constant_override("outline_size", 5)
-		label_judul.add_theme_constant_override("shadow_outline_size", 12)
-		label_judul.add_theme_constant_override("shadow_offset_x", 0)
-		label_judul.add_theme_constant_override("shadow_offset_y", 0)
-	if label_deret:
-		label_deret.add_theme_color_override("font_color", Color(0.92, 1.0, 1.0, 1.0))
-		label_deret.add_theme_color_override("font_outline_color", Color(0.02, 0.32, 0.52, 1.0))
-		label_deret.add_theme_color_override("font_shadow_color", Color(0.05, 0.85, 1.0, 0.75))
-		label_deret.add_theme_constant_override("outline_size", 4)
-		label_deret.add_theme_constant_override("shadow_outline_size", 10)
-		label_deret.add_theme_constant_override("shadow_offset_x", 0)
-		label_deret.add_theme_constant_override("shadow_offset_y", 0)
-	if label_petunjuk:
-		label_petunjuk.add_theme_color_override("font_color", Color(0.75, 0.96, 1.0, 1.0))
-		label_petunjuk.add_theme_color_override("font_outline_color", Color(0.02, 0.28, 0.45, 1.0))
-		label_petunjuk.add_theme_color_override("font_shadow_color", Color(0.0, 0.8, 1.0, 0.65))
-		label_petunjuk.add_theme_constant_override("outline_size", 3)
-		label_petunjuk.add_theme_constant_override("shadow_outline_size", 8)
-		label_petunjuk.add_theme_constant_override("shadow_offset_x", 0)
-		label_petunjuk.add_theme_constant_override("shadow_offset_y", 0)
+	_terapkan_glow_label(label_judul, Color(0.88, 0.99, 1.0, 1.0), Color(0.02, 0.35, 0.55, 1.0), Color(0.0, 0.85, 1.0, 0.8), 5, 12)
+	_terapkan_glow_label(label_deret, Color(0.92, 1.0, 1.0, 1.0), Color(0.02, 0.32, 0.52, 1.0), Color(0.05, 0.85, 1.0, 0.75), 4, 10)
+	_terapkan_glow_label(label_petunjuk, Color(0.75, 0.96, 1.0, 1.0), Color(0.02, 0.28, 0.45, 1.0), Color(0.0, 0.8, 1.0, 0.65), 3, 8)
 
 func atur_soal(judul: String, deret: String, hint: String = "") -> void:
 	teks_judul = judul
@@ -212,6 +202,14 @@ func buka_hologram() -> void:
 	print("[HOLOGRAM] Membuka detail hologram -> Deret: %s" % teks_deret)
 
 
+func _cek_tutorial_aktif() -> bool:
+	if is_inside_tree():
+		return true
+	Global.akhiri_sesi_dialog_bisa_skip()
+	Global.sedang_cutscene = false
+	ScoreManager.set_jeda_cutscene(false)
+	return false
+
 func _jalankan_tutorial_hologram(player: CharacterBody2D) -> void:
 	Global.sedang_cutscene = true
 	ScoreManager.set_jeda_cutscene(true)
@@ -222,52 +220,33 @@ func _jalankan_tutorial_hologram(player: CharacterBody2D) -> void:
 		Global.mainkan_sfx_id("hologram_on", -2.0)
 		detail_ui.visible = true
 	await Global.tunggu_cutscene(0.18)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		Global.sedang_cutscene = false
-		ScoreManager.set_jeda_cutscene(false)
+	if not _cek_tutorial_aktif():
 		return
 
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
 		"Di layar Hologram ini terlihat barisan angka yang bagian akhirnya masih rumpang. Tugasmu adalah menebak angka yang tepat untuk melengkapinya!"
 	)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		Global.sedang_cutscene = false
-		ScoreManager.set_jeda_cutscene(false)
+	if not _cek_tutorial_aktif():
 		return
 
 	if detail_ui:
 		detail_ui.visible = false
 
-	await Global.kamera_pan_zoom(player, Vector2(561.0, 165.0), Vector2(0.95, 0.95), 0.7)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		Global.sedang_cutscene = false
-		ScoreManager.set_jeda_cutscene(false)
-		return
-	await Global.kamera_pan_zoom(player, Vector2(1521.0, 165.0), Vector2(0.95, 0.95), 1.1)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		Global.sedang_cutscene = false
-		ScoreManager.set_jeda_cutscene(false)
-		return
-	await Global.kamera_pan_zoom(player, Vector2(1041.0, 165.0), Vector2(0.88, 0.88), 0.55)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		Global.sedang_cutscene = false
-		ScoreManager.set_jeda_cutscene(false)
-		return
+	for step in [
+		[Vector2(561.0, 165.0), Vector2(0.95, 0.95), 0.7],
+		[Vector2(1521.0, 165.0), Vector2(0.95, 0.95), 1.1],
+		[Vector2(1041.0, 165.0), Vector2(0.88, 0.88), 0.55],
+	]:
+		await Global.kamera_pan_zoom(player, step[0] as Vector2, step[1] as Vector2, float(step[2]))
+		if not _cek_tutorial_aktif():
+			return
 
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
 		"Perhatikan barisan angka yang tampil di hologram. Tugasmu di sini adalah menemukan keteraturan dari angka-angka tersebut untuk menebak angka selanjutnya, lalu masuklah ke pintu dengan nomor yang tepat!"
 	)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		Global.sedang_cutscene = false
-		ScoreManager.set_jeda_cutscene(false)
+	if not _cek_tutorial_aktif():
 		return
 
 	await Global.kamera_kembali_ke_player(player, 0.65)

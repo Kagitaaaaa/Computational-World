@@ -1,0 +1,704 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ArcadeUI.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Pixeltype.ttf" id="2_font"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/icon_perintah_sheet.png" id="3_icons"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_frame_outer.png" id="4_outer"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_panel_inner.png" id="5_inner"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_counter_box.png" id="6_counter"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_divider_v.png" id="7_div"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_disabled.png" id="8_dis"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_cyan_normal.png" id="9_cn"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_cyan_hover.png" id="10_ch"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_cyan_pressed.png" id="11_cp"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_violet_normal.png" id="12_vn"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_violet_hover.png" id="13_vh"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_violet_pressed.png" id="14_vp"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_green_normal.png" id="15_gn"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_green_hover.png" id="16_gh"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_green_pressed.png" id="17_gp"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_blue_normal.png" id="18_bn"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_blue_hover.png" id="19_bh"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_blue_pressed.png" id="20_bp"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_amber_normal.png" id="21_an"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_amber_hover.png" id="22_ah"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_amber_pressed.png" id="23_ap"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_zoom_normal.png" id="24_zn"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_zoom_hover.png" id="25_zh"]
+[ext_resource type="Texture2D" path="res://assets/puzzle/puzzle_lantai_4/ui/arcade_btn_zoom_pressed.png" id="26_zp"]
+
+[sub_resource type="StyleBoxTexture" id="sb_frame_outer"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("4_outer")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="sb_panel_inner"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("5_inner")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="sb_counter_box"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("6_counter")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_btn_disabled"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("8_dis")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_cyan_normal"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("9_cn")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_cyan_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("10_ch")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_cyan_pressed"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("11_cp")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_violet_normal"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("12_vn")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_violet_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("13_vh")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_violet_pressed"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("14_vp")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_green_normal"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("15_gn")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_green_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("16_gh")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_green_pressed"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("17_gp")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_blue_normal"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("18_bn")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_blue_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("19_bh")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_blue_pressed"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("20_bp")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_amber_normal"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("21_an")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_amber_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("22_ah")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_amber_pressed"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("23_ap")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_zoom_normal"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("24_zn")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_zoom_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("25_zh")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_zoom_pressed"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("26_zp")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxEmpty" id="sb_empty"]
+
+[sub_resource type="AtlasTexture" id="at_cmd_0"]
+atlas = ExtResource("3_icons")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="at_cmd_1"]
+atlas = ExtResource("3_icons")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="at_cmd_2"]
+atlas = ExtResource("3_icons")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="at_cmd_3"]
+atlas = ExtResource("3_icons")
+region = Rect2(144, 0, 48, 48)
+
+[node name="ArcadeUI" type="CanvasLayer"]
+layer = 40
+visible = false
+script = ExtResource("1_script")
+
+[node name="DimOverlay" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.88)
+
+[node name="CenterContainer" type="CenterContainer" parent="DimOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="ArcadeViewport" type="Control" parent="DimOverlay/CenterContainer"]
+custom_minimum_size = Vector2(1040, 616)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="OuterBezel" type="Panel" parent="DimOverlay/CenterContainer/ArcadeViewport"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 1032.0
+offset_bottom = 608.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("sb_frame_outer")
+
+[node name="LeftQueuePanel" type="Panel" parent="DimOverlay/CenterContainer/ArcadeViewport"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 22.0
+offset_top = 22.0
+offset_right = 304.0
+offset_bottom = 486.0
+theme_override_styles/panel = SubResource("sb_panel_inner")
+
+[node name="CounterBox" type="Panel" parent="DimOverlay/CenterContainer/ArcadeViewport/LeftQueuePanel"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 270.0
+offset_bottom = 42.0
+theme_override_styles/panel = SubResource("sb_counter_box")
+
+[node name="CounterLabel" type="Label" parent="DimOverlay/CenterContainer/ArcadeViewport/LeftQueuePanel/CounterBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.28, 0.89, 0.94, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 26
+text = "00 / 12"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="QueueScroll" type="ScrollContainer" parent="DimOverlay/CenterContainer/ArcadeViewport/LeftQueuePanel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 50.0
+offset_right = 270.0
+offset_bottom = 454.0
+horizontal_scroll_mode = 0
+
+[node name="QueueList" type="VBoxContainer" parent="DimOverlay/CenterContainer/ArcadeViewport/LeftQueuePanel/QueueScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="RightMapPanel" type="Panel" parent="DimOverlay/CenterContainer/ArcadeViewport"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 316.0
+offset_top = 22.0
+offset_right = 1018.0
+offset_bottom = 486.0
+theme_override_styles/panel = SubResource("sb_panel_inner")
+
+[node name="MapViewport" type="Control" parent="DimOverlay/CenterContainer/ArcadeViewport/RightMapPanel"]
+clip_contents = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 700.0
+offset_bottom = 462.0
+
+[node name="MapWorld" type="Control" parent="DimOverlay/CenterContainer/ArcadeViewport/RightMapPanel/MapViewport"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="ZoomBar" type="HBoxContainer" parent="DimOverlay/CenterContainer/ArcadeViewport/RightMapPanel"]
+layout_mode = 0
+offset_left = 580.0
+offset_top = 424.0
+offset_right = 690.0
+offset_bottom = 454.0
+theme_override_constants/separation = 4
+
+[node name="BtnZoomOut" type="Button" parent="DimOverlay/CenterContainer/ArcadeViewport/RightMapPanel/ZoomBar"]
+texture_filter = 1
+custom_minimum_size = Vector2(34, 30)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.86, 0.97, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("sb_zoom_normal")
+theme_override_styles/pressed = SubResource("sb_zoom_pressed")
+theme_override_styles/hover = SubResource("sb_zoom_hover")
+theme_override_styles/disabled = SubResource("sb_btn_disabled")
+theme_override_styles/focus = SubResource("sb_empty")
+text = "-"
+
+[node name="BtnZoomIn" type="Button" parent="DimOverlay/CenterContainer/ArcadeViewport/RightMapPanel/ZoomBar"]
+texture_filter = 1
+custom_minimum_size = Vector2(34, 30)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.86, 0.97, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("sb_zoom_normal")
+theme_override_styles/pressed = SubResource("sb_zoom_pressed")
+theme_override_styles/hover = SubResource("sb_zoom_hover")
+theme_override_styles/disabled = SubResource("sb_btn_disabled")
+theme_override_styles/focus = SubResource("sb_empty")
+text = "+"
+
+[node name="BtnZoomFit" type="Button" parent="DimOverlay/CenterContainer/ArcadeViewport/RightMapPanel/ZoomBar"]
+texture_filter = 1
+custom_minimum_size = Vector2(34, 30)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.86, 0.97, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("sb_zoom_normal")
+theme_override_styles/pressed = SubResource("sb_zoom_pressed")
+theme_override_styles/hover = SubResource("sb_zoom_hover")
+theme_override_styles/disabled = SubResource("sb_btn_disabled")
+theme_override_styles/focus = SubResource("sb_empty")
+text = "1:1"
+
+[node name="BottomInputPanel" type="Panel" parent="DimOverlay/CenterContainer/ArcadeViewport"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 22.0
+offset_top = 498.0
+offset_right = 1018.0
+offset_bottom = 598.0
+theme_override_styles/panel = SubResource("sb_panel_inner")
+
+[node name="BtnForward" type="Button" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 162.0
+offset_bottom = 90.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("sb_cyan_normal")
+theme_override_styles/pressed = SubResource("sb_cyan_pressed")
+theme_override_styles/hover = SubResource("sb_cyan_hover")
+theme_override_styles/disabled = SubResource("sb_btn_disabled")
+theme_override_styles/focus = SubResource("sb_empty")
+
+[node name="VBox" type="VBoxContainer" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnForward"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnForward/VBox"]
+texture_filter = 2
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = SubResource("at_cmd_0")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnForward/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "MAJU"
+horizontal_alignment = 1
+
+[node name="BtnBackward" type="Button" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 174.0
+offset_top = 10.0
+offset_right = 322.0
+offset_bottom = 90.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("sb_cyan_normal")
+theme_override_styles/pressed = SubResource("sb_cyan_pressed")
+theme_override_styles/hover = SubResource("sb_cyan_hover")
+theme_override_styles/disabled = SubResource("sb_btn_disabled")
+theme_override_styles/focus = SubResource("sb_empty")
+
+[node name="VBox" type="VBoxContainer" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnBackward"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnBackward/VBox"]
+texture_filter = 2
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = SubResource("at_cmd_1")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnBackward/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "MUNDUR"
+horizontal_alignment = 1
+
+[node name="BtnTurnLeft" type="Button" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 334.0
+offset_top = 10.0
+offset_right = 482.0
+offset_bottom = 90.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("sb_violet_normal")
+theme_override_styles/pressed = SubResource("sb_violet_pressed")
+theme_override_styles/hover = SubResource("sb_violet_hover")
+theme_override_styles/disabled = SubResource("sb_btn_disabled")
+theme_override_styles/focus = SubResource("sb_empty")
+
+[node name="VBox" type="VBoxContainer" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnTurnLeft"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnTurnLeft/VBox"]
+texture_filter = 2
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = SubResource("at_cmd_2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnTurnLeft/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "P. KIRI"
+horizontal_alignment = 1
+
+[node name="BtnTurnRight" type="Button" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 494.0
+offset_top = 10.0
+offset_right = 642.0
+offset_bottom = 90.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("sb_violet_normal")
+theme_override_styles/pressed = SubResource("sb_violet_pressed")
+theme_override_styles/hover = SubResource("sb_violet_hover")
+theme_override_styles/disabled = SubResource("sb_btn_disabled")
+theme_override_styles/focus = SubResource("sb_empty")
+
+[node name="VBox" type="VBoxContainer" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnTurnRight"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnTurnRight/VBox"]
+texture_filter = 2
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = SubResource("at_cmd_3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel/BtnTurnRight/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "P. KANAN"
+horizontal_alignment = 1
+
+[node name="Divider" type="TextureRect" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 656.0
+offset_top = 12.0
+offset_right = 662.0
+offset_bottom = 88.0
+mouse_filter = 2
+texture = ExtResource("7_div")
+expand_mode = 1
+
+[node name="BtnRun" type="Button" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 676.0
+offset_top = 10.0
+offset_right = 982.0
+offset_bottom = 46.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("sb_green_normal")
+theme_override_styles/pressed = SubResource("sb_green_pressed")
+theme_override_styles/hover = SubResource("sb_green_hover")
+theme_override_styles/disabled = SubResource("sb_btn_disabled")
+theme_override_styles/focus = SubResource("sb_empty")
+text = "> RUN"
+
+[node name="BtnUndo" type="Button" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 676.0
+offset_top = 53.0
+offset_right = 824.0
+offset_bottom = 90.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("sb_blue_normal")
+theme_override_styles/pressed = SubResource("sb_blue_pressed")
+theme_override_styles/hover = SubResource("sb_blue_hover")
+theme_override_styles/disabled = SubResource("sb_btn_disabled")
+theme_override_styles/focus = SubResource("sb_empty")
+text = "<- UNDO"
+
+[node name="BtnReset" type="Button" parent="DimOverlay/CenterContainer/ArcadeViewport/BottomInputPanel"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 834.0
+offset_top = 53.0
+offset_right = 982.0
+offset_bottom = 90.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("sb_amber_normal")
+theme_override_styles/pressed = SubResource("sb_amber_pressed")
+theme_override_styles/hover = SubResource("sb_amber_hover")
+theme_override_styles/disabled = SubResource("sb_btn_disabled")
+theme_override_styles/focus = SubResource("sb_empty")
+text = "O RESET"

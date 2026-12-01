@@ -75,7 +75,6 @@ func _inisialisasi_bintang() -> void:
 	for i in range(42):
 		var sx: float = _rng.randf_range(16.0, 1136.0)
 		var sy: float = _rng.randf_range(8.0, 148.0)
-		# Hindari area pojok kiri yang tertutup atap gedung dan pohon.
 		if sx < 215.0 and sy > 28.0:
 			sx = _rng.randf_range(235.0, 1136.0)
 		var warm_tint := _rng.randf() < 0.25
@@ -127,7 +126,6 @@ func picu_bintang_jatuh_sekarang() -> void:
 
 func _spawn_shooting_star() -> void:
 	var go_right := _rng.randf() < 0.65
-	# Batasi lintasan agar tidak menumpuk di belakang teks judul.
 	var start_x: float = _rng.randf_range(210.0, 520.0) if go_right else _rng.randf_range(440.0, 680.0)
 	var start_y: float = _rng.randf_range(12.0, 58.0)
 	var dx: float = _rng.randf_range(175.0, 255.0) * (1.0 if go_right else -1.0)
@@ -196,10 +194,8 @@ func _draw() -> void:
 		draw_rect(Rect2(p, Vector2(sz, sz)), col)
 		if bool(st["cross"]) and wave > 0.72:
 			var glow_col := Color(col.r, col.g, col.b, alpha * 0.48)
-			draw_rect(Rect2(p + Vector2(-sz, 0.0), Vector2(sz, sz)), glow_col)
-			draw_rect(Rect2(p + Vector2(sz, 0.0), Vector2(sz, sz)), glow_col)
-			draw_rect(Rect2(p + Vector2(0.0, -sz), Vector2(sz, sz)), glow_col)
-			draw_rect(Rect2(p + Vector2(0.0, sz), Vector2(sz, sz)), glow_col)
+			for off in [Vector2(-sz, 0.0), Vector2(sz, 0.0), Vector2(0.0, -sz), Vector2(0.0, sz)]:
+				draw_rect(Rect2(p + off, Vector2(sz, sz)), glow_col)
 
 	for s in _shooting_stars:
 		var t: float = clampf(float(s["age"]) / maxf(0.001, float(s["dur"])), 0.0, 1.0)

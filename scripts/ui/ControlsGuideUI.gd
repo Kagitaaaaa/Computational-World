@@ -3,16 +3,17 @@ extends CanvasLayer
 signal guide_closed
 
 const FONT_PIXEL: FontFile = preload("res://assets/fonts/Pixeltype.ttf")
-
-const COLOR_INK := Color(0.227, 0.133, 0.0, 1.0)
-const COLOR_INK_SUB := Color(0.42, 0.25, 0.05, 1.0)
-const COLOR_BORDER := Color(0.314, 0.173, 0.008, 1.0)
-const COLOR_KEY_BG := Color(0.985, 0.945, 0.845, 1.0)
-const COLOR_KEY_GOLD_BG := Color(0.995, 0.855, 0.36, 1.0)
-const COLOR_KEY_ESC_BG := Color(0.91, 0.85, 0.74, 1.0)
-const COLOR_ICON_DARK := Color(0.28, 0.16, 0.02, 1.0)
-const COLOR_ICON_ACCENT := Color(0.76, 0.45, 0.04, 1.0)
-const COLOR_ICON_GOLD := Color(0.95, 0.72, 0.10, 1.0)
+const TEX_KEYCAP_CREAM: Texture2D = preload("res://assets/ui_ux/controls/keycap_cream.png")
+const TEX_KEYCAP_GOLD: Texture2D = preload("res://assets/ui_ux/controls/keycap_gold.png")
+const TEX_KEYCAP_STONE: Texture2D = preload("res://assets/ui_ux/controls/keycap_stone.png")
+const TEX_ICON_UP: Texture2D = preload("res://assets/ui_ux/controls/icon_arrow_up.png")
+const TEX_ICON_DOWN: Texture2D = preload("res://assets/ui_ux/controls/icon_arrow_down.png")
+const TEX_ICON_LEFT: Texture2D = preload("res://assets/ui_ux/controls/icon_arrow_left.png")
+const TEX_ICON_RIGHT: Texture2D = preload("res://assets/ui_ux/controls/icon_arrow_right.png")
+const TEX_ICON_SPRINT: Texture2D = preload("res://assets/ui_ux/controls/icon_sprint.png")
+const TEX_ICON_ACTION: Texture2D = preload("res://assets/ui_ux/controls/icon_action.png")
+const TEX_ICON_HINT: Texture2D = preload("res://assets/ui_ux/controls/icon_hint.png")
+const TEX_ICON_PAUSE: Texture2D = preload("res://assets/ui_ux/controls/icon_pause.png")
 
 @onready var root_control: Control = $Root
 @onready var dim_overlay: ColorRect = $Root/BgGelap
@@ -68,144 +69,51 @@ func _ready() -> void:
 	if Global.has_signal("kontrol_berubah") and not Global.kontrol_berubah.is_connected(perbarui_tampilan_kontrol):
 		Global.kontrol_berubah.connect(perbarui_tampilan_kontrol)
 
-func _buat_style_keycap(bg: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = COLOR_BORDER
-	sb.border_width_left = 3
-	sb.border_width_top = 3
-	sb.border_width_right = 3
-	sb.border_width_bottom = 7
-	sb.set_corner_radius_all(5)
+func _buat_style_keycap(tex: Texture2D) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.texture_margin_left = 8.0
+	sb.texture_margin_top = 8.0
+	sb.texture_margin_right = 8.0
+	sb.texture_margin_bottom = 12.0
 	sb.content_margin_left = 8.0
 	sb.content_margin_right = 8.0
 	sb.content_margin_top = 7.0
-	sb.content_margin_bottom = 2.0
+	sb.content_margin_bottom = 4.0
 	return sb
 
 func _siapkan_gaya_keycaps() -> void:
-	var sb_move := _buat_style_keycap(COLOR_KEY_BG)
-	var sb_gold := _buat_style_keycap(COLOR_KEY_GOLD_BG)
-	var sb_esc := _buat_style_keycap(COLOR_KEY_ESC_BG)
+	var sb_move := _buat_style_keycap(TEX_KEYCAP_CREAM)
+	var sb_gold := _buat_style_keycap(TEX_KEYCAP_GOLD)
+	var sb_esc := _buat_style_keycap(TEX_KEYCAP_STONE)
 
 	for p: PanelContainer in [key_up_panel, key_left_panel, key_down_panel, key_right_panel, key_sprint_panel]:
 		if p:
+			p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			p.add_theme_stylebox_override("panel", sb_move)
 	for p: PanelContainer in [key_action_panel, key_hint_panel]:
 		if p:
+			p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			p.add_theme_stylebox_override("panel", sb_gold)
 	if key_pause_panel:
+		key_pause_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		key_pause_panel.add_theme_stylebox_override("panel", sb_esc)
 
-func _buat_tekstur_dari_pola(pola: Array[String], palet: Dictionary, skala: int = 3) -> ImageTexture:
-	var h: int = pola.size()
-	var w: int = pola[0].length() if h > 0 else 1
-	var img := Image.create(w * skala, h * skala, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for y in range(h):
-		var row: String = pola[y]
-		for x in range(mini(w, row.length())):
-			var ch: String = row[x]
-			if palet.has(ch):
-				var col: Color = palet[ch]
-				for sy in range(skala):
-					for sx in range(skala):
-						img.set_pixel(x * skala + sx, y * skala + sy, col)
-	return ImageTexture.create_from_image(img)
-
 func _buat_ikon_pixel() -> void:
-	var palet_panah := {"#": COLOR_INK_SUB}
-	var palet_aksi := {
-		"#": COLOR_ICON_DARK,
-		"a": COLOR_ICON_ACCENT,
-		"g": COLOR_ICON_GOLD,
-	}
-
-	if arrow_up_icon:
-		arrow_up_icon.texture = _buat_tekstur_dari_pola([
-			"...#...",
-			"..###..",
-			".#####.",
-			"#######",
-		], palet_panah, 3)
-
-	if arrow_down_icon:
-		arrow_down_icon.texture = _buat_tekstur_dari_pola([
-			"#######",
-			".#####.",
-			"..###..",
-			"...#...",
-		], palet_panah, 3)
-
-	if arrow_left_icon:
-		arrow_left_icon.texture = _buat_tekstur_dari_pola([
-			"...#",
-			"..##",
-			".###",
-			"####",
-			".###",
-			"..##",
-			"...#",
-		], palet_panah, 3)
-
-	if arrow_right_icon:
-		arrow_right_icon.texture = _buat_tekstur_dari_pola([
-			"#...",
-			"##..",
-			"###.",
-			"####",
-			"###.",
-			"##..",
-			"#...",
-		], palet_panah, 3)
-
-	if icon_sprint:
-		icon_sprint.texture = _buat_tekstur_dari_pola([
-			"....###..",
-			"...#gg#..",
-			"..#gg#...",
-			".#gggg#..",
-			".####g#..",
-			"...#g#...",
-			"..#g#....",
-			"..##.....",
-		], palet_aksi, 3)
-
-	if icon_action:
-		icon_action.texture = _buat_tekstur_dari_pola([
-			"..#####..",
-			".#ggggg#.",
-			"#g#ggg#g#",
-			"#ggggggg#",
-			".#ggggg#.",
-			"..##g##..",
-			"..#g#....",
-			"..##.....",
-		], palet_aksi, 3)
-
-	if icon_hint:
-		icon_hint.texture = _buat_tekstur_dari_pola([
-			"..#####..",
-			".#ggggg#.",
-			"#gg#ggg#.",
-			"#gggggg#.",
-			".#gggg#..",
-			"..#aa#...",
-			"..####...",
-			"...##....",
-		], palet_aksi, 3)
-
-	if icon_pause:
-		icon_pause.texture = _buat_tekstur_dari_pola([
-			".###.###.",
-			".#a#.#a#.",
-			".#a#.#a#.",
-			".#a#.#a#.",
-			".#a#.#a#.",
-			".#a#.#a#.",
-			".#a#.#a#.",
-			".###.###.",
-		], palet_aksi, 3)
+	var specs: Array = [
+		[arrow_up_icon, TEX_ICON_UP],
+		[arrow_down_icon, TEX_ICON_DOWN],
+		[arrow_left_icon, TEX_ICON_LEFT],
+		[arrow_right_icon, TEX_ICON_RIGHT],
+		[icon_sprint, TEX_ICON_SPRINT],
+		[icon_action, TEX_ICON_ACTION],
+		[icon_hint, TEX_ICON_HINT],
+		[icon_pause, TEX_ICON_PAUSE],
+	]
+	for item in specs:
+		var node := item[0] as TextureRect
+		if node:
+			node.texture = item[1] as Texture2D
 
 func _atur_teks_keycap(lbl: Label, panel: PanelContainer, teks: String, is_cluster: bool) -> void:
 	if lbl == null:
@@ -215,34 +123,16 @@ func _atur_teks_keycap(lbl: Label, panel: PanelContainer, teks: String, is_clust
 		bersih = "?"
 	lbl.text = bersih
 	var panjang := bersih.length()
+	var fsize := 21
+	var psize := Vector2(124, 48)
 	if is_cluster:
-		if panjang <= 1:
-			lbl.add_theme_font_size_override("font_size", 36)
-			if panel:
-				panel.custom_minimum_size = Vector2(64, 54)
-		elif panjang <= 4:
-			lbl.add_theme_font_size_override("font_size", 26)
-			if panel:
-				panel.custom_minimum_size = Vector2(74, 54)
-		elif panjang <= 7:
-			lbl.add_theme_font_size_override("font_size", 22)
-			if panel:
-				panel.custom_minimum_size = Vector2(82, 54)
-		else:
-			lbl.add_theme_font_size_override("font_size", 18)
-			if panel:
-				panel.custom_minimum_size = Vector2(92, 54)
+		fsize = 36 if panjang <= 1 else (26 if panjang <= 4 else (22 if panjang <= 7 else 18))
+		psize = Vector2(64 if panjang <= 1 else (74 if panjang <= 4 else (82 if panjang <= 7 else 92)), 54)
 	else:
-		if panjang <= 2:
-			lbl.add_theme_font_size_override("font_size", 34)
-		elif panjang <= 5:
-			lbl.add_theme_font_size_override("font_size", 28)
-		elif panjang <= 8:
-			lbl.add_theme_font_size_override("font_size", 23)
-		else:
-			lbl.add_theme_font_size_override("font_size", 21)
-		if panel:
-			panel.custom_minimum_size = Vector2(124, 48)
+		fsize = 34 if panjang <= 2 else (28 if panjang <= 5 else (23 if panjang <= 8 else 21))
+	lbl.add_theme_font_size_override("font_size", fsize)
+	if panel:
+		panel.custom_minimum_size = psize
 
 func perbarui_tampilan_kontrol() -> void:
 	_atur_teks_keycap(key_up_label, key_up_panel, Global.ambil_nama_tombol("move_up"), true)

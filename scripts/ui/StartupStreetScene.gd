@@ -6,7 +6,6 @@ const TEX_UPRIGHT_TAXI: Texture2D = preload("res://assets/ui_ux/splash/car_iso_u
 const TEX_ONCOMING_SILVER: Texture2D = preload("res://assets/ui_ux/splash/car_iso_oncoming_silver.png")
 const TEX_ONCOMING_TEAL: Texture2D = preload("res://assets/ui_ux/splash/car_iso_oncoming_teal.png")
 
-# Lajur isometrik (2:1) di bawah building_intro_pan_bg.png (1152x2032): dalam ke kanan-atas, luar ke kiri-bawah.
 const LANE_UP_START: Vector2 = Vector2(410.0, 2188.0)
 const LANE_UP_END: Vector2 = Vector2(1380.0, 1712.0)
 
@@ -103,91 +102,28 @@ func _process(delta: float) -> void:
 			spr.visible = true
 	queue_redraw()
 
+func _gambar_poly_offset(c: Vector2, offsets: Array[Vector2], col: Color) -> void:
+	var pts := PackedVector2Array()
+	for o in offsets:
+		pts.append(c + o)
+	draw_colored_polygon(pts, col)
+
 func _draw() -> void:
 	if not _aktif:
 		return
 
 	for car in _cars:
 		var c: Vector2 = car["pos"]
-		var is_up: bool = int(car["dir"]) > 0
+		_gambar_poly_offset(c, [Vector2(-68.0, 14.0), Vector2(-8.0, 44.0), Vector2(72.0, 6.0), Vector2(16.0, -24.0)], Color(0.02, 0.03, 0.06, 0.45))
 
-		var sh_poly := PackedVector2Array([
-			c + Vector2(-68.0, 14.0),
-			c + Vector2(-8.0, 44.0),
-			c + Vector2(72.0, 6.0),
-			c + Vector2(16.0, -24.0),
-		])
-		draw_colored_polygon(sh_poly, Color(0.02, 0.03, 0.06, 0.45))
-
-		if is_up:
-			var beam_far := PackedVector2Array([
-				c + Vector2(62.0, -16.0),
-				c + Vector2(198.0, -96.0),
-				c + Vector2(226.0, -52.0),
-				c + Vector2(72.0, -2.0),
-			])
-			draw_colored_polygon(beam_far, Color(1.0, 0.87, 0.48, 0.07))
-
-			var beam_mid := PackedVector2Array([
-				c + Vector2(62.0, -15.0),
-				c + Vector2(154.0, -70.0),
-				c + Vector2(174.0, -40.0),
-				c + Vector2(72.0, -4.0),
-			])
-			draw_colored_polygon(beam_mid, Color(1.0, 0.91, 0.56, 0.13))
-
-			var beam_core := PackedVector2Array([
-				c + Vector2(64.0, -13.0),
-				c + Vector2(114.0, -44.0),
-				c + Vector2(126.0, -26.0),
-				c + Vector2(71.0, -5.0),
-			])
-			draw_colored_polygon(beam_core, Color(1.0, 0.96, 0.74, 0.21))
-
-			var tail_outer := PackedVector2Array([
-				c + Vector2(-66.0, 9.0),
-				c + Vector2(-98.0, 24.0),
-				c + Vector2(-76.0, 39.0),
-				c + Vector2(-38.0, 24.0),
-			])
-			draw_colored_polygon(tail_outer, Color(0.95, 0.16, 0.14, 0.08))
-
-			var tail_inner := PackedVector2Array([
-				c + Vector2(-64.0, 11.0),
-				c + Vector2(-84.0, 21.0),
-				c + Vector2(-68.0, 31.0),
-				c + Vector2(-46.0, 20.0),
-			])
-			draw_colored_polygon(tail_inner, Color(1.0, 0.24, 0.20, 0.14))
+		if int(car["dir"]) > 0:
+			_gambar_poly_offset(c, [Vector2(62.0, -16.0), Vector2(198.0, -96.0), Vector2(226.0, -52.0), Vector2(72.0, -2.0)], Color(1.0, 0.87, 0.48, 0.07))
+			_gambar_poly_offset(c, [Vector2(62.0, -15.0), Vector2(154.0, -70.0), Vector2(174.0, -40.0), Vector2(72.0, -4.0)], Color(1.0, 0.91, 0.56, 0.13))
+			_gambar_poly_offset(c, [Vector2(64.0, -13.0), Vector2(114.0, -44.0), Vector2(126.0, -26.0), Vector2(71.0, -5.0)], Color(1.0, 0.96, 0.74, 0.21))
+			_gambar_poly_offset(c, [Vector2(-66.0, 9.0), Vector2(-98.0, 24.0), Vector2(-76.0, 39.0), Vector2(-38.0, 24.0)], Color(0.95, 0.16, 0.14, 0.08))
+			_gambar_poly_offset(c, [Vector2(-64.0, 11.0), Vector2(-84.0, 21.0), Vector2(-68.0, 31.0), Vector2(-46.0, 20.0)], Color(1.0, 0.24, 0.20, 0.14))
 		else:
-			var ob_far := PackedVector2Array([
-				c + Vector2(-64.0, 8.0),
-				c + Vector2(-212.0, 82.0),
-				c + Vector2(-178.0, 114.0),
-				c + Vector2(-34.0, 26.0),
-			])
-			draw_colored_polygon(ob_far, Color(1.0, 0.94, 0.72, 0.08))
-
-			var ob_mid := PackedVector2Array([
-				c + Vector2(-62.0, 10.0),
-				c + Vector2(-162.0, 60.0),
-				c + Vector2(-136.0, 86.0),
-				c + Vector2(-36.0, 24.0),
-			])
-			draw_colored_polygon(ob_mid, Color(1.0, 0.96, 0.78, 0.14))
-
-			var ob_core := PackedVector2Array([
-				c + Vector2(-58.0, 12.0),
-				c + Vector2(-114.0, 40.0),
-				c + Vector2(-96.0, 56.0),
-				c + Vector2(-40.0, 22.0),
-			])
-			draw_colored_polygon(ob_core, Color(1.0, 0.98, 0.86, 0.22))
-
-			var ot_glow := PackedVector2Array([
-				c + Vector2(62.0, -24.0),
-				c + Vector2(92.0, -38.0),
-				c + Vector2(102.0, -22.0),
-				c + Vector2(72.0, -10.0),
-			])
-			draw_colored_polygon(ot_glow, Color(0.96, 0.18, 0.15, 0.12))
+			_gambar_poly_offset(c, [Vector2(-64.0, 8.0), Vector2(-212.0, 82.0), Vector2(-178.0, 114.0), Vector2(-34.0, 26.0)], Color(1.0, 0.94, 0.72, 0.08))
+			_gambar_poly_offset(c, [Vector2(-62.0, 10.0), Vector2(-162.0, 60.0), Vector2(-136.0, 86.0), Vector2(-36.0, 24.0)], Color(1.0, 0.96, 0.78, 0.14))
+			_gambar_poly_offset(c, [Vector2(-58.0, 12.0), Vector2(-114.0, 40.0), Vector2(-96.0, 56.0), Vector2(-40.0, 22.0)], Color(1.0, 0.98, 0.86, 0.22))
+			_gambar_poly_offset(c, [Vector2(62.0, -24.0), Vector2(92.0, -38.0), Vector2(102.0, -22.0), Vector2(72.0, -10.0)], Color(0.96, 0.18, 0.15, 0.12))

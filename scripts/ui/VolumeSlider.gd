@@ -7,7 +7,7 @@ const HIJAU := Color("4fa84a")
 @export var bus_name: String = "BGM"
 @export var label_persen: Label
 
-var _sb_isi: StyleBoxFlat
+var _sb_isi: StyleBoxTexture
 var _tween_warna: Tween
 var _tween_label: Tween
 var _last_tick_ms: int = 0
@@ -17,12 +17,12 @@ func _ready() -> void:
 	max_value = 100.0
 	step = 1.0
 
-	_sb_isi = get_theme_stylebox("grabber_area").duplicate()
+	_sb_isi = get_theme_stylebox("grabber_area").duplicate() as StyleBoxTexture
 	add_theme_stylebox_override("grabber_area", _sb_isi)
 	add_theme_stylebox_override("grabber_area_highlight", _sb_isi)
 
 	set_value_no_signal(Global.ambil_volume(bus_name))
-	_sb_isi.bg_color = warna_untuk(value)
+	_sb_isi.modulate_color = warna_untuk(value)
 	_perbarui_label(false)
 
 	value_changed.connect(_on_value_changed)
@@ -43,12 +43,12 @@ func _on_value_changed(v: float) -> void:
 	if _tween_warna and _tween_warna.is_running():
 		_tween_warna.kill()
 	_tween_warna = create_tween()
-	_tween_warna.tween_method(_set_warna_isi, _sb_isi.bg_color, warna_untuk(v), 0.18)
+	_tween_warna.tween_method(_set_warna_isi, _sb_isi.modulate_color, warna_untuk(v), 0.18)
 
 	_perbarui_label(true)
 
 func _set_warna_isi(c: Color) -> void:
-	_sb_isi.bg_color = c
+	_sb_isi.modulate_color = c
 	queue_redraw()
 
 func _perbarui_label(animasi: bool) -> void:

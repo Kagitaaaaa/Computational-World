@@ -66,22 +66,15 @@ func _cek_tutorial_abstraksi_masuk() -> void:
 	var wb := find_child("Whiteboard", true, false) as Node2D
 	var buku := find_child("BukuObject", true, false) as Node2D
 	var pc := find_child("PCObject", true, false) as Node2D
-	var wb_pos: Vector2 = wb.global_position + Vector2(0.0, 20.0) if wb else Vector2(307.0, 155.0)
-	var buku_pos: Vector2 = buku.global_position + Vector2(0.0, 10.0) if buku else Vector2(699.0, 175.0)
-	var pc_pos: Vector2 = pc.global_position if pc else Vector2(168.0, 415.0)
-
-	await Global.kamera_pan_zoom(player, wb_pos, Vector2(1.18, 1.18), 0.75)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		return
-	await Global.kamera_pan_zoom(player, buku_pos, Vector2(1.18, 1.18), 0.65)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		return
-	await Global.kamera_pan_zoom(player, pc_pos, Vector2(1.18, 1.18), 0.75)
-	if not is_inside_tree():
-		Global.akhiri_sesi_dialog_bisa_skip()
-		return
+	for step in [
+		[wb.global_position + Vector2(0.0, 20.0) if wb else Vector2(307.0, 155.0), 0.75],
+		[buku.global_position + Vector2(0.0, 10.0) if buku else Vector2(699.0, 175.0), 0.65],
+		[pc.global_position if pc else Vector2(168.0, 415.0), 0.75],
+	]:
+		await Global.kamera_pan_zoom(player, step[0] as Vector2, Vector2(1.18, 1.18), float(step[1]))
+		if not is_inside_tree():
+			Global.akhiri_sesi_dialog_bisa_skip()
+			return
 	await Global.kamera_kembali_ke_player(player, 0.7)
 	if not is_inside_tree():
 		Global.akhiri_sesi_dialog_bisa_skip()
