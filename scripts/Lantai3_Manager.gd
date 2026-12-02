@@ -57,7 +57,7 @@ func _cek_tutorial_abstraksi_masuk() -> void:
 
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
-		"Selamat datang di Ruang Abstraksi. Untuk membuka pintu keamanan, kamu memerlukan 4 digit kode PIN."
+		"Selamat datang di Ruang Arsip. Untuk membuka pintu keamanan, kamu memerlukan 4 digit kode PIN."
 	)
 	if not is_inside_tree():
 		Global.akhiri_sesi_dialog_bisa_skip()

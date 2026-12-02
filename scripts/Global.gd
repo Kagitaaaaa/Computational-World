@@ -56,10 +56,10 @@ const TUTORIAL_FLAGS: Array[StringName] = [
 	&"tutorial_ui_buku_done", &"tutorial_ui_komputer_done", &"tutorial_ui_keypad_done",
 ]
 const SCENE_SUBTITLES: Dictionary = {
-	"main_room.tscn": "Tahap 1: Dekomposisi (Lorong Utama)",
-	"pola_room.tscn": "Tahap 2: Pengenalan Pola",
-	"abstraksi_room.tscn": "Tahap 3: Abstraksi (Ruang Arsip)",
-	"algoritma_room.tscn": "Tahap 4: Algoritma (Mesin Arcade)",
+	"main_room.tscn": "Tahap 1: Lorong Gedung",
+	"pola_room.tscn": "Tahap 2: Ruang Hologram",
+	"abstraksi_room.tscn": "Tahap 3: Ruang Arsip",
+	"algoritma_room.tscn": "Tahap 4: Ruang Arcade",
 	"lift_room.tscn": "Ruang Lift - Menuju Lantai Berikutnya",
 }
 

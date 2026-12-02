@@ -43,7 +43,7 @@ func _cek_tutorial_pola_masuk() -> void:
 
 	await Global.jalankan_dialog_baris(
 		"Prof. Reza Auditzy",
-		"Selamat datang di Ruang Pengenalan Pola. Periksa proyektor Hologram di depanmu terlebih dahulu untuk melihat deret angkanya."
+		"Selamat datang di Ruang Hologram. Periksa proyektor Hologram di depanmu terlebih dahulu untuk melihat deret angkanya."
 	)
 	if not is_inside_tree():
 		Global.akhiri_sesi_dialog_bisa_skip()
